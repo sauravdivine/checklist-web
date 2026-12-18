@@ -1,7 +1,7 @@
 # Decisions
 
 A log of choices made while building checklist-web, and choices still open.
-Newest first inside each section. "Owner" is the project owner, "Claude" is the AI pair.
+Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "Backend contract" means the rule comes from `checklist-api` (see PLAN.md, "The backend, as it is now").
 
 ## Open: to decide
 
@@ -13,11 +13,19 @@ Newest first inside each section. "Owner" is the project owner, "Claude" is the 
 | O4 | Toasts: the design's toasts are coloured cards (mint, light red, white, yellow) with an icon square and an action button. Sonner's default look is different, and its error icon is `OctagonX` (design: `CircleAlert`). Restyle with `toastOptions.classNames`, or render our own card with `toast.custom()`? | Step 6 (first toast in step 2) | `toast.custom()` with one `AppToast` component, so the markup matches the design exactly. |
 | O5 | Shadows: the design uses ink-tinted shadows like `0 20px 60px rgba(45,33,66,0.10)`. Add shadow tokens (`shadow-panel`, `shadow-card`, `shadow-dialog`) or use Tailwind's grey `shadow-xl`? | Step 2 and 3 | Add 3 shadow tokens in `@theme`, with a dark version. |
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
+| O7 | Sign in and register error state is not in the design. | Step 2 | A banner like the "You have been signed out." one, with `bg-destructive-soft`, `role="alert"` and `CircleAlert`. 401: "Email or password is wrong." 409: "An account with this email already exists." 400: show the server's messages. |
+| O8 | Start-up loading (while `/auth/refresh` runs) is not in the design. | Step 2 | The plain grey stage, no spinner (usually under 200 ms, a flashing spinner looks worse). |
+| O9 | On a phone, the purple art panel on sign in sits above the form and pushes it down. | Step 2 | Hide it below 768 px. It is `aria-hidden` decoration. |
+| O10 | Tests need a test runner. | Step 2 | Vitest and React Testing Library, dev only. Mock `fetch` directly, no MSW yet. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D19 | 2026-12-18 | Build first with what the API supports today. Every part of the design without backend support is listed in `BACKLOG.md` with what the backend needs and what the UI does for now (was O12 to O16). | Get a working app first, then add backend support for the rest without losing track. | Owner |
+| D18 | 2026-12-18 | Work on branches, one pull request per step (or per docs change) into `main` (was O11). CI comes once tests exist. | Same workflow as the backend, and each step is reviewed as one diff. | Owner |
+| D17 | 2026-12-18 | Rename, delete (and later share) a list are shown only when `list.ownerId === user.id`. | The API answers 404 to a non-owner, so the button would only ever fail. | Backend contract |
+| D16 | 2026-12-18 | `api.ts` rules: one shared in-flight `/auth/refresh` promise for every caller (start-up, StrictMode's double effect, several 401s at once). Retry the request once. If refresh returns 401, clear the token and go to sign in. Drop the access token from memory on logout. | The backend has refresh-token reuse detection: a second refresh with the same cookie deletes the session and logs the user out silently. Access tokens are stateless and stay valid up to 15 min after logout. | Backend contract |
 | D15 | 2026-12-18 | Git repo on branch `main`, first commit holds step 1. Remote: the GitHub repo the owner created. | Each step becomes a clean diff to review. | Owner |
 | D14 | 2026-12-18 | ESLint rule `react-refresh/only-export-components` is off for `src/components/ui/**` only. | shadcn files export helpers (`buttonVariants`, `badgeVariants`) next to components on purpose. Our own code keeps the rule. | Claude |
 | D13 | 2026-12-18 | `vite.config.ts` uses `import.meta.dirname`, not `__dirname`. | Vite 8 warns that `__dirname` will not work in its upcoming native config loader. | Claude |
