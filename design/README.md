@@ -1,0 +1,34 @@
+# Design files (Colorful)
+
+These are the final designs for the checklist app, exported from the Claude Design canvas "Shared checklist UI options".
+Build the app to match them. They are the source of truth for layout, spacing, sizes, colours, copy and order of elements.
+
+## Files
+
+| File | Screen | Notes |
+| --- | --- | --- |
+| `Colorful.dc.html` | App (light) | Left menu, centre (greeting, 3 list cards, checklist), right panel with tabs Assistant, Activity, Share. Tabs and ticking items work in the script at the bottom. |
+| `colorful-login.dc.html` | Sign in (light) | Email or username plus password, Google button, forgot password, create account link. |
+| `colorful-states.dc.html` | Dialogs and toasts (light) | Three confirm dialogs (log out, delete list, remove person), four toasts (success, error, info, warning). |
+| `colorful-assistant.dc.html` | Assistant chat page (light) | Full chat: list card result, confirm-before-share card, action lines, typing dots, composer, "Working on" and "Recent actions" side panel. |
+| `colorful-assistant-states.dc.html` | Assistant states (light) | Panel-size: new chat, working on it, needs your OK, error. |
+| `dark-*.dc.html` | Same five screens in dark | Same layout, only colours differ. Use them to check the dark theme. |
+
+## How to read a file
+
+- A `.dc.html` file is plain HTML plus a small template syntax. You cannot open it in a normal browser (it needs the design viewer's `support.js`, which is not included). Read it as source.
+- Every size, radius, gap, font weight and colour is in the inline `style="..."` attributes. Copy those values exactly (convert to Tailwind classes).
+- Template syntax to ignore or translate: `{{ name }}` is a placeholder for data, `<sc-for list="{{ items }}" as="x">` is a loop (a `.map`), `<sc-if value="{{ cond }}">` is a condition, `onClick="{{ fn }}"` is an event handler. The `<script type="text/x-dc">` at the bottom holds the sample data and the small state logic (which tab is open, which items are ticked).
+- The names, lists, emails and dates are sample data. Do not hardcode them. They show what real data should look like.
+- Ignore `<helmet>` (it only loads the font) and `support.js`.
+
+## Turning the design into code
+
+- Colours: do not copy hex values into components. Map them to the tokens in `PLAN.md` (step 6). The table there lists every design colour with its light and dark token. If a design colour has no token, add one and tell the owner.
+- Text on the orange primary button is dark ink (`#2d2142`), never white.
+- Components: build with shadcn/ui (Button, Input, Tabs, Dialog, AlertDialog, Sonner, Avatar, Command + Popover for the share box). Restyle them to match the design, do not change the design to match the default shadcn look.
+- Icons: inline stroke SVGs, 2 px stroke, round caps. Use the matching lucide-react icon: list = `ListChecks`, users = `Users`, bell = `Bell`, assistant = `Sparkles`, search = `Search`, plus = `Plus`, arrow = `ArrowRight`, tick = `Check`, send = `Send`, close = `X`, share = `UserPlus`, log out = `LogOut`, delete = `Trash2`, remove person = `UserX`, attach = `Paperclip`, voice = `Mic`, undo = `Undo2`, retry = `RefreshCw`, info = `Info`, success = `CircleCheck`, error = `CircleAlert`, warning = `TriangleAlert`.
+- Font: Geist, weights 400 to 800.
+- Responsive: the boards are desktop (1360 px wide). The layout wraps (menu, centre and right panel stack) on narrow screens. On a phone the menu and right panel should stack under the centre. Keep touch targets at least 44 px.
+- Accessibility: every input keeps its label, every icon-only button keeps its `aria-label`, selected tabs use `aria-selected`.
+- If the design and the code disagree, or something is missing from the design (empty lists, loading, long names), say so and ask. Do not invent a new look.

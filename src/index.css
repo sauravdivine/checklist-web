@@ -1,0 +1,202 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Theme tokens. Values come from the Colorful design (see PLAN.md, setup step 6).
+  Components use the Tailwind names (bg-primary, bg-tile-mint, text-orange-text),
+  never raw hex.
+*/
+
+:root {
+  --radius: 0.875rem;
+
+  /* shadcn semantic tokens */
+  --background: #ffffff;
+  --foreground: #2d2142;
+  --card: #ffffff;
+  --card-foreground: #2d2142;
+  --popover: #ffffff;
+  --popover-foreground: #2d2142;
+  --primary: #ff7a3d;
+  --primary-foreground: #2d2142;
+  --secondary: #eadcf9;
+  --secondary-foreground: #2d2142;
+  --muted: #f1f4f8;
+  --muted-foreground: #5f5675;
+  --accent: #cfe8ff;
+  --accent-foreground: #2d2142;
+  --destructive: #d92d3a;
+  --destructive-foreground: #ffffff;
+  --border: #e6e9f0;
+  --input: #e6e9f0;
+  --ring: #ff7a3d;
+
+  /* design tokens */
+  --stage: #eceef2;
+  --ink: #2d2142;
+  --ink-foreground: #ffffff;
+  --outline-border: #2d2142;
+  --destructive-soft: #ffe3e5;
+  --tile-yellow: #ffd166;
+  --tile-blue: #cfe8ff;
+  --tile-lavender: #eadcf9;
+  --tile-mint: #d7f2e3;
+  --tile-purple: #cdb4fb;
+  --brand-blue: #2f6bff;
+  --success: #1f8a5b;
+  --orange-text: #b93a05;
+  --destructive-text: #d92d3a;
+  --avatar-1: #7a4dff;
+  --avatar-2: #e0508f;
+  --avatar-3: #1f9d8a;
+  --avatar-4: #d9822b;
+
+  /* shadcn defaults, not used by the design */
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* Only colours that change in dark mode. --brand-blue, --success and --avatar-* come from :root. */
+.dark {
+  --background: #181226;
+  --foreground: #f3eefc;
+  --card: #181226;
+  --card-foreground: #f3eefc;
+  --popover: #241c36;
+  --popover-foreground: #f3eefc;
+  --primary: #ff7a3d;
+  --primary-foreground: #2d2142;
+  --secondary: #32214f;
+  --secondary-foreground: #f3eefc;
+  --muted: #241c36;
+  --muted-foreground: #b4abc9;
+  --accent: #16304f;
+  --accent-foreground: #f3eefc;
+  --destructive: #d92d3a;
+  --destructive-foreground: #ffffff;
+  --border: #2e2545;
+  --input: #2e2545;
+  --ring: #ff7a3d;
+
+  --stage: #0f0a1a;
+  --ink: #3b2d5c;
+  --ink-foreground: #ffffff;
+  --outline-border: #d9cff0;
+  --destructive-soft: #4a1620;
+  --tile-yellow: #4a3a12;
+  --tile-blue: #16304f;
+  --tile-lavender: #32214f;
+  --tile-mint: #143a2b;
+  --tile-purple: #3d2a6b;
+  --orange-text: #ff9a6c;
+  --destructive-text: #ff8a93;
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-stage: var(--stage);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-outline-border: var(--outline-border);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-tile-yellow: var(--tile-yellow);
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-lavender: var(--tile-lavender);
+  --color-tile-mint: var(--tile-mint);
+  --color-tile-purple: var(--tile-purple);
+  --color-brand-blue: var(--brand-blue);
+  --color-success: var(--success);
+  --color-orange-text: var(--orange-text);
+  --color-destructive-text: var(--destructive-text);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Radius scale, fixed to the design sizes (PLAN.md, setup step 6) */
+  --radius-sm: calc(var(--radius) - 4px);  /* 10px chips, small buttons in inputs */
+  --radius-md: calc(var(--radius) - 2px);  /* 12px icon tiles, small rows */
+  --radius-lg: var(--radius);              /* 14px inputs, buttons, menu items */
+  --radius-xl: calc(var(--radius) + 2px);  /* 16px main submit button, icon squares */
+  --radius-2xl: 18px;                      /* tiles on the sign in panel */
+  --radius-3xl: 22px;                      /* cards, toasts */
+  --radius-4xl: 28px;                      /* dialogs, section panels */
+  --radius-panel: 32px;                    /* the outer white panel */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit;font-size:inherit}
+input::placeholder{color:#b4abc9;opacity:1}
+</style>
+</helmet>
+<div style="min-height:760px;box-sizing:border-box;padding:32px;background:#0f0a1a;font-family:Geist, system-ui, sans-serif;font-size:14px;line-height:1.5;color:#f3eefc">
+<div style="display:flex;flex-wrap:wrap;background:#181226;border-radius:32px;overflow:hidden;min-height:696px;box-shadow:0 20px 60px rgba(45,33,66,0.10)">
+  <section aria-hidden="true" style="flex:1 1 480px;min-width:0;box-sizing:border-box;padding:48px;background:#3b2d5c;color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:32px">
+    <div style="display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800"><span style="display:inline-grid;grid-template-columns:1fr 1fr;gap:3px;width:26px;height:26px"><i style="background:#ff7a3d;border-radius:6px"></i><i style="background:#3d2a6b;border-radius:6px"></i><i style="background:#2f6bff;border-radius:6px"></i><i style="background:#4a3a12;border-radius:6px"></i></span>Checklist</div>
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:420px">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#4a3a12;color:#f3eefc"><span style="width:28px;height:28px;border-radius:50%;background:#1f8a5b;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div style="flex:1;font-weight:700">Book beach-side hotel<div style="font-size:12px;font-weight:500">Done by Priya</div></div><span style="width:28px;height:28px;border-radius:50%;background:#e0508f;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;">P</span></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#16304f;color:#f3eefc;margin-left:28px"><span style="width:28px;height:28px;border-radius:50%;border:2px solid #5f5675;background:#181226"></span><div style="flex:1;font-weight:700">Pack sunscreen and hats<div style="font-size:12px;font-weight:500">Assigned to you</div></div><span style="width:28px;height:28px;border-radius:50%;background:#7a4dff;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;">Y</span></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#3d2a6b;color:#f3eefc"><span style="width:36px;height:36px;border-radius:12px;background:#3b2d5c;color:#fff;display:inline-flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg></span><div style="flex:1;font-weight:700">Created Goa trip packing<div style="font-size:12px;font-weight:500">6 items, shared with Priya</div></div></div>
+    </div>
+    <div style="font-size:26px;font-weight:800;line-height:1.25;max-width:420px">Lists you share, <span style="color:#ff7a3d">done together.</span></div>
+  </section>
+  <main style="flex:1 1 440px;min-width:0;box-sizing:border-box;padding:48px;display:flex;align-items:center;justify-content:center">
+    <div style="width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px">
+      <h1 style="margin:0;font-size:30px;font-weight:800;line-height:1.2">Welcome back</h1>
+      <p style="margin:0;color:#b4abc9">Sign in to see your lists. Lists that people shared with your email show up as soon as you are in.</p>
+      <div role="status" style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#16304f;font-size:13px;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 7.5v.01"/></svg>You have been signed out.</div>
+      <form style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:6px"><label for="lg-user" style="font-weight:700;font-size:13px">Email or username</label><input id="lg-user" autocomplete="username" placeholder="you@example.com" style="height:50px;padding:0 16px;box-sizing:border-box;border:1px solid #2e2545;border-radius:14px;outline:0;background:#181226;color:#f3eefc"></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><label for="lg-pass" style="font-weight:700;font-size:13px">Password</label><div style="position:relative"><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Enter your password" style="width:100%;height:50px;padding:0 70px 0 16px;box-sizing:border-box;border:1px solid #2e2545;border-radius:14px;outline:0;background:#181226;color:#f3eefc"><button type="button" style="position:absolute;right:8px;top:8px;height:34px;padding:0 12px;border:0;border-radius:10px;background:#241c36;color:#f3eefc;font-weight:700;font-size:12px;cursor:pointer">Show</button></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><label style="display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" style="width:18px;height:18px;accent-color:#ff7a3d">Keep me signed in</label><a href="#x" style="color:#ff9a6c;font-weight:700;font-size:13px;text-decoration:none">Forgot password?</a></div>
+        <button type="submit" style="height:52px;border:0;border-radius:16px;background:#ff7a3d;color:#2d2142;font-weight:800;font-size:15px;cursor:pointer">Sign in</button>
+      </form>
+      <div style="display:flex;align-items:center;gap:12px;color:#b4abc9;font-size:12px;font-weight:600"><span style="flex:1;height:1px;background:#e6e9f0"></span>or<span style="flex:1;height:1px;background:#e6e9f0"></span></div>
+      <button style="display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border:2px solid #d9cff0;border-radius:16px;background:#181226;color:#f3eefc;font-weight:800;font-size:15px;cursor:pointer"><span style="width:22px;height:22px;border-radius:50%;background:#3b2d5c;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">G</span>Continue with Google</button>
+      <p style="margin:0;color:#b4abc9;font-size:13px;text-align:center">New here? <a href="#x" style="color:#ff9a6c;font-weight:700;text-decoration:none">Create an account</a></p>
+    </div>
+  </main>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":760}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
