@@ -407,7 +407,7 @@ Screens: sign in, register, and a plain home page that shows "Signed in as <name
 
 ### Step 3. Home layout, in one go
 
-Replace the simple home page with the full layout from `design/Colorful.dc.html`: the stage and white panel, left menu, centre (greeting, list cards, checklist), right panel with the Assistant, Activity and Share tabs, and the light/dark switch. All sample data, nothing from the API yet. Responsive: the three columns stack on a phone.
+Replace the simple home page with the full layout from `design/Colorful.dc.html`: the stage and white panel, left menu, centre (greeting, list cards, checklist), right panel with the Assistant, Activity and Share tabs, and the light/dark switch. Built together with step 4, so the lists are real from the start (DECISIONS.md D20). The three right tabs say "Coming soon" (D21). Responsive: the three columns stack on a phone.
 - Owner: the layout shell, the tabs (shadcn Tabs), the theme hook, the responsive behaviour.
 - Claude: the card, avatar stack and progress bar components from the design, the tile colours, review.
 - Done when light and dark both match the Colorful boards.
@@ -453,9 +453,8 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
 - [x] Step 1: Setup and theme (built by Claude, checked by the owner 2026-12-18)
-- [ ] Step 2: Sign in and log out (next)
-- [ ] Step 3: Home layout
-- [ ] Step 4: Lists and items
+- [ ] Step 2: Sign in and log out (in progress: screens, dialog and routes done, the owner writes `api.ts`, `AuthProvider`, `ProtectedRoute` and the submit logic)
+- [ ] Steps 3 and 4 together: home layout with real lists, create a list, add an item (DECISIONS.md D20)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat

@@ -7,21 +7,20 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Question | When it matters | Suggestion |
 | --- | --- | --- | --- |
-| O1 | Log out dialog copy says "You will need to sign in with Google again", which is wrong for password users. | Step 2 | "You will need to sign in again to see your lists." |
-| O2 | The register screen is not in the design. | Step 2 | Same layout as sign in: name, email, password, "Sign in" link. Or Claude adds a design to the canvas first. |
 | O3 | Empty, loading and long-text states are not in the design (no lists, loading lists, very long list or person names). | Step 4 | Ask before building each one. |
 | O4 | Toasts: the design's toasts are coloured cards (mint, light red, white, yellow) with an icon square and an action button. Sonner's default look is different, and its error icon is `OctagonX` (design: `CircleAlert`). Restyle with `toastOptions.classNames`, or render our own card with `toast.custom()`? | Step 6 (first toast in step 2) | `toast.custom()` with one `AppToast` component, so the markup matches the design exactly. |
-| O5 | Shadows: the design uses ink-tinted shadows like `0 20px 60px rgba(45,33,66,0.10)`. Add shadow tokens (`shadow-panel`, `shadow-card`, `shadow-dialog`) or use Tailwind's grey `shadow-xl`? | Step 2 and 3 | Add 3 shadow tokens in `@theme`, with a dark version. |
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
-| O7 | Sign in and register error state is not in the design. | Step 2 | A banner like the "You have been signed out." one, with `bg-destructive-soft`, `role="alert"` and `CircleAlert`. 401: "Email or password is wrong." 409: "An account with this email already exists." 400: show the server's messages. |
-| O8 | Start-up loading (while `/auth/refresh` runs) is not in the design. | Step 2 | The plain grey stage, no spinner (usually under 200 ms, a flashing spinner looks worse). |
-| O9 | On a phone, the purple art panel on sign in sits above the form and pushes it down. | Step 2 | Hide it below 768 px. It is `aria-hidden` decoration. |
-| O10 | Tests need a test runner. | Step 2 | Vitest and React Testing Library, dev only. Mock `fetch` directly, no MSW yet. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D25 | 2026-12-18 | Log out: only `ProtectedRoute` redirects. The auth state has `justLoggedOut`, and sign in reads it to show "You have been signed out." | The first version also called `navigate()` with a flag. Tested in Chrome: ProtectedRoute redirected first and the banner never showed. | Claude |
+| D24 | 2026-12-18 | Tests (Vitest, React Testing Library, mocked `fetch`) are added once `api.ts` and the auth provider are written (was O10). | Nothing to test before that. | Claude |
+| D23 | 2026-12-18 | Tokens added: `shadow-panel`, `shadow-dialog` (ink-tinted, was O5) and `--check-border` (`#5f5675` in both themes). | The design keeps that circle border dark in dark mode, unlike `muted-foreground`. | Claude |
+| D22 | 2026-12-18 | Sign in and register, where the design has no answer (was O1, O2, O7, O8, O9): neutral log out copy, register uses the sign in layout, red banner for errors, plain grey stage while starting, art panel hidden below 768 px with less padding. | Suggested by Claude, the owner did not object. Easy to change. | Claude |
+| D21 | 2026-12-18 | Right panel: the 3 tabs (Assistant, Activity, Share) are built with a "Coming soon" label. | The basic layout is ready before the backend is. | Owner |
+| D20 | 2026-12-18 | Build order: sign in and register, then home with "Hello <name>" and log out, then the layout with real lists, create list and add item together (PLAN.md steps 3 and 4). Other features after. | A working app first, and no sample data to throw away. | Owner |
 | D19 | 2026-12-18 | Build first with what the API supports today. Every part of the design without backend support is listed in `BACKLOG.md` with what the backend needs and what the UI does for now (was O12 to O16). | Get a working app first, then add backend support for the rest without losing track. | Owner |
 | D18 | 2026-12-18 | Work on branches, one pull request per step (or per docs change) into `main` (was O11). CI comes once tests exist. | Same workflow as the backend, and each step is reviewed as one diff. | Owner |
 | D17 | 2026-12-18 | Rename, delete (and later share) a list are shown only when `list.ownerId === user.id`. | The API answers 404 to a non-owner, so the button would only ever fail. | Backend contract |
