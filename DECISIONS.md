@@ -15,6 +15,8 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D27 | 2026-12-18 | `api.ts` was written by Claude at the owner's request and explained line by line. | The owner asked for it. | Owner |
+| D26 | 2026-12-18 | The refresh runs inside `navigator.locks` as well as one shared promise. | The promise covers one tab only. Two open tabs share the cookie, and refreshing together would trigger the backend's reuse detection. | Claude |
 | D25 | 2026-12-18 | Log out: only `ProtectedRoute` redirects. The auth state has `justLoggedOut`, and sign in reads it to show "You have been signed out." | The first version also called `navigate()` with a flag. Tested in Chrome: ProtectedRoute redirected first and the banner never showed. | Claude |
 | D24 | 2026-12-18 | Tests (Vitest, React Testing Library, mocked `fetch`) are added once `api.ts` and the auth provider are written (was O10). | Nothing to test before that. | Claude |
 | D23 | 2026-12-18 | Tokens added: `shadow-panel`, `shadow-dialog` (ink-tinted, was O5) and `--check-border` (`#5f5675` in both themes). | The design keeps that circle border dark in dark mode, unlike `muted-foreground`. | Claude |

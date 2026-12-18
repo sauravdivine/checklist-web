@@ -453,7 +453,7 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
 - [x] Step 1: Setup and theme (built by Claude, checked by the owner 2026-12-18)
-- [ ] Step 2: Sign in and log out (in progress: screens, dialog and routes done, the owner writes `api.ts`, `AuthProvider`, `ProtectedRoute` and the submit logic)
+- [ ] Step 2: Sign in and log out (in progress: screens, dialog, routes and `api.ts` done, the owner writes `AuthProvider`, `ProtectedRoute` and the submit logic)
 - [ ] Steps 3 and 4 together: home layout with real lists, create a list, add an item (DECISIONS.md D20)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
