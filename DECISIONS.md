@@ -12,11 +12,13 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
 | O11 | If the backend is down when the app starts, the user lands on sign in with no explanation, even with a valid session. | Polish | Show a "Could not reach the server" message with Retry. |
 | O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
+| O19 | CI on pull requests (lint, build, tests), planned in D18 for when tests exist. They do now. | After the step 2 PR | One GitHub Actions workflow, like the backend's. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D31 | 2026-12-19 | Tests: Vitest, jsdom, React Testing Library and user-event (dev only). `api.ts` has unit tests. The auth flow is tested through the real `App`, and only `fetch` is faked. | Testing through the app covers the provider, routes and forms together, the way a user meets them. jsdom has no `navigator.locks`, so two tabs were only tested in Chrome. | Owner |
 | D30 | 2026-12-19 | Form errors come from one function, `authErrorMessage`, used by sign in and register. 400 shows the server's own text. | The status codes do not overlap, so both forms can share it. | Claude |
 | D29 | 2026-12-19 | `GuestRoute` sends signed-in users from `/sign-in` and `/register` to home (was O17). It also does the redirect after a login, so the forms never call `navigate()`. | One place decides each redirect, which is what fixed the log out banner too. | Owner |
 | D28 | 2026-12-19 | Auth state is one `useState` object (`user`, `status`, `justLoggedOut`), not three. | They always change together, so states like "signed in with no user" never appear. | Claude |

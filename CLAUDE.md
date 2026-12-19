@@ -40,6 +40,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build
 npm run lint
+npm test           # Vitest, once. npm run test:watch while working
 ```
 
 The backend must run on `http://localhost:3000` (see `VITE_API_URL`).
