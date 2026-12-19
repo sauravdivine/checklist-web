@@ -1,0 +1,186 @@
+import { StrictMode } from "react"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it } from "vitest"
+
+import App from "@/App"
+import { api, setAccessToken } from "@/lib/api"
+import { errorReply, mockFetch } from "@/test/mock-fetch"
+
+// The whole auth flow through the real App: provider, routes and forms. Only fetch is fake.
+
+const user = { id: "1", email: "sam@example.com", name: "Sam" }
+const PASSWORD = "correct-password"
+
+// A small backend. `session` is the refresh cookie: true means the user has one.
+function backend({ session }: { session: boolean }) {
+  const server = { session, down: false }
+  const requests = mockFetch(({ route, token, body }) => {
+    if (server.down) throw new TypeError("Failed to fetch")
+    switch (route) {
+      case "POST /auth/refresh":
+        return server.session ? { status: 200, body: { accessToken: "good" } } : errorReply(401, "Invalid refresh token")
+      case "POST /auth/login":
+        if ((body as { password: string }).password !== PASSWORD) return errorReply(401, "Invalid email or password")
+        server.session = true
+        return { status: 200, body: { user, accessToken: "good" } }
+      case "POST /auth/register":
+        if ((body as { email: string }).email === "taken@example.com") return errorReply(409, "Already exists")
+        server.session = true
+        return { status: 201, body: { user, accessToken: "good" } }
+      case "POST /auth/logout":
+        server.session = false
+        return { status: 204 }
+      case "GET /auth/me":
+        return token === "Bearer good" ? { status: 200, body: user } : errorReply(401, "Missing access token")
+      default:
+        return errorReply(401, "Invalid or expired access token")
+    }
+  })
+  return { server, requests }
+}
+
+function openApp(path: string) {
+  window.history.replaceState(null, "", path)
+  // StrictMode, like main.tsx: it runs the start-up effect twice.
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+async function signIn(password: string) {
+  await userEvent.type(await screen.findByLabelText("Email"), user.email)
+  await userEvent.type(screen.getByLabelText("Password"), password)
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }))
+}
+
+async function logOut() {
+  await userEvent.click(await screen.findByRole("button", { name: "Log out" }))
+  await screen.findByRole("alertdialog")
+  await userEvent.click(screen.getByRole("button", { name: "Log out" }))
+}
+
+beforeEach(() => setAccessToken(null))
+
+describe("app start", () => {
+  it("restores the session with one refresh", async () => {
+    const { requests } = backend({ session: true })
+    openApp("/")
+
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+    expect(requests.filter((request) => request.route === "POST /auth/refresh")).toHaveLength(1)
+  })
+
+  it("never shows the sign in form while it is still checking", async () => {
+    backend({ session: true })
+    openApp("/sign-in")
+
+    expect(screen.queryByText("Welcome back")).toBeNull()
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+  })
+
+  it("sends a signed-out user from home to sign in", async () => {
+    backend({ session: false })
+    openApp("/")
+
+    expect(await screen.findByText("Welcome back")).toBeTruthy()
+    expect(window.location.pathname).toBe("/sign-in")
+    expect(screen.queryByText("You have been signed out.")).toBeNull()
+  })
+
+  it("shows sign in when the server cannot be reached", async () => {
+    backend({ session: true }).server.down = true
+    openApp("/")
+    expect(await screen.findByText("Welcome back")).toBeTruthy()
+  })
+})
+
+describe("sign in", () => {
+  it("goes home with the right password", async () => {
+    backend({ session: false })
+    openApp("/sign-in")
+    await signIn(PASSWORD)
+
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+    expect(window.location.pathname).toBe("/")
+  })
+
+  it("shows an error for a wrong password, and lets the user try again", async () => {
+    backend({ session: false })
+    openApp("/sign-in")
+    await signIn("wrong-password")
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Email or password is wrong.")
+    expect(screen.getByRole("button", { name: "Sign in" })).toHaveProperty("disabled", false)
+  })
+
+  it("says so when the server cannot be reached", async () => {
+    const { server } = backend({ session: false })
+    openApp("/sign-in")
+    await screen.findByText("Welcome back")
+    server.down = true
+    await signIn(PASSWORD)
+
+    expect((await screen.findByRole("alert")).textContent).toBe("Could not reach the server. Please try again.")
+  })
+})
+
+describe("register", () => {
+  async function register(email: string) {
+    await userEvent.type(await screen.findByLabelText("Name"), user.name)
+    await userEvent.type(screen.getByLabelText("Email"), email)
+    await userEvent.type(screen.getByLabelText("Password"), PASSWORD)
+    await userEvent.click(screen.getByRole("button", { name: "Create account" }))
+  }
+
+  it("creates the account and goes home", async () => {
+    const { requests } = backend({ session: false })
+    openApp("/register")
+    await register(user.email)
+
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+    expect(requests.at(-1)?.body).toEqual({ name: "Sam", email: user.email, password: PASSWORD })
+  })
+
+  it("says when the email is taken", async () => {
+    backend({ session: false })
+    openApp("/register")
+    await register("taken@example.com")
+
+    expect((await screen.findByRole("alert")).textContent).toBe("An account with this email already exists.")
+  })
+})
+
+describe("end of a session", () => {
+  it("logs out, and says so on sign in", async () => {
+    backend({ session: true })
+    openApp("/")
+    await logOut()
+
+    expect(await screen.findByText("You have been signed out.")).toBeTruthy()
+    expect(window.location.pathname).toBe("/sign-in")
+  })
+
+  it("stays signed in when log out fails", async () => {
+    const { server } = backend({ session: true })
+    openApp("/")
+    await screen.findByText("Hello Sam!")
+    server.down = true
+    await logOut()
+
+    expect(await screen.findByText("Could not log out. Please try again.")).toBeTruthy()
+    expect(screen.getByText("Hello Sam!")).toBeTruthy()
+  })
+
+  it("goes to sign in when the session expires", async () => {
+    const { server } = backend({ session: true })
+    openApp("/")
+    await screen.findByText("Hello Sam!")
+    server.session = false
+    await api("/lists").catch(() => {})
+
+    expect(await screen.findByText("Welcome back")).toBeTruthy()
+  })
+})

@@ -54,6 +54,7 @@
   --avatar-2: #e0508f;
   --avatar-3: #1f9d8a;
   --avatar-4: #d9822b;
+  --check-border: #5f5675;
 
   /* shadcn defaults, not used by the design */
   --chart-1: oklch(0.87 0 0);
@@ -71,7 +72,7 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Only colours that change in dark mode. --brand-blue, --success and --avatar-* come from :root. */
+/* Only colours that change in dark mode. --brand-blue, --success, --avatar-* and --check-border come from :root. */
 .dark {
   --background: #181226;
   --foreground: #f3eefc;
@@ -163,6 +164,11 @@
   --color-avatar-2: var(--avatar-2);
   --color-avatar-3: var(--avatar-3);
   --color-avatar-4: var(--avatar-4);
+  --color-check-border: var(--check-border);
+
+  /* Ink-tinted shadows, the same in light and dark */
+  --shadow-panel: 0 20px 60px rgb(45 33 66 / 0.1);
+  --shadow-dialog: 0 20px 50px rgb(45 33 66 / 0.18);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
