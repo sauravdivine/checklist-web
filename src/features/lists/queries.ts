@@ -41,27 +41,35 @@ export const useAddItem = (listId: string) => {
 }
 
 // PATCH /lists/:listId/items/:itemId { done }. Optimistic:
-// 1. onMutate: cancelQueries, keep the old list, write the tick with setQueryData, return the old list
-// 2. onError: put the old list back
-// 3. onSettled: invalidate, so the server has the last word
+// 1. onMutate: stop running refreshes, then show the tick
+// 2. onError: undo that one item, so other ticks in progress stay
+// 3. onSettled: refresh from the server, but only after the last tick
 export const useToggleItem = (listId: string) => {
   const queryClient = useQueryClient();
   const listKey = ["lists", listId]
   return useMutation({
+    mutationKey: ["toggle-item", listId],
     mutationFn: ({ itemId, done }: { itemId: string; done: boolean }) => api<Item>(`/lists/${listId}/items/${itemId}`, { method: "PATCH", body: { done } }),
     onMutate: async ({ itemId, done }) => {
-      await queryClient.cancelQueries({ queryKey: listKey })                
-      const previous = queryClient.getQueryData<ListDetail>(listKey)        // 2
-      queryClient.setQueryData<ListDetail>(listKey, (old) =>                // 3
+      await queryClient.cancelQueries({ queryKey: listKey })
+      queryClient.setQueryData<ListDetail>(listKey, (old) =>
         old && {
           ...old,
           items: old.items.map((item) => (item.id === itemId ? { ...item, done } : item)),
         },
       )
-      return { previous }                                                   
     },
-    onError: (_error, _input, result) => {
-      queryClient.setQueryData<ListDetail>(listKey, result?.previous)},
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["lists"] })
+    onError: (_error, input) =>
+      queryClient.setQueryData<ListDetail>(listKey, (old) =>
+        old && {
+          ...old,
+          items: old.items.map((item) => (item.id === input.itemId ? { ...item, done: !input.done } : item)),
+        },
+      ),
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey: ["toggle-item", listId] }) === 1) {
+        return queryClient.invalidateQueries({ queryKey: ["lists"] })
+      }
+    }
   })
 }
