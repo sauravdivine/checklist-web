@@ -11,13 +11,15 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 | O4 | Toasts: the design's toasts are coloured cards (mint, light red, white, yellow) with an icon square and an action button. Sonner's default look is different, and its error icon is `OctagonX` (design: `CircleAlert`). Restyle with `toastOptions.classNames`, or render our own card with `toast.custom()`? | Step 6 (first toast in step 2) | `toast.custom()` with one `AppToast` component, so the markup matches the design exactly. |
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
 | O11 | If the backend is down when the app starts, the user lands on sign in with no explanation, even with a valid session. | Polish | Show a "Could not reach the server" message with Retry. |
+| O17 | A signed-in user who opens `/sign-in` or `/register` still sees the form. | Step 2 | Redirect to `/` when the status is "signed-in". |
+| O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
 | D28 | 2026-12-19 | Auth state is one `useState` object (`user`, `status`, `justLoggedOut`), not three. | They always change together, so states like "signed in with no user" never appear. | Claude |
-| D27 | 2026-12-18 | `api.ts` and `AuthProvider` (2026-12-19) were written by Claude at the owner's request and explained line by line. | The owner asked for it. | Owner |
+| D27 | 2026-12-18 | `api.ts`, `AuthProvider` and `ProtectedRoute` (both 2026-12-19) were written by Claude at the owner's request and explained line by line. | The owner asked for it. | Owner |
 | D26 | 2026-12-18 | The refresh runs inside `navigator.locks` as well as one shared promise. | The promise covers one tab only. Two open tabs share the cookie, and refreshing together would trigger the backend's reuse detection. | Claude |
 | D25 | 2026-12-18 | Log out: only `ProtectedRoute` redirects. The auth state has `justLoggedOut`, and sign in reads it to show "You have been signed out." | The first version also called `navigate()` with a flag. Tested in Chrome: ProtectedRoute redirected first and the banner never showed. | Claude |
 | D24 | 2026-12-18 | Tests (Vitest, React Testing Library, mocked `fetch`) are added once `api.ts` and the auth provider are written (was O10). | Nothing to test before that. | Claude |

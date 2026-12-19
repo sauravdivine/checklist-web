@@ -1,10 +1,12 @@
-import { Outlet } from "react-router"
+import { Navigate, Outlet } from "react-router"
 
-// TODO(owner): use `status` from useAuth().
-// - "loading": the plain grey stage, <div className="min-h-screen bg-stage" />
-// - "signed-out": <Navigate to="/sign-in" replace />
-// - "signed-in": <Outlet />
-// For now it lets everyone through, so the home page can be seen.
+import { useAuth } from "@/features/auth/auth-context"
+
+// Only decides what to show. The backend checks the token on every request, so that is the real protection.
 export function ProtectedRoute() {
+  const { status } = useAuth()
+
+  if (status === "loading") return <div className="min-h-screen bg-stage" />
+  if (status === "signed-out") return <Navigate to="/sign-in" replace />
   return <Outlet />
 }
