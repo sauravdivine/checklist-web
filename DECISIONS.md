@@ -19,6 +19,7 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D39 | 2026-12-19 | The logo is the circles set (`design/logo/circles/`): icon, wordmark, animated start-up logo, and a light and dark browser tab icon. Replaces the logo of D33. With "reduce motion" on, start-up shows the still logo. | Owner's updated files. The new animation does not check that setting itself. | Owner |
 | D38 | 2026-12-19 | `QueryProvider` sits inside `ProtectedRoute`, so logging out drops all cached data. Queries retry twice, but never after a 4xx. | Otherwise the next user on the same browser could briefly see the last user's lists. | Claude |
 | D37 | 2026-12-19 | Phone: one column, lists first, then menu and panel. From 768 px: menu and lists, panel below. From 1280 px: three columns. | `design/README.md` asks for this order on a phone. | Claude |
 | D36 | 2026-12-19 | List colours count from the oldest list, item colours from the first item (was F1). The open card has a shadow in its own colour. New token `rounded-card` (24 px). | A new list does not recolour the others. | Claude |
