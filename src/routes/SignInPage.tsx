@@ -3,22 +3,30 @@ import { Link } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
+import { authErrorMessage } from "@/features/auth/auth-error-message"
 import { AuthField } from "@/features/auth/AuthField"
 import { AuthLayout } from "@/features/auth/AuthLayout"
 import { FormBanner } from "@/features/auth/FormBanner"
 import { GoogleButton } from "@/features/auth/GoogleButton"
 
 export function SignInPage() {
-  const { justLoggedOut } = useAuth()
+  const { login, justLoggedOut } = useAuth()
 
-  // TODO(owner): add the setters, and state for email and password.
-  const [error] = useState<string | null>(null)
-  const [pending] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // without this the browser puts the password in the URL
-    // TODO(owner): login() from useAuth(), then navigate("/", { replace: true }).
-    // ApiError 401: "Email or password is wrong."
+    setError(null)
+    setPending(true)
+    try {
+      await login({ email, password }) // GuestRoute then moves the user to home
+    } catch (error) {
+      setError(authErrorMessage(error))
+      setPending(false)
+    }
   }
 
   return (
@@ -30,16 +38,25 @@ export function SignInPage() {
       {error ? (
         <FormBanner tone="error">{error}</FormBanner>
       ) : (
-        justLoggedOut && <FormBanner tone="info">You have been signed out.</FormBanner>
+        justLoggedOut && !pending && <FormBanner tone="info">You have been signed out.</FormBanner>
       )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        {/* TODO(owner): value and onChange on both fields */}
-        <AuthField label="Email" type="email" autoComplete="username" placeholder="you@example.com" required />
+        <AuthField
+          label="Email"
+          type="email"
+          autoComplete="username"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
         <AuthField
           label="Password"
           type="password"
           autoComplete="current-password"
           placeholder="Enter your password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
           required
         />
         <Button type="submit" size="lg" disabled={pending}>
