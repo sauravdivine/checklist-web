@@ -300,7 +300,8 @@ npm install react-router @tanstack/react-query @microsoft/fetch-event-source
 
 - `.env`: `VITE_API_URL=http://localhost:3000`. Commit `.env.example`, not `.env`.
 - One `src/lib/api.ts` fetch wrapper: base URL, JSON, `credentials: "include"` (the refresh token is an httpOnly cookie), `Authorization: Bearer <access token>` from memory, one retry after `/auth/refresh` on 401.
-- The access token lives in memory only, never `localStorage`.
+- Only one `/auth/refresh` in flight at a time: every caller awaits the same promise (the backend's reuse detection logs the user out otherwise). If refresh returns 401, clear the token and go to sign in.
+- The access token lives in memory only, never `localStorage`. Drop it on logout (it stays valid on the server until it expires).
 
 ### 10. Folders
 
@@ -318,15 +319,70 @@ src/
 
 Each step ends with something you can see in the browser and compare to the design file. The order is: set up, sign in and log out with a simple home page, then the full home layout in one go, then features one at a time.
 
-### The backend, as it is now (checked in `checklist-api`)
+### The backend, as it is now (status from checklist-api, 2026-12-18, checked against its `main`)
 
-- `POST /auth/register` with `{ email, password, name }` returns `{ user, accessToken }` and sets the refresh cookie. Password at least 8 and at most 128 characters, name at most 50.
-- `POST /auth/login` with `{ email, password }` returns `{ user, accessToken }` and sets the refresh cookie. A wrong email or password is the same 401.
-- `POST /auth/refresh` (no body, uses the cookie) returns `{ accessToken }` and sets a new cookie (rotation).
-- `POST /auth/logout` returns 204 and clears the cookie.
-- `GET /auth/me` with `Authorization: Bearer <accessToken>` returns the current user.
-- The refresh cookie is httpOnly, `sameSite: lax`, path `/auth`. The frontend (`localhost:5173`) and backend (`localhost:3000`) are the same site, so the cookie works with `credentials: "include"`.
-- Not built yet in the backend: Google login (backend step 2b), forgot password, username login (login is by email), "keep me signed in".
+Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it and the backend code disagree, the code wins.
+
+**Done in the backend:** step 1 (lists and items API), step 2a (email and password login: register, login, refresh with rotation and reuse detection, logout, `/auth/me`, a global guard), CI on pull requests.
+**Not built yet:** Google login (backend 2b, next), sharing (backend 3), live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
+
+| Frontend step | Backend support |
+| --- | --- |
+| 2 Sign in and log out | Ready |
+| 3 Home layout | Not needed (sample data) |
+| 4 Lists and items | Ready (contract below) |
+| 5 Share | Wait for backend 3 |
+| 6 Live updates, notifications | Wait for backend 4 (notifications not planned yet) |
+| 7 Assistant | Not planned yet |
+
+**Auth routes.** Register, login, refresh and logout need `credentials: "include"`.
+
+| Method | Route | Body | Success | Errors |
+| --- | --- | --- | --- | --- |
+| POST | `/auth/register` | `{ email, password, name }` | 201 `{ user, accessToken }`, sets cookie | 400 validation, 409 `"Already exists"` |
+| POST | `/auth/login` | `{ email, password }` | 200 `{ user, accessToken }`, sets cookie | 401 `"Invalid email or password"` (same for unknown email) |
+| POST | `/auth/refresh` | none (cookie) | 200 `{ accessToken }`, new cookie | 401 `"Invalid refresh token"` |
+| POST | `/auth/logout` | none (cookie) | 204, cookie cleared | none |
+| GET | `/auth/me` | none (Bearer) | 200 `{ id, email, name }` | 401 |
+
+`user` is `{ id, email, name }`. Email: valid, max 254, stored trimmed and lowercased. Password: 8 to 128 characters on register, no other rules. Name: 1 to 50 characters, trimmed.
+
+**Tokens.**
+- Access token: JWT, 15 minutes, sent as `Authorization: Bearer`. Stateless: after logout it stays valid until it expires, so the frontend must drop it from memory on logout.
+- Refresh token: httpOnly cookie `refresh_token`, `SameSite=Lax`, `Path=/auth` (only sent to `/auth/*`). A new one on every refresh, and each works once. Absolute 7 days from login: refreshing does not extend it.
+- `localhost:5173` and `localhost:3000` are the same site, so the cookie is sent in local dev. The dev server must run on exactly `http://localhost:5173`: CORS allows only that origin.
+
+**Rules for `api.ts` and the auth provider (from the backend's design):**
+1. On app start: `POST /auth/refresh`. 200: keep the token, then `GET /auth/me`. 401: signed out.
+2. On a 401 from a protected route: refresh once, retry the request once. If the refresh itself returns 401, clear the token and go to sign in.
+3. **Only ONE refresh at a time.** Reuse detection: if two requests send the same refresh cookie, the second looks like a stolen token and the backend deletes the session, so the user is logged out with no visible reason. All callers that need a refresh await one shared in-flight promise. This also covers React StrictMode running the start-up effect twice in dev.
+4. Never put tokens in URLs or logs.
+
+**Lists and items (all need `Authorization: Bearer`).**
+
+| Method | Route | Body | Success |
+| --- | --- | --- | --- |
+| GET | `/lists` | none | 200 `List[]` newest first, each with `itemCount`, `doneCount` |
+| POST | `/lists` | `{ title }` | 201 `List` |
+| GET | `/lists/:listId` | none | 200 `List` plus `items: Item[]` oldest first |
+| PATCH | `/lists/:listId` | `{ title }` | 200 `List` (owner only) |
+| DELETE | `/lists/:listId` | none | 204 (owner only, its items go too) |
+| POST | `/lists/:listId/items` | `{ title }` | 201 `Item` |
+| PATCH | `/lists/:listId/items/:itemId` | `{ title?, done? }`, at least one | 200 `Item` |
+| DELETE | `/lists/:listId/items/:itemId` | none | 204 |
+
+- `List` = `{ id, title, ownerId, createdAt, updatedAt }`, title 1 to 200 characters, trimmed.
+- `Item` = `{ id, title, done, doneById, createdAt, updatedAt }`, title 1 to 500 characters, trimmed.
+- `done: true` makes the server set `doneById` to the current user, `done: false` clears it. Never send `doneById` or `ownerId`: unknown fields are rejected with 400.
+- No separate "get items" route: `GET /lists/:listId` returns them.
+
+**Errors: always `{ statusCode, message, error }`.**
+- 400: `message` is an array of strings for validation (`["title should not be empty"]`), or one string (`"Send at least one of: title, done"`, `"Validation failed (uuid is expected)"`).
+- 401: `"Missing access token"`, `"Invalid or expired access token"` on protected routes. `"Invalid email or password"` on login, `"Invalid refresh token"` on refresh.
+- 404: the list does not exist OR you are not a member (the API never says which). Also when a non-owner renames or deletes a list, so hide those actions unless `list.ownerId === user.id`.
+- 409: `"Already exists"` when registering a taken email.
+
+**In the design but not in the backend:** listed in [BACKLOG.md](BACKLOG.md), with what the backend needs and what the UI does for now. Build with what the API has today, do not fake the missing parts.
 
 ### Step 1. Setup and theme
 
@@ -346,6 +402,7 @@ Screens: sign in, register, and a plain home page that shows "Signed in as <name
 - What gets built: `src/lib/api.ts` (fetch wrapper: base URL, JSON, `credentials: "include"`, Bearer token from memory, one retry after `/auth/refresh` on a 401), an auth provider (the access token in memory, user state, `login`, `register`, `logout`), a protected route that sends signed-out people to sign in, and on app start a call to `/auth/refresh` then `/auth/me` so a page refresh keeps you signed in. Log out opens the confirm dialog from the design, then calls `/auth/logout`.
 - Owner: `api.ts`, the auth provider, the protected route, the login and register submit logic with error messages.
 - Claude: the sign in and register markup from the design, the log out dialog, tests for the auth provider, review.
+- Backend: fully supported (backend step 2a). Follow the "Rules for `api.ts` and the auth provider" above, especially one shared in-flight refresh.
 - Done when you can register, sign in, refresh the page and stay signed in, and log out and land on sign in again. A wrong password shows an error.
 
 ### Step 3. Home layout, in one go
@@ -360,6 +417,7 @@ Replace the simple home page with the full layout from `design/Colorful.dc.html`
 TanStack Query for the lists and items endpoints. Tick an item with an optimistic update, add an item, create a list, switch between lists.
 - Owner: the query and mutation hooks and the optimistic tick (the best interview story here).
 - Claude: wiring the list cards and rows to the data, empty and loading states (ask the owner first, they are not in the design), tests, review.
+- Backend: ready (see the contract above). Parts of the design the API cannot fill yet are in BACKLOG.md (B8, B9, B10, B18, F1, F2), each with what to show for now.
 - Done when a tick survives a page refresh.
 
 ### Step 5. Share (needs backend step 3)
@@ -390,7 +448,7 @@ Chat page, confirm card before sharing, thinking and error states, Undo. Designs
 
 ## Status
 
-Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md).
+Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design features waiting on the backend are in [BACKLOG.md](BACKLOG.md).
 
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
