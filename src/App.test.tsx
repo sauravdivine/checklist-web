@@ -145,7 +145,7 @@ describe("register", () => {
     await register(user.email)
 
     expect(await screen.findByText("Hello Sam!")).toBeTruthy()
-    expect(requests.at(-1)?.body).toEqual({ name: "Sam", email: user.email, password: PASSWORD })
+    expect(requests.find((request) => request.route === "POST /auth/register")?.body).toEqual({ name: "Sam", email: user.email, password: PASSWORD })
   })
 
   it("says when the email is taken", async () => {

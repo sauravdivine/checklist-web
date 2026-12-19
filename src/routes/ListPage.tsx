@@ -68,10 +68,10 @@ function OpenList({ listId }: { listId: string }) {
             colourIndex={i}
             doneByYou={item.doneById === user?.id}
             onToggle={() =>
-              toggleItem.mutate(
-                { itemId: item.id, done: !item.done },
-                { onError: () => toast.error("Could not save the change. Please try again.") },
-              )
+              // Not mutate(..., { onError }): that only runs for the latest click, so quick clicks lose errors.
+              toggleItem
+                .mutateAsync({ itemId: item.id, done: !item.done })
+                .catch(() => toast.error("Could not save the change. Please try again.", { id: "toggle-failed" }))
             }
           />
         ))}

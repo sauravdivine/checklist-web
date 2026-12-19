@@ -1,36 +1,67 @@
-import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { api } from "@/lib/api"
 
 import type { Item, List, ListDetail, ListSummary } from "@/features/lists/types"
 
-// TODO(owner): replace each stub with a real hook (useQuery, useMutation, useQueryClient).
-// The screens only use the fields picked below, so they work as soon as the hooks do.
-
-type Query<T> = Pick<UseQueryResult<T>, "data" | "isPending" | "isError" | "error" | "refetch">
-type Mutation<T, Input> = Pick<UseMutationResult<T, Error, Input>, "mutate" | "isPending">
-
-const loading = {
-  data: undefined,
-  isPending: true,
-  isError: false,
-  error: null,
-  refetch: () => Promise.reject(new Error("Not written yet (src/features/lists/queries.ts)")),
-}
-const idle = { mutate: () => {}, isPending: false }
 
 // GET /lists. Query key: ["lists"]
-export const useLists: () => Query<ListSummary[]> = () => loading
+export function useLists() {
+  return useQuery({
+    queryKey: ["lists"],
+    queryFn: () => api<ListSummary[]>("/lists"),
+  })
+}
 
 // GET /lists/:listId. Query key: ["lists", listId]
-export const useList: (listId: string) => Query<ListDetail> = () => loading
+export const useList = (listId: string) => {
+  return useQuery({
+    queryKey: ["lists", listId],
+    queryFn: () => api<ListDetail>(`/lists/${listId}`)
+  })
+}
 
 // POST /lists { title }. Afterwards ["lists"] is out of date.
-export const useCreateList: () => Mutation<List, string> = () => idle
+export function useCreateList() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (title: string) => api<List>("/lists", { method: "POST", body: { title } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] }),
+  })
+}
 
 // POST /lists/:listId/items { title }. Afterwards the open list AND the counts on the cards are out of date.
-export const useAddItem: (listId: string) => Mutation<Item, string> = () => idle
+export const useAddItem = (listId: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (title: string) => api<Item>(`/lists/${listId}/items`, { method: "POST", body: { title } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] })
+  })
+}
 
 // PATCH /lists/:listId/items/:itemId { done }. Optimistic:
 // 1. onMutate: cancelQueries, keep the old list, write the tick with setQueryData, return the old list
 // 2. onError: put the old list back
 // 3. onSettled: invalidate, so the server has the last word
-export const useToggleItem: (listId: string) => Mutation<Item, { itemId: string; done: boolean }> = () => idle
+export const useToggleItem = (listId: string) => {
+  const queryClient = useQueryClient();
+  const listKey = ["lists", listId]
+  return useMutation({
+    mutationFn: ({ itemId, done }: { itemId: string; done: boolean }) => api<Item>(`/lists/${listId}/items/${itemId}`, { method: "PATCH", body: { done } }),
+    onMutate: async ({ itemId, done }) => {
+      await queryClient.cancelQueries({ queryKey: listKey })                
+      const previous = queryClient.getQueryData<ListDetail>(listKey)        // 2
+      queryClient.setQueryData<ListDetail>(listKey, (old) =>                // 3
+        old && {
+          ...old,
+          items: old.items.map((item) => (item.id === itemId ? { ...item, done } : item)),
+        },
+      )
+      return { previous }                                                   
+    },
+    onError: (_error, _input, result) => {
+      queryClient.setQueryData<ListDetail>(listKey, result?.previous)},
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["lists"] })
+  })
+}
