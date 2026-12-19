@@ -453,8 +453,9 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
 - [x] Step 1: Setup and theme (built by Claude, checked by the owner 2026-12-18)
-- [ ] Step 2: Sign in and log out (works end to end, tested in Chrome 2026-12-19. 22 automated tests. Left: the owner's check, the PR)
-- [ ] Steps 3 and 4 together: home layout with real lists, create a list, add an item (DECISIONS.md D20)
+- [x] Step 2: Sign in and log out (merged 2026-12-19)
+- [ ] Steps 3 and 4 together: home layout with real lists (in progress: screens done, the owner writes `src/features/lists/queries.ts` and `src/hooks/useTheme.ts`)
+- [ ] Then: rename, delete and search (O20), GitHub Actions (O19)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat

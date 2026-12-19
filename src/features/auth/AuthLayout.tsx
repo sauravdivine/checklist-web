@@ -25,7 +25,7 @@ function AuthArt() {
       aria-hidden="true"
       className="hidden min-w-0 flex-[1_1_480px] flex-col justify-between gap-8 bg-ink p-12 text-ink-foreground md:flex"
     >
-      <Logo />
+      <Logo onDark />
       <div className="flex max-w-105 flex-col gap-3.5 text-foreground *:flex *:items-center *:gap-3 *:rounded-2xl *:px-4 *:py-3.5">
         <div className="bg-tile-yellow">
           <span className="inline-flex size-7 items-center justify-center rounded-full bg-success text-ink-foreground">

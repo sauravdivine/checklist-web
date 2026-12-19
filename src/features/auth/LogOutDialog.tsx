@@ -7,20 +7,14 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+
+type LogOutDialogProps = { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: () => void }
 
 // Design: design/colorful-states.dc.html, "Log out?"
-export function LogOutDialog({ onConfirm }: { onConfirm: () => void }) {
+export function LogOutDialog({ open, onOpenChange, onConfirm }: LogOutDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline">
-          <LogOut aria-hidden="true" />
-          Log out
-        </Button>
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="block w-[calc(100%-2rem)] rounded-4xl bg-card p-7 text-sm/normal shadow-dialog ring-0 data-[size=default]:max-w-105 data-[size=default]:sm:max-w-105">
         <span className="inline-flex size-13 items-center justify-center rounded-xl bg-tile-lavender text-avatar-1">
           <LogOut aria-hidden="true" className="size-6" />

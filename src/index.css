@@ -191,6 +191,7 @@
   --radius-xl: calc(var(--radius) + 2px);  /* 16px main submit button, icon squares */
   --radius-2xl: 18px;                      /* tiles on the sign in panel */
   --radius-3xl: 22px;                      /* cards, toasts */
+  --radius-card: 24px;                     /* list cards, assistant card */
   --radius-4xl: 28px;                      /* dialogs, section panels */
   --radius-panel: 32px;                    /* the outer white panel */
 }

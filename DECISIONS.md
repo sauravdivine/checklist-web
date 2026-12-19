@@ -7,17 +7,25 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Question | When it matters | Suggestion |
 | --- | --- | --- | --- |
-| O3 | Empty, loading and long-text states are not in the design (no lists, loading lists, very long list or person names). | Step 4 | Ask before building each one. |
+| O3 | Very long names of people are not in the design (long list titles are done: two lines on the card, full in the open list). | Step 5 | Ask when sharing is built. |
 | O4 | Toasts: the design's toasts are coloured cards (mint, light red, white, yellow) with an icon square and an action button. Sonner's default look is different, and its error icon is `OctagonX` (design: `CircleAlert`). Restyle with `toastOptions.classNames`, or render our own card with `toast.custom()`? | Step 6 (first toast in step 2) | `toast.custom()` with one `AppToast` component, so the markup matches the design exactly. |
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
 | O11 | If the backend is down when the app starts, the user lands on sign in with no explanation, even with a valid session. | Polish | Show a "Could not reach the server" message with Retry. |
 | O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
-| O19 | CI on pull requests (lint, build, tests), planned in D18 for when tests exist. They do now. | After the step 2 PR | One GitHub Actions workflow, like the backend's. |
+| O19 | CI on pull requests (lint, build, tests), planned in D18 for when tests exist. They do now. | After the home page (owner, 2026-12-19) | One GitHub Actions workflow, like the backend's. |
+| O20 | The design has no buttons for rename and delete (the API supports both), and search is left out for now. | The PR after the home page | A "⋯" menu on the open list and on each item. Search filters list titles in the browser (B18). |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D38 | 2026-12-19 | `QueryProvider` sits inside `ProtectedRoute`, so logging out drops all cached data. Queries retry twice, but never after a 4xx. | Otherwise the next user on the same browser could briefly see the last user's lists. | Claude |
+| D37 | 2026-12-19 | Phone: one column, lists first, then menu and panel. From 768 px: menu and lists, panel below. From 1280 px: three columns. | `design/README.md` asks for this order on a phone. | Claude |
+| D36 | 2026-12-19 | List colours count from the oldest list, item colours from the first item (was F1). The open card has a shadow in its own colour. New token `rounded-card` (24 px). | A new list does not recolour the others. | Claude |
+| D35 | 2026-12-19 | `/` opens the newest list, each list has the URL `/lists/:id`. One short line for no lists or an empty list, grey blocks while loading (was O3). | A reload or a bookmark keeps the list open. | Owner |
+| D34 | 2026-12-19 | Account menu on the avatar: light/dark and log out. The round + opens a "New list" dialog. Shared with me, Inbox, People, the bell and search are left out until they work. The + and the avatar sit next to the greeting until search is back. | The design has no place for log out or the theme switch. | Owner |
+| D33 | 2026-12-19 | New logo: the icon with wordmark B, the icon in the browser tab. The animated logo shows on start-up after 300 ms (replaces the plain grey stage of D22). | Owner's new files in `design/logo/`. The delay avoids a flash. | Owner |
+| D32 | 2026-12-19 | Home page split: the owner writes the query hooks, the optimistic tick and `useTheme`. Claude builds the screens and tests. | The hooks are the best interview material. | Owner |
 | D31 | 2026-12-19 | Tests: Vitest, jsdom, React Testing Library and user-event (dev only). `api.ts` has unit tests. The auth flow is tested through the real `App`, and only `fetch` is faked. | Testing through the app covers the provider, routes and forms together, the way a user meets them. jsdom has no `navigator.locks`, so two tabs were only tested in Chrome. | Owner |
 | D30 | 2026-12-19 | Form errors come from one function, `authErrorMessage`, used by sign in and register. 400 shows the server's own text. | The status codes do not overlap, so both forms can share it. | Claude |
 | D29 | 2026-12-19 | `GuestRoute` sends signed-in users from `/sign-in` and `/register` to home (was O17). It also does the redirect after a login, so the forms never call `navigate()`. | One place decides each redirect, which is what fixed the log out banner too. | Owner |

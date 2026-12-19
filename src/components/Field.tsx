@@ -3,11 +3,11 @@ import { useId, useState, type ComponentProps } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-type AuthFieldProps = Omit<ComponentProps<typeof Input>, "id"> & { label: string; hint?: string }
+type FieldProps = Omit<ComponentProps<typeof Input>, "id"> & { label: string; hint?: string }
 
 // Label, 50px input and an optional hint. type="password" also gets the Show button.
 // Every other prop (value, onChange, name...) goes straight to the <input>.
-export function AuthField({ label, hint, type = "text", ...props }: AuthFieldProps) {
+export function Field({ label, hint, type = "text", ...props }: FieldProps) {
   const id = useId()
   const [visible, setVisible] = useState(false)
   const isPassword = type === "password"
