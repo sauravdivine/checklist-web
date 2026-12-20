@@ -19,6 +19,8 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D49 | 2026-12-20 | Two dark colours differ from the Warm graphite design files: the empty tick circle is `#857869` (design `#5f5675`) and the empty part of progress bars is `#51463d` (design `#342d27`). Changes D23. | The circle was still purple-grey with low contrast (2.3:1 on a row, now 3.6:1). The bar was almost the same colour as the row (1.15:1, now 1.7:1). | Owner |
+| D48 | 2026-12-20 | The dark theme uses the Warm graphite palette: brown-tinted greys, and see-through tints for the coloured tiles. | Replaces the purple-navy of the first design. Tints fit any dark surface. | Owner |
 | D47 | 2026-12-20 | Wide screens use board "Wide screen 3 · Today panel", shown from 1536 px on home. Page content is at most 1040 px wide on every page. | It fits the owner's "more information on the right by default". Below 1536 px the list rows would get too narrow. | Claude, owner to confirm |
 | D46 | 2026-12-20 | Parts without a backend are now shown as placeholders (search, bell, filters, sort, Shared with me, Inbox, Today panel) and say "coming soon" when used. Made-up data is in one file, `sample-data.ts`, and the Today panel is marked "Sample data". Replaces "left out until they work" in D34 and D43. Still left out: made-up people on the user's real lists and items. | The owner wants to see the full look first and add the functions later. | Owner |
 | D45 | 2026-12-20 | The three cards show the newest lists, titled "Newest lists", until the backend has pins (B19, was O21). Pins are not saved in the browser. | Browser pins would not follow the user to another device. | Owner |
