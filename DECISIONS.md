@@ -19,6 +19,7 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D41 | 2026-12-20 | The theme is picked by a small script in `index.html`, before the app loads. `useTheme` reads the `dark` class, switches it in the click handler and saves the choice. A saved choice beats the system setting. | No white flash, and it also works on sign in, where the account menu is not shown. | Owner |
 | D40 | 2026-12-19 | Optimistic tick: undo only the item that failed, not a copy of the whole list. Refresh only after the last tick in progress (`isMutating() === 1`). | With quick ticks, restoring a full copy also removed the other ticks, and refreshing early made them flicker. Tested in Chrome with four cases. | Owner |
 | D39 | 2026-12-19 | The logo is the circles set (`design/logo/circles/`): icon, wordmark, animated start-up logo, and a light and dark browser tab icon. Replaces the logo of D33. With "reduce motion" on, start-up shows the still logo. | Owner's updated files. The new animation does not check that setting itself. | Owner |
 | D38 | 2026-12-19 | `QueryProvider` sits inside `ProtectedRoute`, so logging out drops all cached data. Queries retry twice, but never after a 4xx. | Otherwise the next user on the same browser could briefly see the last user's lists. | Claude |

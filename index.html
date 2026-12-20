@@ -6,6 +6,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Checklist</title>
+    <!-- Before the app loads, so dark mode has no white flash. useTheme.ts saves the choice. -->
+    <script>
+      let saved = null
+      try {
+        saved = localStorage.getItem("theme")
+      } catch {}
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+      document.documentElement.classList.toggle("dark", dark)
+    </script>
   </head>
   <body>
     <div id="root"></div>
