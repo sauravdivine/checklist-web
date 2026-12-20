@@ -13,7 +13,7 @@ function openApp(path: string) {
   mockFetch(({ route }) => {
     if (route === "POST /auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (route === "GET /auth/me") return { status: 200, body: { id: "1", email: "sam@example.com", name: "Sam" } }
-    if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: 0, doneCount: 0 }] }
+    if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: 5, doneCount: 2 }] }
     return { status: 200, body: { ...list, items: [] } }
   })
   window.history.replaceState(null, "", path)
@@ -92,6 +92,34 @@ describe("phone menu", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close assistant" }))
     await waitFor(() => expect(document.activeElement?.textContent).toBe("Assistant"))
   })
+})
+
+describe("placeholders", () => {
+  it.each([
+    ["button", "Shared with me", "Shared with me: coming soon."],
+    ["button", /^Inbox/, "Inbox: coming soon."],
+    ["button", "Notifications, 2 unread", "Notifications: coming soon."],
+    ["button", "Mine", "Filtering lists: coming soon."],
+    ["button", "Sort: newest first", "Sorting lists: coming soon."],
+    ["button", "See all", "Activity: coming soon."],
+    ["button", "Send", "The assistant: coming soon."],
+  ])("%s %s says it is coming soon", async (role, name, message) => {
+    openApp("/")
+    await userEvent.click(await screen.findByRole(role, { name }))
+    expect(await screen.findByText(message)).toBeTruthy()
+  })
+
+  it("search says so on Enter", async () => {
+    openApp("/")
+    await userEvent.type(await screen.findByRole("searchbox"), "milk{Enter}")
+    expect(await screen.findByText("Search: coming soon.")).toBeTruthy()
+  })
+})
+
+it("counts what is left to do from the real lists", async () => {
+  openApp("/")
+  const today = within(await screen.findByRole("complementary", { name: "Today" }))
+  await waitFor(() => expect(today.getByText("Left to do").nextSibling?.textContent).toBe("3"))
 })
 
 it("switches the theme from the side menu, with the mouse and the arrow keys", async () => {

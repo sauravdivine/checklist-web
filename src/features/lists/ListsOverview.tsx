@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { ListCard } from "@/features/lists/ListCard"
+import { ListFilters } from "@/features/lists/ListFilters"
 import { listColour } from "@/features/lists/list-colours"
 import { ListRow } from "@/features/lists/ListRow"
 import { LoadError } from "@/features/lists/LoadError"
@@ -50,9 +51,12 @@ export function ListsOverview() {
         ))}
       </ul>
       <section aria-labelledby="all-lists" className="flex flex-col gap-4.5">
-        <h2 id="all-lists" className="text-lg/normal font-extrabold">
-          All lists <span className="font-semibold text-muted-foreground">{lists.length}</span>
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+          <h2 id="all-lists" className="text-lg/normal font-extrabold">
+            All lists <span className="font-semibold text-muted-foreground">{lists.length}</span>
+          </h2>
+          <ListFilters />
+        </div>
         <ul className="flex flex-col gap-1.5">
           {lists.map((list) => (
             <li key={list.id}>

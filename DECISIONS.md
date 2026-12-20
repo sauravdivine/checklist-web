@@ -13,12 +13,14 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 | O11 | If the backend is down when the app starts, the user lands on sign in with no explanation, even with a valid session. | Polish | Show a "Could not reach the server" message with Retry. |
 | O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
 | O19 | CI on pull requests (lint, build, tests), planned in D18 for when tests exist. They do now. | After the home page (owner, 2026-12-19) | One GitHub Actions workflow, like the backend's. |
-| O20 | Search is in the new design but not built yet. The design has no buttons for rename and delete (the API supports both). | The PR after CI | Search filters list titles in the browser (B18). A "⋯" menu on the list header and on each item. |
+| O20 | Search is only a placeholder so far. The design has no buttons for rename and delete (the API supports both). | The PR after CI | Search filters list titles in the browser (B18). A "⋯" menu on the list header and on each item. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D47 | 2026-12-20 | Wide screens use board "Wide screen 3 · Today panel", shown from 1536 px on home. Page content is at most 1040 px wide on every page. | It fits the owner's "more information on the right by default". Below 1536 px the list rows would get too narrow. | Claude, owner to confirm |
+| D46 | 2026-12-20 | Parts without a backend are now shown as placeholders (search, bell, filters, sort, Shared with me, Inbox, Today panel) and say "coming soon" when used. Made-up data is in one file, `sample-data.ts`, and the Today panel is marked "Sample data". Replaces "left out until they work" in D34 and D43. Still left out: made-up people on the user's real lists and items. | The owner wants to see the full look first and add the functions later. | Owner |
 | D45 | 2026-12-20 | The three cards show the newest lists, titled "Newest lists", until the backend has pins (B19, was O21). Pins are not saved in the browser. | Browser pins would not follow the user to another device. | Owner |
 | D44 | 2026-12-20 | Phones get a top bar with the logo and a menu button. It opens the side menu in a drawer (replaces the rest of D37). Not in the design files, it reuses the look of the assistant drawer. | Under the page, log out and the theme switch were a long scroll away. | Owner |
 | D43 | 2026-12-20 | Where the new design and the code differ. Left out until they work: search, "Shared with me", Inbox, the bell, filters, sort, member names and avatars. Rows show "Created today", not a changed date. The bar on the orange card stays dark in dark mode (the board shows lavender). The header of a list uses the 24 px card radius (board: 26 px). | The API has no data for the first group (BACKLOG.md), and ticking an item does not change a list's `updatedAt`. Lavender on orange is hard to see. One radius less. | Claude |

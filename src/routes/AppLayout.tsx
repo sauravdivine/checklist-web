@@ -1,17 +1,18 @@
 import { useRef, useState } from "react"
-import { Sparkles } from "lucide-react"
 import { flushSync } from "react-dom"
 import { Outlet, useLocation, useMatch } from "react-router"
 
 import { MobileMenu } from "@/components/MobileMenu"
 import { SideMenu } from "@/components/SideMenu"
+import { TopBar } from "@/components/TopBar"
 import { AssistantDrawer } from "@/features/panel/AssistantDrawer"
 import type { LayoutContext, PanelTab } from "@/features/panel/panel-tabs"
 import { RightPanel } from "@/features/panel/RightPanel"
+import { TodayPanel } from "@/features/today/TodayPanel"
 
 // The frame around every signed-in page: side menu, top bar and assistant. <Outlet> is the page.
 // Design: design/home-o3*.dc.html. From 768px the frame fills the screen and only the page scrolls.
-// On home the assistant is a drawer. Next to an open list it is a tab of the right panel.
+// On home the assistant is a drawer, and from 1536px the Today panel is on the right. Next to an open list it is a tab of the right panel.
 export function AppLayout() {
   const onHome = useMatch("/") !== null
   const { key: pageKey } = useLocation()
@@ -51,21 +52,25 @@ export function AppLayout() {
         </div>
         <div ref={setPageArea} className="relative min-w-0 flex-1">
           <div className="flex h-full flex-col [scrollbar-width:thin] md:overflow-y-auto xl:flex-row xl:overflow-hidden">
-            <main className="flex min-w-0 flex-none flex-col gap-4.5 p-5 max-xl:grow md:px-8 md:py-6 xl:flex-1 xl:overflow-y-auto [scrollbar-width:thin]">
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  ref={assistantButtonRef}
-                  aria-expanded={assistantOpen}
-                  onClick={assistantOpen ? closeAssistant : openAssistant}
-                  className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${assistantOpen ? "bg-ink text-ink-foreground" : "bg-tile-lavender"}`}
-                >
-                  <Sparkles aria-hidden="true" className="size-4.5" />
-                  Assistant
-                </button>
+            <main className="flex min-w-0 flex-none flex-col p-5 max-xl:grow md:px-8 md:py-6 2xl:px-10 2xl:py-7 xl:flex-1 xl:overflow-y-auto [scrollbar-width:thin]">
+              {/* On very wide screens the page stays readable: at most 1040px, in the middle. */}
+              <div className="mx-auto flex w-full max-w-260 grow flex-col gap-4.5">
+                <TopBar
+                  assistantOpen={assistantOpen}
+                  onToggleAssistant={assistantOpen ? closeAssistant : openAssistant}
+                  assistantButtonRef={assistantButtonRef}
+                />
+                <Outlet context={{ openPanel } satisfies LayoutContext} />
               </div>
-              <Outlet context={{ openPanel } satisfies LayoutContext} />
             </main>
+            {onHome && (
+              <aside
+                aria-label="Today"
+                className="w-100 flex-none overflow-y-auto border-l bg-muted/30 [scrollbar-width:thin] max-2xl:hidden"
+              >
+                <TodayPanel />
+              </aside>
+            )}
             {!onHome && tab && (
               <aside
                 ref={panelRef}

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Ellipsis, LogOut } from "lucide-react"
 import { toast } from "sonner"
 
+import { PersonAvatar } from "@/components/PersonAvatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,12 +27,7 @@ export function AccountMenu() {
 
   return (
     <div className="flex items-center gap-2.5 py-2.5 pl-1.5">
-      <span
-        aria-hidden="true"
-        className="inline-flex size-9 flex-none items-center justify-center rounded-full bg-avatar-1 text-[17px] font-bold text-ink-foreground"
-      >
-        {user?.name.charAt(0).toUpperCase()}
-      </span>
+      <PersonAvatar name={user?.name ?? ""} className="size-9 text-[17px]" />
       <div className="min-w-0 flex-1">
         <div className="truncate font-bold">{user?.name}</div>
         <div className="truncate text-xs text-muted-foreground">{user?.email}</div>

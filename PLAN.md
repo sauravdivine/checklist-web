@@ -415,7 +415,7 @@ Replace the simple home page with the full layout from `design/Colorful.dc.html`
 - Claude: the card, avatar stack and progress bar components from the design, the tile colours, review.
 - Done when light and dark both match the Colorful boards.
 
-**Redesigned on 2026-12-20** (`design/home-o3*.dc.html`). Routes: `/` is the overview (three cards, then every list as a row), `/lists/:id` is one list. `AppLayout` holds the side menu, the top bar and the assistant: a drawer on home, a tab of the right panel next to a list. The tabs are now Assistant, Activity and People.
+**Redesigned on 2026-12-20** (`design/home-o3*.dc.html`). Routes: `/` is the overview (three cards, then every list as a row), `/lists/:id` is one list. `AppLayout` holds the side menu, the top bar and the assistant: a drawer on home, a tab of the right panel next to a list. The tabs are now Assistant, Activity and People. From 1536 px home also shows the Today panel (`design/wide-3.dc.html`). Parts without a backend are placeholders: they call `comingSoon()` or use `src/features/today/sample-data.ts`.
 
 ### Step 4. Lists and items from the API
 
