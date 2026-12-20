@@ -467,7 +467,8 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Steps 3 and 4 together: home layout with real lists (merged 2026-12-20)
 - [x] New home and list page design, `design/home-o3*.dc.html`, warm graphite dark theme and frosted glass style (merged 2026-12-20)
 - [x] GitHub Actions, `.github/workflows/ci.yml` (merged 2026-12-20, seen green and red)
-- [ ] Search, rename and delete (O20)
+- [x] Search in list titles (`feat/search`)
+- [ ] Rename and delete (O20)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
@@ -477,6 +478,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Search | `filterLists`, reading the search text from the URL in the overview. Asked Claude to write the typing half. | `SearchBox`, `useListSearch`, results and "No lists match", tests. | Why is the filtered list calculated and not stored in state? Why is the search text in the URL? Why `replace: true`? Why must the colour use the full list? |
 | Redesign | The new home and list page design. | Overview, list page, assistant drawer, theme switch, tests. | Why is the colour of a list computed and not stored? Why does the layout hold the drawer state and not the page? |
 | 2 | Decisions on the flow and redirects, answered the review questions. Asked Claude to write the code. | Screens, log out dialog, `api.ts`, `AuthProvider`, `ProtectedRoute`, `GuestRoute`, form submits (explained line by line), tests. | Why only one refresh at a time? Why does the status need "loading"? Why does log out wait for the server? Is a protected route a security feature? Why does the form not navigate after login? |
 | 1 | Ran `npm create vite`, Tailwind, the alias, `shadcn init`. Chose Nova, local Geist, the radius scale. | Merged `index.css` tokens, restyled Button, added components and packages, env files, folders, lint and editor config, test page, DECISIONS.md. | Why Tailwind v4 has no `tailwind.config.js`, and what `@theme inline` does. Why shadcn copies components into the repo instead of being an npm library. |

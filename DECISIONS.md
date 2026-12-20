@@ -12,12 +12,14 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 | O6 | Hover and focus styles are not in the design. | Ongoing | Current choice: hover darkens slightly (`/90`), focus shows the orange ring. Confirm when the owner sees it in the browser. |
 | O11 | If the backend is down when the app starts, the user lands on sign in with no explanation, even with a valid session. | Polish | Show a "Could not reach the server" message with Retry. |
 | O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
-| O20 | Search is only a placeholder so far. The design has no buttons for rename and delete (the API supports both). | The PR after CI | Search filters list titles in the browser (B18). A "⋯" menu on the list header and on each item. |
+| O20 | The design has no buttons for rename and delete (the API supports both). | The PR after search | A "⋯" menu on the list header and on each item. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D54 | 2026-12-20 | `BrowserRouter` runs with `useTransitions={false}`. | By default react-router updates the URL state in a React transition, which can run a moment later. A controlled input needs its new value at once, otherwise the cursor can jump to the end while editing. Nothing here uses lazy routes or Suspense, which is what transitions help with. | Claude |
+| D53 | 2026-12-20 | The search text lives in the URL (`/?q=milk`), not in `useState`. Search filters list titles in the browser. While searching, the cards are hidden and the headings say "Search results" and "Matching lists"; on a list page, Enter goes to home with the results; no match shows "No lists match" with a Clear search button (not in the design). The placeholder says "Find a list" (design: "Find a list or item"). | The search box and the rows are in different parts of the page, and the search survives a refresh and the Back button. Items cannot be searched until the backend has an endpoint (BACKLOG.md B18). | Owner |
 | D52 | 2026-12-20 | In the glass style, the blur sits on `::before` of the main panel, and the glass edge keeps Tailwind's ring variables in its `box-shadow`. | `backdrop-filter` on the panel made the phone assistant drawer position itself against the panel, off the screen. The plain edge shadow removed the keyboard focus ring. | Claude |
 | D51 | 2026-12-20 | A second style, Frosted glass, picked in the account menu. It works with light and dark, and is saved like the theme. | Owner's design, `design/glass/`. | Owner |
 | D50 | 2026-12-20 | CI with GitHub Actions (was O19): lint, build and tests on every pull request, and again on `main` after a merge. Node 26, like the backend. No secrets, no deploy. | Two PRs can each pass alone and break together. The tests use a fake backend, so nothing else is needed. | Owner |

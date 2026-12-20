@@ -1,6 +1,7 @@
 import type { Ref } from "react"
-import { Bell, Search, Sparkles } from "lucide-react"
+import { Bell, Sparkles } from "lucide-react"
 
+import { SearchBox } from "@/components/SearchBox"
 import { SAMPLE_UNREAD } from "@/features/today/sample-data"
 import { comingSoon } from "@/lib/coming-soon"
 
@@ -8,28 +9,14 @@ type TopBarProps = {
   assistantOpen: boolean
   onToggleAssistant: () => void
   assistantButtonRef: Ref<HTMLButtonElement>
+  searchRef: Ref<HTMLInputElement>
 }
 
-// Search and the bell are placeholders (DECISIONS.md O20, BACKLOG.md B14 and B18).
-export function TopBar({ assistantOpen, onToggleAssistant, assistantButtonRef }: TopBarProps) {
+// The bell is a placeholder (BACKLOG.md B14).
+export function TopBar({ assistantOpen, onToggleAssistant, assistantButtonRef, searchRef }: TopBarProps) {
   return (
     <div className="flex items-center gap-3">
-      <form
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault()
-          comingSoon("Search")
-        }}
-        className="flex h-11 min-w-0 max-w-105 flex-1 items-center gap-2.5 rounded-full border px-4.5 text-muted-foreground focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
-      >
-        <Search aria-hidden="true" className="size-4.5 flex-none" />
-        <input
-          type="search"
-          aria-label="Search lists and items"
-          placeholder="Find a list or item"
-          className="w-full min-w-0 bg-transparent text-foreground outline-none placeholder:text-muted-foreground max-md:text-base"
-        />
-      </form>
+      <SearchBox inputRef={searchRef} />
       <button
         ref={assistantButtonRef}
         type="button"

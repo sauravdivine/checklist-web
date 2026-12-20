@@ -26,7 +26,7 @@ The app is built first with what the API has today. Each item here gets backend 
 | B15 | Assistant: chat, confirm before sharing, recent actions, Undo, suggested prompts | Right panel, assistant page | Assistant endpoint (not planned yet) | Not built | 7 |
 | B16 | Attach a file and voice input in the assistant | Assistant page composer | Upload and speech support | Not built | 7 |
 | B17 | "Session ends soon" toast with "Stay signed in" | Toasts | Session expiry sent to the client, and a way to extend it (7 days absolute today) | Not built, sign in again after 7 days | 6 |
-| B18 | Search finds items in every list | Header, "Find a list or item" | A search endpoint | Placeholder. Next: search list titles in the browser (O20) | 4 |
+| B18 | Search finds items in every list | Header, "Find a list or item" | A search endpoint | Search finds lists by title only, in the browser (D53) | 4 |
 | B19 | Pinned lists | Home, the three cards | A pin per user and list (for example on ListMember), and a route to set it | The three newest lists, titled "Newest lists" (D45) | 4 |
 | B21 | Today panel: "Ticked today", "Shared lists", people you share with | Home, wide screens | Counts for today, and the members of your lists (B5). Activity itself is B14 | Sample data, marked as such. "Left to do" is real | 6 |
 | B20 | When a list was last changed, and sort "Recently changed" | Home, rows | Update the list's `updatedAt` when its items change (today only a rename does) | "Created today", newest first, the sort button is a placeholder | 4 |

@@ -22,6 +22,7 @@ export function AppLayout() {
   const [pageArea, setPageArea] = useState<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const assistantButtonRef = useRef<HTMLButtonElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const drawerOpen = onHome && drawerPage === pageKey
   const assistantOpen = onHome ? drawerOpen : tab === "assistant"
@@ -59,8 +60,9 @@ export function AppLayout() {
                   assistantOpen={assistantOpen}
                   onToggleAssistant={assistantOpen ? closeAssistant : openAssistant}
                   assistantButtonRef={assistantButtonRef}
+                  searchRef={searchRef}
                 />
-                <Outlet context={{ openPanel } satisfies LayoutContext} />
+                <Outlet context={{ openPanel, focusSearch: () => searchRef.current?.focus() } satisfies LayoutContext} />
               </div>
             </main>
             {onHome && (

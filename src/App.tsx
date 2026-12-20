@@ -13,7 +13,8 @@ import { SignInPage } from "@/routes/SignInPage"
 
 function App() {
   return (
-    <BrowserRouter>
+    // Without transitions, so the search box (its text is in the URL) updates at once (DECISIONS.md D54).
+    <BrowserRouter useTransitions={false}>
       <AuthProvider>
         <Routes>
           <Route element={<GuestRoute />}>
