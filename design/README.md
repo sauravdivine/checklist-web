@@ -8,7 +8,8 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 | File | Screen | Notes |
 | --- | --- | --- |
 | `home-o3.dc.html` | **Home (light)** | Side menu with account and Light/Dark switch, search, Assistant button, bell, three cards, then every list as a row with filters and sort. |
-| `home-o3-dark.dc.html` | **Home (dark)** | Same layout in dark. |
+| `home-o3-dark.dc.html` | **Home (dark)** | Same layout in dark (Warm graphite). |
+| `home-o3-assistant-dark.dc.html`, `home-o3-list-dark.dc.html`, `wide-3-dark.dc.html` | Assistant drawer, list page and wide Today panel in dark | Same layouts as the light files, in Warm graphite. |
 | `home-o3-assistant.dc.html` | **Home with the assistant open** | The assistant is a 400 px drawer over the page. The side menu stays visible. |
 | `home-o3-list.dc.html` | **List page (light)** | Breadcrumb, coloured header with progress and Share, the items, and a right panel with tabs Assistant, Activity, People. |
 | `wide-3.dc.html` | **Home on a wide screen (light)** | Adds the Today panel on the right: three counts, recent activity, people, "Ask the assistant". Page content is at most 1040 px wide. Boards "Wide screen 1" and "2" on the canvas are not used. |
@@ -17,7 +18,7 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 | `colorful-states.dc.html` | Dialogs and toasts (light) | Three confirm dialogs (log out, delete list, remove person), four toasts (success, error, info, warning). |
 | `colorful-assistant.dc.html` | Assistant chat page (light) | Full chat: list card result, confirm-before-share card, action lines, typing dots, composer, "Working on" and "Recent actions" side panel. |
 | `colorful-assistant-states.dc.html` | Assistant states (light) | Panel-size: new chat, working on it, needs your OK, error. |
-| `dark-*.dc.html` | The older five screens in dark | Same layout, only colours differ. `dark-app.dc.html` is replaced by `home-o3-dark.dc.html`. |
+| `dark-*.dc.html` | The older five screens in dark (Warm graphite) | Same layout, only colours differ. `dark-app.dc.html` is replaced by `home-o3-dark.dc.html`. |
 
 ## How to read a file
 

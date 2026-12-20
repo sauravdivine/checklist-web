@@ -76,40 +76,40 @@
 
 /* Only colours that change in dark mode. --brand-blue, --success, --avatar-* and --check-border come from :root. */
 .dark {
-  --background: #181226;
-  --foreground: #f3eefc;
-  --card: #181226;
-  --card-foreground: #f3eefc;
-  --popover: #241c36;
-  --popover-foreground: #f3eefc;
+  --background: #1a1714;
+  --foreground: #f6f0e9;
+  --card: #1a1714;
+  --card-foreground: #f6f0e9;
+  --popover: #28231f;
+  --popover-foreground: #f6f0e9;
   --primary: #ff7a3d;
   --primary-foreground: #2d2142;
-  --secondary: #32214f;
-  --secondary-foreground: #f3eefc;
-  --muted: #241c36;
-  --muted-foreground: #b4abc9;
-  --accent: #16304f;
-  --accent-foreground: #f3eefc;
+  --secondary: rgba(180, 140, 255, 0.2);
+  --secondary-foreground: #f6f0e9;
+  --muted: #28231f;
+  --muted-foreground: #b5aa9c;
+  --accent: rgba(91, 155, 255, 0.2);
+  --accent-foreground: #f6f0e9;
   --destructive: #d92d3a;
   --destructive-foreground: #ffffff;
-  --border: #2e2545;
-  --input: #2e2545;
+  --border: #342d27;
+  --input: #342d27;
   --ring: #ff7a3d;
 
-  --stage: #0f0a1a;
-  --ink: #3b2d5c;
+  --stage: #0e0c0a;
+  --ink: #3b342d;
   --ink-foreground: #ffffff;
-  --outline-border: #d9cff0;
-  --destructive-soft: #4a1620;
-  --tile-yellow: #4a3a12;
-  --tile-blue: #16304f;
-  --tile-lavender: #32214f;
-  --tile-mint: #143a2b;
-  --tile-purple: #3d2a6b;
+  --outline-border: #f6f0e9;
+  --destructive-soft: rgba(255, 90, 103, 0.2);
+  --tile-yellow: rgba(255, 209, 102, 0.22);
+  --tile-blue: rgba(91, 155, 255, 0.2);
+  --tile-lavender: rgba(180, 140, 255, 0.2);
+  --tile-mint: rgba(60, 207, 142, 0.18);
+  --tile-purple: rgba(180, 140, 255, 0.32);
   --orange-text: #ff9a6c;
   --destructive-text: #ff8a93;
-  --track: #3a3052;
-  --track-fill: #cdb4fb;
+  --track: #342d27;
+  --track-fill: #f0d9c2;
 
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
