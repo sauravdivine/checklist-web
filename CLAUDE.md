@@ -14,6 +14,7 @@ This is built together, step by step, and the owner writes part of it himself so
 - Before writing any code for a step, give a short plan with a split: what the owner does, what you do, what is reviewed together (see "How we work together" in PLAN.md). Wait for his OK or changes.
 - Do not write the owner's parts unless he asks. If he does ask, explain the code line by line.
 - Review his code before a step is done, and give one or two interview questions about the step.
+- At the end of each step, add it to `NOTES.md`: what was built, how it works, why, and answers to the interview questions. Simple words. Choices still go in `DECISIONS.md`.
 - Do not start the next step until he says the current one is done.
 
 - Explain in simple words. Say what a piece does and why, then show the code.
