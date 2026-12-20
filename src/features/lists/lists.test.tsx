@@ -24,14 +24,14 @@ const makeList = (title: string, items: string[] = []): ListDetail => ({
 
 // A small backend that remembers its lists, newest first.
 function backend(lists: ListDetail[]) {
-  // `failing`: POST requests answer 500. `ticks`: each PATCH waits here until the test answers it.
+  // `failing`: every change answers 500. `ticks`: each PATCH waits here until the test answers it.
   const server = { lists, failing: false, ticks: new Map<string, (ok: boolean) => void>() }
 
   const requests = mockFetch(async ({ route, body }) => {
     const [method, path] = route.split(" ")
     if (path === "/auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (path === "/auth/me") return { status: 200, body: user }
-    if (method === "POST" && server.failing) return errorReply(500, "Internal server error")
+    if (method !== "GET" && server.failing) return errorReply(500, "Internal server error")
 
     const [, , listId, , itemId] = path.split("/")
     const { title, done } = (body ?? {}) as { title: string; done: boolean }
@@ -56,6 +56,16 @@ function backend(lists: ListDetail[]) {
       const item = makeItem(title)
       list.items = [...list.items, item]
       return { status: 201, body: item }
+    }
+    if (method === "DELETE") {
+      if (itemId) list.items = list.items.filter((item) => item.id !== itemId)
+      else server.lists = server.lists.filter((other) => other !== list)
+      return { status: 204 }
+    }
+    if (method === "PATCH" && title) {
+      if (!itemId) list.title = title
+      else list.items = list.items.map((item) => (item.id === itemId ? { ...item, title } : item))
+      return { status: 200, body: list }
     }
     if (method === "PATCH") {
       const ok = await new Promise<boolean>((resolve) => server.ticks.set(itemId, resolve))
@@ -228,5 +238,101 @@ describe("ticking", () => {
 
     await answer("Eggs", true)
     await waitFor(() => expect(gets(requests)).toHaveLength(before + 2)) // the cards and the open list
+  })
+})
+
+describe("renaming and deleting", () => {
+  const button = (name: string) => screen.findByRole("button", { name })
+  const rename = async (opener: string, title: string) => {
+    await userEvent.click(await button(opener))
+    const field = await screen.findByLabelText("Name")
+    await userEvent.clear(field)
+    await userEvent.type(field, title)
+    await userEvent.click(await button("Save"))
+  }
+
+  it("renames a list, also on home", async () => {
+    const { requests } = backend([makeList("Trip", ["Tent"])])
+    openApp("/lists/Trip")
+    await rename("Rename list", " Goa trip ")
+
+    expect(await screen.findByRole("heading", { name: "Goa trip" })).toBeTruthy()
+    expect(requests.find((request) => request.route === "PATCH /lists/Trip")?.body).toEqual({ title: "Goa trip" })
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await goHome()
+    expect(await card(/Goa trip0 of 1 done/)).toBeTruthy()
+  })
+
+  it("renames an item", async () => {
+    backend([makeList("Trip", ["Tent", "Rope"])])
+    openApp("/lists/Trip")
+    await rename("Rename: Tent", "Big tent")
+
+    expect(await button("Mark as done: Big tent")).toBeTruthy()
+    expect(await button("Mark as done: Rope")).toBeTruthy()
+    expect(screen.queryByText("Tent")).toBeNull()
+  })
+
+  it("sends nothing when the name did not change", async () => {
+    const { requests } = backend([makeList("Trip")])
+    openApp("/lists/Trip")
+    await rename("Rename list", "Trip")
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(requests.some((request) => request.route.startsWith("PATCH"))).toBe(false)
+  })
+
+  it("deletes an item after asking, and moves the focus to the title", async () => {
+    const { requests } = backend([makeList("Trip", ["Tent", "Rope"])])
+    openApp("/lists/Trip")
+    await userEvent.click(await button("Delete: Tent"))
+    expect(requests.some((request) => request.route.startsWith("DELETE"))).toBe(false)
+    await userEvent.click(await button("Delete item"))
+
+    await waitFor(() => expect(screen.queryByText("Tent")).toBeNull())
+    expect(await screen.findByText("0 of 1 done")).toBeTruthy()
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Trip"))
+  })
+
+  it("deletes a list, goes home and does not ask the server for it again", async () => {
+    const { requests } = backend([makeList("Trip", ["Tent", "Rope"]), makeList("Books")])
+    openApp("/lists/Trip")
+    await userEvent.click(await button("Delete list"))
+    expect(await screen.findByText("This list and its 2 items will be deleted. This cannot be undone.")).toBeTruthy()
+    const before = requests.length
+    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete list" }))
+
+    expect(await screen.findByRole("region", { name: "All lists 1" })).toBeTruthy()
+    expect(window.location.pathname).toBe("/")
+    expect(screen.queryByText("Trip")).toBeNull()
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    const after = requests.slice(before).map((request) => request.route)
+    expect(after).toContain("DELETE /lists/Trip")
+    expect(after).not.toContain("GET /lists/Trip")
+  })
+
+  it("keeps the dialog open with a message when it fails", async () => {
+    const { server } = backend([makeList("Trip", ["Tent"])])
+    openApp("/lists/Trip")
+    await button("Delete: Tent")
+    server.failing = true
+    await rename("Rename list", "Goa")
+    expect(await screen.findByText("Could not save the name. Please try again.")).toBeTruthy()
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Goa")
+    await userEvent.click(await button("Cancel"))
+
+    await userEvent.click(await button("Delete: Tent"))
+    await userEvent.click(await button("Delete item"))
+    expect(await screen.findByText("Could not delete it. Please try again.")).toBeTruthy()
+    await userEvent.click(await button("Cancel"))
+    expect(await button("Mark as done: Tent")).toBeTruthy()
+  })
+
+  it("only the owner can rename or delete a list", async () => {
+    backend([{ ...makeList("Trip", ["Tent"]), ownerId: "someone else" }])
+    openApp("/lists/Trip")
+    expect(await button("Rename: Tent")).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Rename list" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Delete list" })).toBeNull()
   })
 })

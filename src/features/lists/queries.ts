@@ -73,3 +73,45 @@ export const useToggleItem = (listId: string) => {
     }
   })
 }
+
+// PATCH /lists/:listId { title }. Afterwards the open list and its row on home are out of date.
+export const useRenameList = (listId: string) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (title: string) => api<List>(`/lists/${listId}`, { method: "PATCH", body: { title } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] }),
+  })
+}
+
+// PATCH /lists/:listId/items/:itemId { title }
+export const useRenameItem = (listId: string) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ itemId, title }: { itemId: string; title: string }) =>
+      api<Item>(`/lists/${listId}/items/${itemId}`, { method: "PATCH", body: { title } }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] }),
+  })
+}
+
+// DELETE /lists/:listId/items/:itemId. The counts on home change too.
+export const useDeleteItem = (listId: string) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (itemId: string) => api<void>(`/lists/${listId}/items/${itemId}`, { method: "DELETE" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] }),
+  })
+}
+
+// DELETE /lists/:listId. The page goes to home afterwards.
+// 1. Take the list out of the cached overview, so home does not show it for a moment.
+// 2. Refresh only the overview. `exact` leaves out ["lists", listId]: fetching a deleted list gives a 404.
+export const useDeleteList = (listId: string) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<void>(`/lists/${listId}`, { method: "DELETE" }),
+    onSuccess: () => {
+      queryClient.setQueryData<ListSummary[]>(["lists"], (old) => old?.filter((list) => list.id !== listId))
+      void queryClient.invalidateQueries({ queryKey: ["lists"], exact: true }) // not awaited: the page can leave now
+    },
+  })
+}

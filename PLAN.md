@@ -458,7 +458,7 @@ Chat page, confirm card before sharing, thinking and error states, Undo. Designs
 
 ## Status
 
-Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design features waiting on the backend are in [BACKLOG.md](BACKLOG.md).
+Study notes per feature are in [NOTES.md](NOTES.md), interview questions with answers in [INTERVIEW.md](INTERVIEW.md). Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design features waiting on the backend are in [BACKLOG.md](BACKLOG.md).
 
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
@@ -468,7 +468,7 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] New home and list page design, `design/home-o3*.dc.html`, warm graphite dark theme and frosted glass style (merged 2026-12-20)
 - [x] GitHub Actions, `.github/workflows/ci.yml` (merged 2026-12-20, seen green and red)
 - [x] Search in list titles (`feat/search`)
-- [ ] Rename and delete (O20)
+- [x] Rename and delete (`feat/rename-delete`)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
@@ -478,6 +478,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Rename and delete | The look: icons only, shown when hovering the card. Asked Claude to write the code. | The four hooks, icons, transition, dialogs, tests. | Why `exact: true` after deleting a list? Why is a rename not optimistic, but a tick is? Why are the icons hidden with opacity and not `display: none`? |
 | Search | `filterLists`, reading the search text from the URL in the overview. Asked Claude to write the typing half. | `SearchBox`, `useListSearch`, results and "No lists match", tests. | Why is the filtered list calculated and not stored in state? Why is the search text in the URL? Why `replace: true`? Why must the colour use the full list? |
 | Redesign | The new home and list page design. | Overview, list page, assistant drawer, theme switch, tests. | Why is the colour of a list computed and not stored? Why does the layout hold the drawer state and not the page? |
 | 2 | Decisions on the flow and redirects, answered the review questions. Asked Claude to write the code. | Screens, log out dialog, `api.ts`, `AuthProvider`, `ProtectedRoute`, `GuestRoute`, form submits (explained line by line), tests. | Why only one refresh at a time? Why does the status need "loading"? Why does log out wait for the server? Is a protected route a security feature? Why does the form not navigate after login? |
