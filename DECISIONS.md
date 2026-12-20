@@ -18,6 +18,8 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D52 | 2026-12-20 | In the glass style, the blur sits on `::before` of the main panel, and the glass edge keeps Tailwind's ring variables in its `box-shadow`. | `backdrop-filter` on the panel made the phone assistant drawer position itself against the panel, off the screen. The plain edge shadow removed the keyboard focus ring. | Claude |
+| D51 | 2026-12-20 | A second style, Frosted glass, picked in the account menu. It works with light and dark, and is saved like the theme. | Owner's design, `design/glass/`. | Owner |
 | D50 | 2026-12-20 | CI with GitHub Actions (was O19): lint, build and tests on every pull request, and again on `main` after a merge. Node 26, like the backend. No secrets, no deploy. | Two PRs can each pass alone and break together. The tests use a fake backend, so nothing else is needed. | Owner |
 | D49 | 2026-12-20 | Two dark colours differ from the Warm graphite design files: the empty tick circle is `#857869` (design `#5f5675`) and the empty part of progress bars is `#51463d` (design `#342d27`). Changes D23. | The circle was still purple-grey with low contrast (2.3:1 on a row, now 3.6:1). The bar was almost the same colour as the row (1.15:1, now 1.7:1). | Owner |
 | D48 | 2026-12-20 | The dark theme uses the Warm graphite palette: brown-tinted greys, and see-through tints for the coloured tiles. | Replaces the purple-navy of the first design. Tints fit any dark surface. | Owner |

@@ -466,7 +466,7 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Step 2: Sign in and log out (merged 2026-12-19)
 - [x] Steps 3 and 4 together: home layout with real lists (merged 2026-12-20)
 - [x] New home and list page design, `design/home-o3*.dc.html`, warm graphite dark theme and frosted glass style (merged 2026-12-20)
-- [ ] GitHub Actions, `.github/workflows/ci.yml` (written, waiting for the first green run and the branch rule)
+- [x] GitHub Actions, `.github/workflows/ci.yml` (merged 2026-12-20, seen green and red)
 - [ ] Search, rename and delete (O20)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications

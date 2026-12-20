@@ -293,11 +293,23 @@
   background-attachment: fixed;
 }
 
+/* The glass is on ::before, not on the panel itself: an element with backdrop-filter becomes the frame
+   for every position: fixed inside it, which pushed the assistant drawer off the screen on phones. */
 .glass .app-panel {
+  position: relative;
+  isolation: isolate; /* keeps ::before inside the panel, behind its content */
+  background: none;
+}
+.glass .app-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--glass-grain), var(--glass-panel);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-edge), var(--shadow-panel);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-edge);
 }
 
 /* Things that float above the page: drawers, the phone menu, dialogs, menus and toasts. */
@@ -348,7 +360,8 @@
   background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--avatar-4) var(--glass-chip-mix), transparent);
 }
 .glass .bg-primary, .glass .bg-brand-blue, .glass .bg-ink, .glass .bg-tile-yellow, .glass .bg-tile-blue, .glass .bg-tile-lavender, .glass .bg-tile-mint, .glass .bg-tile-purple, .glass .bg-avatar-1, .glass .bg-avatar-2, .glass .bg-avatar-3, .glass .bg-avatar-4 {
-  box-shadow: var(--glass-chip-edge);
+  /* The last two are Tailwind's focus ring, which is a box-shadow too and would be lost. */
+  box-shadow: var(--glass-chip-edge), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000);
 }
 /* Avatars are small, so they skip the blur: the see-through colour and sheen are enough. */
 .glass .bg-primary, .glass .bg-brand-blue, .glass .bg-ink, .glass .bg-tile-yellow, .glass .bg-tile-blue, .glass .bg-tile-lavender, .glass .bg-tile-mint, .glass .bg-tile-purple {
@@ -356,7 +369,7 @@
   backdrop-filter: blur(14px) saturate(170%);
 }
 .glass .list-card:hover {
-  box-shadow: var(--glass-chip-edge), var(--shadow-card-hover);
+  box-shadow: var(--glass-chip-edge), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--shadow-card-hover);
 }
 .glass :is(button, a):is(.bg-primary, .bg-ink, .bg-brand-blue):hover {
   filter: brightness(1.06);
@@ -364,8 +377,8 @@
 
 /* No blur available, or the system asks for less transparency: keep the colours, make the panel solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass .app-panel { background: var(--glass-grain), var(--glass-panel-solid); }
+  .glass .app-panel::before { background: var(--glass-grain), var(--glass-panel-solid); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .glass .app-panel { background: var(--glass-panel-solid); }
+  .glass .app-panel::before { background: var(--glass-panel-solid); }
 }
