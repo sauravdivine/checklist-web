@@ -7,7 +7,7 @@ import logoLight from "@/assets/logo-light.svg"
 // The animation is inside the SVG, so people who prefer less motion get the still logo instead.
 export function Splash() {
   return (
-    <div role="status" aria-label="Loading" className="flex min-h-screen items-center justify-center bg-stage">
+    <div role="status" aria-label="Loading" className="flex min-h-screen items-center justify-center bg-stage app-stage">
       <div className="animate-in delay-300 fill-mode-both fade-in-0 *:size-24">
         <picture className="block dark:hidden">
           <source srcSet={logoLight} media="(prefers-reduced-motion: reduce)" />

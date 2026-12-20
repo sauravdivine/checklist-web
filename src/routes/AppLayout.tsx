@@ -44,8 +44,8 @@ export function AppLayout() {
   const menu = { onHome, assistantActive: drawerOpen, onOpenAssistant: openAssistant }
 
   return (
-    <div className="flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:h-screen md:p-8">
-      <div className="flex w-full flex-col overflow-hidden rounded-panel bg-background shadow-panel md:flex-row">
+    <div className="app-stage flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:h-screen md:p-8">
+      <div className="flex w-full flex-col app-panel overflow-hidden rounded-panel bg-background shadow-panel md:flex-row">
         <MobileMenu {...menu} />
         <div className="w-60 flex-none overflow-y-auto border-r max-md:hidden">
           <SideMenu {...menu} />

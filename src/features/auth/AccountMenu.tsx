@@ -7,15 +7,21 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/features/auth/auth-context"
 import { LogOutDialog } from "@/features/auth/LogOutDialog"
+import { useTheme, type Style } from "@/hooks/useTheme"
 
 // Who is signed in, at the bottom of the side menu, with a menu to log out.
 export function AccountMenu() {
   const { user, logout } = useAuth()
   const [confirming, setConfirming] = useState(false)
+  const { style, setStyle } = useTheme()
 
   async function handleLogOut() {
     try {
@@ -39,7 +45,18 @@ export function AccountMenu() {
         >
           <Ellipsis aria-hidden="true" className="size-4.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44 p-1.5 shadow-dialog">
+        <DropdownMenuContent align="end" className="w-52 p-1.5 shadow-dialog">
+          {/* Style works with both Light and Dark. The switch below the menu picks those. */}
+          <DropdownMenuLabel className="px-3 text-xs text-muted-foreground">Style</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={style} onValueChange={(value) => setStyle(value as Style)}>
+            <DropdownMenuRadioItem value="solid" className="min-h-11 cursor-pointer px-3 font-semibold">
+              Solid
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="glass" className="min-h-11 cursor-pointer px-3 font-semibold">
+              Frosted glass
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             className="min-h-11 cursor-pointer gap-2.5 px-3 font-semibold"
             onSelect={() => setConfirming(true)}

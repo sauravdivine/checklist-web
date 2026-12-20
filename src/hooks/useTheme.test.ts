@@ -17,8 +17,10 @@ const pageIsDark = () => document.documentElement.classList.contains("dark")
 
 beforeEach(() => {
   localStorage.clear()
-  document.documentElement.classList.remove("dark")
+  document.documentElement.classList.remove("dark", "glass")
 })
+
+const pageIsGlass = () => document.documentElement.classList.contains("glass")
 
 describe("theme at start", () => {
   it.each([true, false])("follows the system when nothing is saved (dark: %s)", (systemDark) => {
@@ -64,5 +66,28 @@ describe("useTheme", () => {
 
     act(() => result.current.toggleTheme())
     expect([result.current.theme, pageIsDark()]).toEqual(["light", false])
+  })
+})
+
+describe("style (solid or frosted glass)", () => {
+  it("starts solid when nothing is saved, and glass when glass was saved", () => {
+    startPage({ systemDark: false })
+    expect(pageIsGlass()).toBe(false)
+
+    localStorage.setItem("style", "glass")
+    startPage({ systemDark: true })
+    expect([pageIsGlass(), pageIsDark()]).toEqual([true, true])
+  })
+
+  it("switches the style without touching light or dark, and saves it", () => {
+    document.documentElement.classList.add("dark")
+    const { result } = renderHook(() => useTheme())
+    expect(result.current.style).toBe("solid")
+
+    act(() => result.current.setStyle("glass"))
+    expect([result.current.style, pageIsGlass(), pageIsDark(), localStorage.getItem("style")]).toEqual(["glass", true, true, "glass"])
+
+    act(() => result.current.setStyle("solid"))
+    expect([result.current.style, pageIsGlass(), localStorage.getItem("style")]).toEqual(["solid", false, "solid"])
   })
 })

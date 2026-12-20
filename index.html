@@ -9,11 +9,15 @@
     <!-- Before the app loads, so dark mode has no white flash. useTheme.ts saves the choice. -->
     <script>
       let saved = null
+      let style = null
       try {
         saved = localStorage.getItem("theme")
+        style = localStorage.getItem("style")
       } catch {}
       const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
       document.documentElement.classList.toggle("dark", dark)
+      // Solid unless frosted glass was picked in the account menu.
+      document.documentElement.classList.toggle("glass", style === "glass")
     </script>
   </head>
   <body>

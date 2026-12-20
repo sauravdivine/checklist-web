@@ -16,7 +16,7 @@ export function ItemRow({ item, colourIndex, doneByYou, onToggle }: ItemRowProps
         onClick={onToggle}
         aria-label={`${item.done ? "Mark as not done" : "Mark as done"}: ${item.title}`}
         // after: makes the touch area 44px while the circle stays 30px
-        className={`relative inline-flex size-7.5 flex-none cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.75 focus-visible:ring-3 focus-visible:ring-ring/50 ${item.done ? "bg-success text-ink-foreground" : "border-2 border-check-border bg-background"}`}
+        className={`relative inline-flex size-7.5 flex-none cursor-pointer items-center justify-center rounded-full outline-none after:absolute after:-inset-1.75 focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors duration-150 ${item.done ? "bg-success text-ink-foreground hover:bg-success/85" : "border-2 border-check-border bg-background hover:border-foreground"}`}
       >
         {item.done && <Check aria-hidden="true" className="size-[15px]" strokeWidth={3.2} />}
       </button>

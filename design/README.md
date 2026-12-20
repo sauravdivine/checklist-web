@@ -39,3 +39,7 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 - Responsive: the boards are desktop (1360 px wide). The layout wraps (menu, centre and right panel stack) on narrow screens. On a phone the right panel stacks under the centre, and the menu opens from a button in a top bar (changed 2026-12-20, no board for it). Keep touch targets at least 44 px.
 - Accessibility: every input keeps its label, every icon-only button keeps its `aria-label`, selected tabs use `aria-selected`.
 - If the design and the code disagree, or something is missing from the design (empty lists, loading, long names), say so and ask. Do not invent a new look.
+
+## Frosted glass style
+
+`glass/glass-light.dc.html` and `glass/glass-dark.dc.html` show the optional Frosted glass style (account menu → Style), in light and dark. `glass/glass-theme.css` was the first sketch; the built version is at the end of `src/index.css`.
