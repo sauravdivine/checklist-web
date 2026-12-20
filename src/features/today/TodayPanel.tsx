@@ -1,0 +1,100 @@
+import { Send, Sparkles } from "lucide-react"
+
+import { PersonAvatar } from "@/components/PersonAvatar"
+import { Button } from "@/components/ui/button"
+import { useLists } from "@/features/lists/queries"
+import {
+  SAMPLE_ACTIVITY,
+  SAMPLE_PEOPLE,
+  SAMPLE_SHARED_LISTS,
+  SAMPLE_TICKED_TODAY,
+} from "@/features/today/sample-data"
+import { comingSoon } from "@/lib/coming-soon"
+
+// Right of home on wide screens. Design: design/wide-3.dc.html
+// Only "Left to do" is real. The rest is sample data, and says so.
+export function TodayPanel() {
+  const { data: lists } = useLists()
+  const leftToDo = lists?.reduce((sum, list) => sum + list.itemCount - list.doneCount, 0)
+
+  const stats = [
+    { label: "Ticked today", value: SAMPLE_TICKED_TODAY, tile: "bg-tile-mint" },
+    { label: "Left to do", value: leftToDo ?? "–", tile: "bg-tile-yellow" },
+    { label: "Shared lists", value: SAMPLE_SHARED_LISTS, tile: "bg-tile-blue" },
+  ]
+
+  return (
+    <div className="flex min-h-full flex-col gap-3.5 px-6 py-7">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl/normal font-extrabold">Today</h2>
+        <span className="rounded-full bg-tile-lavender px-2.5 py-0.5 text-xs font-bold">Sample data</span>
+      </div>
+      <dl className="grid grid-cols-3 gap-2.5">
+        {stats.map(({ label, value, tile }) => (
+          <div key={label} className={`${tile} flex flex-col-reverse gap-1.5 rounded-2xl p-3.5`}>
+            <dt className="text-xs">{label}</dt>
+            <dd className="text-2xl/none font-extrabold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-1.5 flex items-center justify-between">
+        <h3 className="font-extrabold">Recent activity</h3>
+        <button
+          type="button"
+          onClick={() => comingSoon("Activity")}
+          className="cursor-pointer rounded-sm text-xs font-bold text-orange-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          See all
+        </button>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {SAMPLE_ACTIVITY.map(({ person, text, detail, tile }) => (
+          <li key={person.name + text} className={`${tile} flex items-start gap-3 rounded-xl p-3`}>
+            <PersonAvatar {...person} className="size-8 text-[15px]" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold wrap-anywhere">
+                {person.name} {text}
+              </div>
+              <div className="text-xs text-muted-foreground">{detail}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-1.5 font-extrabold">People you share with</h3>
+      <ul className="flex gap-3.5">
+        {SAMPLE_PEOPLE.map((person) => (
+          <li key={person.name} className="flex flex-col items-center gap-1 text-xs font-semibold">
+            <PersonAvatar {...person} className="size-11 text-[21px]" />
+            {person.name}
+          </li>
+        ))}
+      </ul>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          comingSoon("The assistant")
+        }}
+        className="mt-auto flex flex-col gap-2.5 rounded-2xl bg-tile-lavender p-3.5"
+      >
+        <label htmlFor="ask-assistant" className="flex items-center gap-2 font-extrabold">
+          <Sparkles aria-hidden="true" className="size-4.25" />
+          Ask the assistant
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="ask-assistant"
+            autoComplete="off"
+            placeholder="Add milk to Weekly groceries"
+            className="h-11 min-w-0 flex-1 rounded-md bg-background px-3.5 outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+          <Button type="submit" size="icon" aria-label="Send" className="size-11 rounded-md">
+            <Send aria-hidden="true" className="size-4.25" />
+          </Button>
+        </div>
+      </form>
+    </div>
+  )
+}

@@ -1,5 +1,5 @@
 import { StrictMode } from "react"
-import { act, render, screen, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it } from "vitest"
 
@@ -88,25 +88,38 @@ function openApp(path: string) {
 
 const tick = async (title: string) =>
   userEvent.click(await screen.findByRole("button", { name: `Mark as done: ${title}` }))
+// Back to home, where the cards and rows show the counts.
+const goHome = () => userEvent.click(screen.getAllByRole("link", { name: "All lists" })[0])
+const card = (name: RegExp) => screen.findByRole("link", { name })
 const isDone = (title: string) => screen.queryByRole("button", { name: `Mark as not done: ${title}` }) !== null
 const gets = (requests: { route: string }[]) => requests.filter((request) => request.route.startsWith("GET /lists"))
 
 beforeEach(() => setAccessToken(null))
 
 describe("opening lists", () => {
-  it("opens the newest list from home", async () => {
-    backend([makeList("Trip", ["Tent"]), makeList("Groceries", ["Milk"])])
+  it("shows the three newest lists as cards and every list as a row", async () => {
+    backend(["Five", "Four", "Three", "Two", "One"].map((title) => makeList(title, ["Milk"])))
     openApp("/")
 
-    expect(await screen.findByText("Tent")).toBeTruthy()
-    expect(window.location.pathname).toBe("/lists/Trip")
+    const cards = await screen.findByRole("list", { name: "Newest lists" })
+    expect(within(cards).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      expect.stringContaining("Five"),
+      expect.stringContaining("Four"),
+      expect.stringContaining("Three"),
+    ])
+    const all = screen.getByRole("region", { name: "All lists 5" })
+    expect(within(all).getAllByRole("link")).toHaveLength(5)
   })
 
-  it("switches to another list", async () => {
+  it("goes from home to a list, back, and to another list", async () => {
     backend([makeList("Trip", ["Tent"]), makeList("Groceries", ["Milk"])])
-    openApp("/lists/Trip")
-    await userEvent.click(await screen.findByRole("link", { name: /Groceries/ }))
+    openApp("/")
+    await userEvent.click((await screen.findAllByRole("link", { name: /Trip/ }))[0])
+    expect(await screen.findByRole("heading", { name: "Trip" })).toBeTruthy()
+    expect(await screen.findByText("Tent")).toBeTruthy()
 
+    await goHome()
+    await userEvent.click((await screen.findAllByRole("link", { name: /Groceries/ }))[0])
     expect(await screen.findByText("Milk")).toBeTruthy()
     expect(screen.queryByText("Tent")).toBeNull()
   })
@@ -130,7 +143,6 @@ describe("creating", () => {
     await userEvent.click(screen.getByRole("button", { name: "Create list" }))
 
     expect(await screen.findByRole("heading", { name: "Groceries" })).toBeTruthy()
-    expect(await screen.findByRole("link", { name: /Groceries/ })).toBeTruthy()
     expect(window.location.pathname).toBe("/lists/Groceries")
     expect(requests.find((request) => request.route === "POST /lists")?.body).toEqual({ title: "Groceries" })
   })
@@ -147,15 +159,16 @@ describe("creating", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Groceries")
   })
 
-  it("adds an item, updates the card and empties the field", async () => {
+  it("adds an item, empties the field and updates the card", async () => {
     backend([makeList("Groceries")])
     openApp("/lists/Groceries")
     const field = await screen.findByLabelText<HTMLInputElement>("Add an item")
     await userEvent.type(field, "Milk{Enter}")
 
     expect(await screen.findByRole("button", { name: "Mark as done: Milk" })).toBeTruthy()
-    expect(await screen.findByRole("link", { name: /0 of 1/ })).toBeTruthy()
     await waitFor(() => expect(field.value).toBe(""))
+    await goHome()
+    expect(await card(/Groceries0 of 1 done/)).toBeTruthy()
   })
 
   it("keeps the text when adding fails", async () => {
@@ -177,11 +190,12 @@ describe("ticking", () => {
     await tick("Milk")
 
     await waitFor(() => expect(isDone("Milk")).toBe(true)) // the PATCH is still waiting
-    expect(screen.getByRole("link", { name: /0 of 2/ })).toBeTruthy()
+    expect(screen.getByText("1 of 2 done")).toBeTruthy()
 
     await answer("Milk", true)
-    expect(await screen.findByRole("link", { name: /1 of 2/ })).toBeTruthy()
     expect(isDone("Milk")).toBe(true)
+    await goHome()
+    expect(await card(/Groceries1 of 2 done/)).toBeTruthy()
   })
 
   it("takes back only the tick that failed", async () => {
@@ -196,7 +210,7 @@ describe("ticking", () => {
     expect(isDone("Eggs")).toBe(true) // still waiting for its answer
 
     await answer("Eggs", true)
-    expect(await screen.findByRole("link", { name: /1 of 2/ })).toBeTruthy()
+    expect(await screen.findByText("1 of 2 done")).toBeTruthy()
     expect([isDone("Milk"), isDone("Eggs")]).toEqual([false, true])
   })
 

@@ -55,6 +55,8 @@
   --avatar-3: #1f9d8a;
   --avatar-4: #d9822b;
   --check-border: #5f5675;
+  --track: #dfe3ea;
+  --track-fill: #2d2142;
 
   /* shadcn defaults, not used by the design */
   --chart-1: oklch(0.87 0 0);
@@ -106,6 +108,8 @@
   --tile-purple: #3d2a6b;
   --orange-text: #ff9a6c;
   --destructive-text: #ff8a93;
+  --track: #3a3052;
+  --track-fill: #cdb4fb;
 
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -165,10 +169,13 @@
   --color-avatar-3: var(--avatar-3);
   --color-avatar-4: var(--avatar-4);
   --color-check-border: var(--check-border);
+  --color-track: var(--track);
+  --color-track-fill: var(--track-fill);
 
   /* Ink-tinted shadows, the same in light and dark */
   --shadow-panel: 0 20px 60px rgb(45 33 66 / 0.1);
   --shadow-dialog: 0 20px 50px rgb(45 33 66 / 0.18);
+  --shadow-drawer: -24px 0 48px rgb(45 33 66 / 0.16);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -205,5 +212,10 @@
   }
   html {
     @apply font-sans;
+    scrollbar-color: var(--track) transparent; /* inherited, so also inside the panel */
+  }
+  /* Scrollbars and form controls drawn by the browser follow the theme too. */
+  html.dark {
+    color-scheme: dark;
   }
 }

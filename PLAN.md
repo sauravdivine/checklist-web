@@ -8,6 +8,7 @@ No monorepo and no Nx.
 
 The "Colorful" design, light and dark. The design files are in the `design/` folder of this repo. Read `design/README.md` first, then open the file for the screen you are building. Build to match them: layout, spacing, sizes, radius, copy and the order of elements. They are the source of truth.
 The files are also in the Claude Design canvas "Shared checklist UI options" (boards "Colorful" and "Colorful dark").
+The home and list pages were redesigned on 2026-12-20 (canvas boards "Option 3", files `design/home-o3*.dc.html`), because showing every list as a card did not scale to many lists. Home is now an overview of all lists, and each list has its own page. These files replace `Colorful.dc.html` and `dark-app.dc.html`.
 Look: one white rounded panel on a grey stage, pastel tiles (yellow, blue, lavender, mint), deep ink-purple cards, orange accent, 14 to 28 px rounded corners, Geist font.
 The "Workspace" design is not included and is not built.
 
@@ -136,6 +137,8 @@ shadcn uses semantic names (`background`, `primary`, `muted`...). Map the design
 | Light red (delete icon square, error toast) | `#ffe3e5` | `#4a1620` | `--destructive-soft` (added, see DECISIONS.md D8) |
 | Orange as text | `#b93a05` | `#ff9a6c` | `--orange-text` (orange text on white fails contrast, so use this) |
 | Red as text | `#d92d3a` | `#ff8a93` | `--destructive-text` |
+| Progress bar: empty part | `#dfe3ea` | `#3a3052` | `--track` (added 2026-12-20) |
+| Progress bar: filled part | `#2d2142` | `#cdb4fb` | `--track-fill` (added 2026-12-20) |
 | Avatars | `#7a4dff #e0508f #1f9d8a #d9822b` | same | `--avatar-1` to `--avatar-4` (white initials) |
 
 Put this in `src/index.css` after `@import "tailwindcss";`. Keep whatever other variables `shadcn init` wrote (`--chart-*`, `--sidebar-*`), and replace the colour values it set for the names below:
@@ -412,6 +415,8 @@ Replace the simple home page with the full layout from `design/Colorful.dc.html`
 - Claude: the card, avatar stack and progress bar components from the design, the tile colours, review.
 - Done when light and dark both match the Colorful boards.
 
+**Redesigned on 2026-12-20** (`design/home-o3*.dc.html`). Routes: `/` is the overview (three cards, then every list as a row), `/lists/:id` is one list. `AppLayout` holds the side menu, the top bar and the assistant: a drawer on home, a tab of the right panel next to a list. The tabs are now Assistant, Activity and People. From 1536 px home also shows the Today panel (`design/wide-3.dc.html`). Parts without a backend are placeholders: they call `comingSoon()` or use `src/features/today/sample-data.ts`.
+
 ### Step 4. Lists and items from the API
 
 TanStack Query for the lists and items endpoints. Tick an item with an optimistic update, add an item, create a list, switch between lists.
@@ -422,7 +427,7 @@ TanStack Query for the lists and items endpoints. Tick an item with an optimisti
 
 ### Step 5. Share (needs backend step 3)
 
-The Share tab: pick a person or type an email, "Pending" for people who have not signed up yet, remove with the confirm dialog.
+The People tab (called Share in the first design): pick a person or type an email, "Pending" for people who have not signed up yet, remove with the confirm dialog.
 - Owner: the share hook and the combobox logic.
 - Claude: the panel markup, dialogs, review.
 - Done when a second account sees the shared list.
@@ -454,8 +459,10 @@ Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design
 - [x] Design files copied to `design/`
 - [x] Step 1: Setup and theme (built by Claude, checked by the owner 2026-12-18)
 - [x] Step 2: Sign in and log out (merged 2026-12-19)
-- [ ] Steps 3 and 4 together: home layout with real lists (built and tested, waiting for the PR to be merged)
-- [ ] Then: rename, delete and search (O20), GitHub Actions (O19)
+- [x] Steps 3 and 4 together: home layout with real lists (merged 2026-12-20)
+- [ ] New home and list page design, `design/home-o3*.dc.html` (built and tested, waiting for the PR to be merged)
+- [ ] GitHub Actions (O19)
+- [ ] Search, rename and delete (O20)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
@@ -465,5 +472,6 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Redesign | The new home and list page design. | Overview, list page, assistant drawer, theme switch, tests. | Why is the colour of a list computed and not stored? Why does the layout hold the drawer state and not the page? |
 | 2 | Decisions on the flow and redirects, answered the review questions. Asked Claude to write the code. | Screens, log out dialog, `api.ts`, `AuthProvider`, `ProtectedRoute`, `GuestRoute`, form submits (explained line by line), tests. | Why only one refresh at a time? Why does the status need "loading"? Why does log out wait for the server? Is a protected route a security feature? Why does the form not navigate after login? |
 | 1 | Ran `npm create vite`, Tailwind, the alias, `shadcn init`. Chose Nova, local Geist, the radius scale. | Merged `index.css` tokens, restyled Button, added components and packages, env files, folders, lint and editor config, test page, DECISIONS.md. | Why Tailwind v4 has no `tailwind.config.js`, and what `@theme inline` does. Why shadcn copies components into the repo instead of being an npm library. |

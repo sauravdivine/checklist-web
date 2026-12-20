@@ -4,9 +4,9 @@ import { Toaster } from "@/components/ui/sonner"
 import { QueryProvider } from "@/lib/QueryProvider"
 import { AuthProvider } from "@/features/auth/AuthProvider"
 import { GuestRoute } from "@/routes/GuestRoute"
+import { AppLayout } from "@/routes/AppLayout"
 import { HomePage } from "@/routes/HomePage"
 import { ListPage } from "@/routes/ListPage"
-import { NewestList } from "@/routes/NewestList"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { RegisterPage } from "@/routes/RegisterPage"
 import { SignInPage } from "@/routes/SignInPage"
@@ -22,8 +22,8 @@ function App() {
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route element={<QueryProvider />}>
-              <Route path="/" element={<HomePage />}>
-                <Route index element={<NewestList />} />
+              <Route path="/" element={<AppLayout />}>
+                <Route index element={<HomePage />} />
                 <Route path="lists/:listId" element={<ListPage />} />
               </Route>
             </Route>

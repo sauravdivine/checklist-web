@@ -29,7 +29,7 @@ export function AddItemForm({ listId }: { listId: string }) {
         readOnly={addItem.isPending} // not disabled, which would lose the focus
         maxLength={500}
         autoComplete="off"
-        className="h-12 bg-background px-4.5 dark:bg-background"
+        className="h-11.5 bg-background px-4.5 dark:bg-background"
       />
       <Button type="submit" disabled={addItem.isPending}>
         <Plus aria-hidden="true" />
