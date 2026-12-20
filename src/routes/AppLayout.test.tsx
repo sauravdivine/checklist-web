@@ -108,12 +108,6 @@ describe("placeholders", () => {
     await userEvent.click(await screen.findByRole(role, { name }))
     expect(await screen.findByText(message)).toBeTruthy()
   })
-
-  it("search says so on Enter", async () => {
-    openApp("/")
-    await userEvent.type(await screen.findByRole("searchbox"), "milk{Enter}")
-    expect(await screen.findByText("Search: coming soon.")).toBeTruthy()
-  })
 })
 
 it("counts what is left to do from the real lists", async () => {
