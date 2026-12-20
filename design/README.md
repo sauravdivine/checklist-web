@@ -7,12 +7,16 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 
 | File | Screen | Notes |
 | --- | --- | --- |
-| `Colorful.dc.html` | App (light) | Left menu, centre (greeting, 3 list cards, checklist), right panel with tabs Assistant, Activity, Share. Tabs and ticking items work in the script at the bottom. |
+| `home-o3.dc.html` | **Home (light)** | Side menu with account and Light/Dark switch, search, Assistant button, bell, three cards, then every list as a row with filters and sort. |
+| `home-o3-dark.dc.html` | **Home (dark)** | Same layout in dark. |
+| `home-o3-assistant.dc.html` | **Home with the assistant open** | The assistant is a 400 px drawer over the page. The side menu stays visible. |
+| `home-o3-list.dc.html` | **List page (light)** | Breadcrumb, coloured header with progress and Share, the items, and a right panel with tabs Assistant, Activity, People. |
+| `Colorful.dc.html` | First app design (light), **replaced** by the `home-o3` files on 2026-12-20 | Keep only for the content of the Activity and Share tabs, which the new files do not show. |
 | `colorful-login.dc.html` | Sign in (light) | Email or username plus password, Google button, forgot password, create account link. |
 | `colorful-states.dc.html` | Dialogs and toasts (light) | Three confirm dialogs (log out, delete list, remove person), four toasts (success, error, info, warning). |
 | `colorful-assistant.dc.html` | Assistant chat page (light) | Full chat: list card result, confirm-before-share card, action lines, typing dots, composer, "Working on" and "Recent actions" side panel. |
 | `colorful-assistant-states.dc.html` | Assistant states (light) | Panel-size: new chat, working on it, needs your OK, error. |
-| `dark-*.dc.html` | Same five screens in dark | Same layout, only colours differ. Use them to check the dark theme. |
+| `dark-*.dc.html` | The older five screens in dark | Same layout, only colours differ. `dark-app.dc.html` is replaced by `home-o3-dark.dc.html`. |
 
 ## How to read a file
 
@@ -29,6 +33,7 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 - Components: build with shadcn/ui (Button, Input, Tabs, Dialog, AlertDialog, Sonner, Avatar, Command + Popover for the share box). Restyle them to match the design, do not change the design to match the default shadcn look.
 - Icons: inline stroke SVGs, 2 px stroke, round caps. Use the matching lucide-react icon: list = `ListChecks`, users = `Users`, bell = `Bell`, assistant = `Sparkles`, search = `Search`, plus = `Plus`, arrow = `ArrowRight`, tick = `Check`, send = `Send`, close = `X`, share = `UserPlus`, log out = `LogOut`, delete = `Trash2`, remove person = `UserX`, attach = `Paperclip`, voice = `Mic`, undo = `Undo2`, retry = `RefreshCw`, info = `Info`, success = `CircleCheck`, error = `CircleAlert`, warning = `TriangleAlert`.
 - Font: Geist, weights 400 to 800.
+- The `home-o3` files hold fixed sample HTML, with no template syntax and no working script.
 - Responsive: the boards are desktop (1360 px wide). The layout wraps (menu, centre and right panel stack) on narrow screens. On a phone the menu and right panel should stack under the centre. Keep touch targets at least 44 px.
 - Accessibility: every input keeps its label, every icon-only button keeps its `aria-label`, selected tabs use `aria-selected`.
 - If the design and the code disagree, or something is missing from the design (empty lists, loading, long names), say so and ask. Do not invent a new look.
