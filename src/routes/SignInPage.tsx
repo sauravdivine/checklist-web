@@ -4,9 +4,9 @@ import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
 import { authErrorMessage } from "@/features/auth/auth-error-message"
-import { AuthField } from "@/features/auth/AuthField"
+import { Field } from "@/components/Field"
 import { AuthLayout } from "@/features/auth/AuthLayout"
-import { FormBanner } from "@/features/auth/FormBanner"
+import { FormBanner } from "@/components/FormBanner"
 import { GoogleButton } from "@/features/auth/GoogleButton"
 
 export function SignInPage() {
@@ -41,7 +41,7 @@ export function SignInPage() {
         justLoggedOut && !pending && <FormBanner tone="info">You have been signed out.</FormBanner>
       )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        <AuthField
+        <Field
           label="Email"
           type="email"
           autoComplete="username"
@@ -50,7 +50,7 @@ export function SignInPage() {
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <AuthField
+        <Field
           label="Password"
           type="password"
           autoComplete="current-password"

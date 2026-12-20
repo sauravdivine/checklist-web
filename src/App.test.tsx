@@ -33,6 +33,9 @@ function backend({ session }: { session: boolean }) {
         return { status: 204 }
       case "GET /auth/me":
         return token === "Bearer good" ? { status: 200, body: user } : errorReply(401, "Missing access token")
+      case "GET /lists":
+        if (server.session) return { status: 200, body: [] }
+        return errorReply(401, "Invalid or expired access token")
       default:
         return errorReply(401, "Invalid or expired access token")
     }
@@ -57,7 +60,8 @@ async function signIn(password: string) {
 }
 
 async function logOut() {
-  await userEvent.click(await screen.findByRole("button", { name: "Log out" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Account menu" }))
+  await userEvent.click(await screen.findByRole("menuitem", { name: "Log out" }))
   await screen.findByRole("alertdialog")
   await userEvent.click(screen.getByRole("button", { name: "Log out" }))
 }
@@ -141,7 +145,7 @@ describe("register", () => {
     await register(user.email)
 
     expect(await screen.findByText("Hello Sam!")).toBeTruthy()
-    expect(requests.at(-1)?.body).toEqual({ name: "Sam", email: user.email, password: PASSWORD })
+    expect(requests.find((request) => request.route === "POST /auth/register")?.body).toEqual({ name: "Sam", email: user.email, password: PASSWORD })
   })
 
   it("says when the email is taken", async () => {

@@ -4,9 +4,9 @@ import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
 import { authErrorMessage } from "@/features/auth/auth-error-message"
-import { AuthField } from "@/features/auth/AuthField"
+import { Field } from "@/components/Field"
 import { AuthLayout } from "@/features/auth/AuthLayout"
-import { FormBanner } from "@/features/auth/FormBanner"
+import { FormBanner } from "@/components/FormBanner"
 import { GoogleButton } from "@/features/auth/GoogleButton"
 
 export function RegisterPage() {
@@ -37,7 +37,7 @@ export function RegisterPage() {
       </p>
       {error && <FormBanner tone="error">{error}</FormBanner>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
-        <AuthField
+        <Field
           label="Name"
           autoComplete="name"
           placeholder="Your name"
@@ -46,7 +46,7 @@ export function RegisterPage() {
           maxLength={50}
           required
         />
-        <AuthField
+        <Field
           label="Email"
           type="email"
           autoComplete="username"
@@ -56,7 +56,7 @@ export function RegisterPage() {
           maxLength={254}
           required
         />
-        <AuthField
+        <Field
           label="Password"
           type="password"
           autoComplete="new-password"
