@@ -26,6 +26,7 @@
   --secondary: #eadcf9;
   --secondary-foreground: #2d2142;
   --muted: #f1f4f8;
+  --row-hover: #e7ebf2; /* list rows on hover, a step darker than muted */
   --muted-foreground: #5f5675;
   --accent: #cfe8ff;
   --accent-foreground: #2d2142;
@@ -87,6 +88,7 @@
   --secondary: rgba(180, 140, 255, 0.2);
   --secondary-foreground: #f6f0e9;
   --muted: #28231f;
+  --row-hover: #332c27;
   --muted-foreground: #b5aa9c;
   --accent: rgba(91, 155, 255, 0.2);
   --accent-foreground: #f6f0e9;
@@ -142,6 +144,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  --color-row-hover: var(--row-hover);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -175,6 +178,7 @@
 
   /* Ink-tinted shadows, the same in light and dark */
   --shadow-panel: 0 20px 60px rgb(45 33 66 / 0.1);
+  --shadow-card-hover: 0 14px 30px rgb(45 33 66 / 0.2); /* pinned list cards on hover */
   --shadow-dialog: 0 20px 50px rgb(45 33 66 / 0.18);
   --shadow-drawer: -24px 0 48px rgb(45 33 66 / 0.16);
 
@@ -219,4 +223,149 @@
   html.dark {
     color-scheme: dark;
   }
+}
+
+
+/* Frosted glass style, picked in the account menu (Style). It works with light and dark,
+   so the page can have "glass", "dark" or both. Design: design/glass/.
+   Only colours change: the panel and surfaces become see-through and blur what is behind them,
+   with a fine grain on top. Progress bars stay solid so they read clearly. */
+.glass {
+  --background: rgb(255 255 255 / 0.6);
+  --card: rgb(255 255 255 / 0.85);
+  --popover: rgb(255 255 255 / 0.85);
+  --muted: rgb(255 255 255 / 0.48);
+  --row-hover: rgb(255 255 255 / 0.72);
+  --border: rgb(45 33 66 / 0.1);
+  --input: rgb(45 33 66 / 0.12);
+  --track: rgb(45 33 66 / 0.12);
+
+  --glass-stage-image:
+    radial-gradient(38% 46% at 12% 18%, #ffb48a, transparent),
+    radial-gradient(40% 50% at 86% 12%, #bfa6ff, transparent),
+    radial-gradient(42% 52% at 62% 92%, #8fc8ff, transparent),
+    radial-gradient(30% 40% at 8% 92%, #ffe08a, transparent),
+    radial-gradient(30% 36% at 40% 45%, #ffc6dd, transparent);
+  --glass-stage: #eef0f7;
+  --glass-panel: rgb(255 255 255 / 0.42);
+  --glass-panel-solid: #ffffff; /* when the browser cannot blur, or less transparency is asked for */
+  --glass-overlay: rgb(255 255 255 / 0.72); /* drawers and the phone menu */
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-blur: blur(30px) saturate(170%);
+  --glass-grain: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0nMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMC4xMyAwJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI24pJy8+PC9zdmc+");
+  --glass-chip-grain: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC45JyBudW1PY3RhdmVzPSczJyBzdGl0Y2hUaWxlcz0nc3RpdGNoJy8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPScwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwLjE2IDAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=");
+  --glass-sheen: linear-gradient(140deg, rgb(255 255 255 / 0.32), transparent 55%);
+  --glass-chip-edge: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  --glass-chip-mix: 78%;
+  --glass-tile-mix: 75%;
+}
+
+.glass.dark {
+  --background: rgb(255 240 225 / 0.07);
+  --card: rgb(40 35 31 / 0.88);
+  --popover: rgb(40 35 31 / 0.9);
+  --muted: rgb(255 240 225 / 0.06);
+  --row-hover: rgb(255 240 225 / 0.11);
+  --border: rgb(255 240 225 / 0.1);
+  --input: rgb(255 240 225 / 0.12);
+  --track: rgb(255 240 225 / 0.12);
+
+  --glass-stage-image:
+    radial-gradient(38% 46% at 12% 18%, #8a3a14, transparent),
+    radial-gradient(40% 50% at 86% 12%, #4b2f86, transparent),
+    radial-gradient(42% 52% at 62% 92%, #1c4d7a, transparent),
+    radial-gradient(30% 40% at 8% 92%, #6b4f12, transparent);
+  --glass-stage: #0c0a09;
+  --glass-panel: rgb(26 23 20 / 0.55);
+  --glass-panel-solid: #1a1714;
+  --glass-overlay: rgb(26 23 20 / 0.8);
+  --glass-edge: rgb(255 240 225 / 0.12);
+  --glass-blur: blur(30px) saturate(150%);
+  --glass-grain: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0nMCAwIDAgMCAxIDAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMC4xIDAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=");
+  --glass-sheen: linear-gradient(140deg, rgb(255 255 255 / 0.1), transparent 55%);
+  --glass-chip-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --glass-tile-mix: 100%; /* the dark tiles are already see-through */
+}
+
+.glass body,
+.glass .app-stage {
+  background: var(--glass-stage-image), var(--glass-stage);
+  background-attachment: fixed;
+}
+
+.glass .app-panel {
+  background: var(--glass-grain), var(--glass-panel);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1px 0 var(--glass-edge), var(--shadow-panel);
+}
+
+/* Things that float above the page: drawers, the phone menu, dialogs, menus and toasts. */
+.glass :is([role="dialog"], [role="alertdialog"], [role="menu"], [data-sonner-toast]) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.glass [role="dialog"].bg-background {
+  background-color: var(--glass-overlay);
+}
+
+/* Coloured pieces: list cards and letters, tiles, avatars, orange and ink buttons, badges.
+   They keep their colour, become partly see-through, and get the grain, a soft sheen and a light edge. */
+.glass .bg-primary {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--primary) var(--glass-chip-mix), transparent);
+}
+.glass .bg-brand-blue {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--brand-blue) var(--glass-chip-mix), transparent);
+}
+.glass .bg-ink {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--ink) var(--glass-chip-mix), transparent);
+}
+.glass .bg-tile-yellow {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--tile-yellow) var(--glass-tile-mix), transparent);
+}
+.glass .bg-tile-blue {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--tile-blue) var(--glass-tile-mix), transparent);
+}
+.glass .bg-tile-lavender {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--tile-lavender) var(--glass-tile-mix), transparent);
+}
+.glass .bg-tile-mint {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--tile-mint) var(--glass-tile-mix), transparent);
+}
+.glass .bg-tile-purple {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--tile-purple) var(--glass-tile-mix), transparent);
+}
+.glass .bg-avatar-1 {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--avatar-1) var(--glass-chip-mix), transparent);
+}
+.glass .bg-avatar-2 {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--avatar-2) var(--glass-chip-mix), transparent);
+}
+.glass .bg-avatar-3 {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--avatar-3) var(--glass-chip-mix), transparent);
+}
+.glass .bg-avatar-4 {
+  background: var(--glass-chip-grain), var(--glass-sheen), color-mix(in srgb, var(--avatar-4) var(--glass-chip-mix), transparent);
+}
+.glass .bg-primary, .glass .bg-brand-blue, .glass .bg-ink, .glass .bg-tile-yellow, .glass .bg-tile-blue, .glass .bg-tile-lavender, .glass .bg-tile-mint, .glass .bg-tile-purple, .glass .bg-avatar-1, .glass .bg-avatar-2, .glass .bg-avatar-3, .glass .bg-avatar-4 {
+  box-shadow: var(--glass-chip-edge);
+}
+/* Avatars are small, so they skip the blur: the see-through colour and sheen are enough. */
+.glass .bg-primary, .glass .bg-brand-blue, .glass .bg-ink, .glass .bg-tile-yellow, .glass .bg-tile-blue, .glass .bg-tile-lavender, .glass .bg-tile-mint, .glass .bg-tile-purple {
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+}
+.glass .list-card:hover {
+  box-shadow: var(--glass-chip-edge), var(--shadow-card-hover);
+}
+.glass :is(button, a):is(.bg-primary, .bg-ink, .bg-brand-blue):hover {
+  filter: brightness(1.06);
+}
+
+/* No blur available, or the system asks for less transparency: keep the colours, make the panel solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass .app-panel { background: var(--glass-grain), var(--glass-panel-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass .app-panel { background: var(--glass-panel-solid); }
 }

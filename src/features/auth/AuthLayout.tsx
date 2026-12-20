@@ -7,8 +7,8 @@ import { Logo } from "@/components/Logo"
 // Design: design/colorful-login.dc.html
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:p-8">
-      <div className="flex w-full overflow-hidden rounded-panel bg-background shadow-panel">
+    <div className="app-stage flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:p-8">
+      <div className="flex w-full app-panel overflow-hidden rounded-panel bg-background shadow-panel">
         <AuthArt />
         <main className="flex min-w-0 flex-[1_1_440px] items-center justify-center p-6 md:p-12">
           <div className="flex w-full max-w-95 flex-col gap-4">{children}</div>

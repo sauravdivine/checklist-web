@@ -12,7 +12,7 @@ export function ListRow({ list, colour }: { list: ListSummary; colour: ListColou
   return (
     <Link
       to={`/lists/${list.id}`}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-xl bg-muted px-4 py-2.75 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto]"
+      className="grid grid-cols-[minmax(0,1fr)_auto] group items-center gap-x-4 gap-y-2 rounded-xl bg-muted px-4 py-2.75 outline-none transition-colors duration-150 hover:bg-row-hover focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto]"
     >
       <span className="flex min-w-0 items-center gap-3">
         <span
@@ -37,7 +37,10 @@ export function ListRow({ list, colour }: { list: ListSummary; colour: ListColou
       <span className="text-[13px] text-muted-foreground max-xl:hidden">You</span>
       {/* The created date: the API does not know yet when a list was last changed (BACKLOG.md B20). */}
       <span className="text-[13px] whitespace-nowrap text-muted-foreground">Created {formatDay(list.createdAt)}</span>
-      <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground max-md:hidden" />
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 text-muted-foreground transition-[translate,color] duration-150 group-hover:translate-x-0.5 group-hover:text-foreground max-md:hidden motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+      />
     </Link>
   )
 }

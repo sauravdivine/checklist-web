@@ -1,0 +1,69 @@
+/* Frosted glass theme, a sketch (not built yet).
+   Same token names as src/index.css. Only the values change, plus four new tokens:
+   --stage-image   colourful blurred shapes behind the panel
+   --panel-image   the grain, drawn on top of the glass
+   --panel-blur    the frosted blur (backdrop-filter)
+   --panel-edge    the thin light edge of the glass
+   Pastel tiles, orange, blue and avatars stay as they are. */
+
+:root.glass {
+  --stage: #eef0f7;
+  --stage-image: radial-gradient(38% 46% at 12% 18%,#ffb48a 0,rgba(255,180,138,0) 100%),radial-gradient(40% 50% at 86% 12%,#bfa6ff 0,rgba(191,166,255,0) 100%),radial-gradient(42% 52% at 62% 92%,#8fc8ff 0,rgba(143,200,255,0) 100%),radial-gradient(30% 40% at 8% 92%,#ffe08a 0,rgba(255,224,138,0) 100%),radial-gradient(30% 36% at 40% 45%,#ffc6dd 0,rgba(255,198,221,0) 100%);
+  --background: rgba(255,255,255,0.42);
+  --card: rgba(255,255,255,0.6);
+  --popover: rgba(255,255,255,0.85);
+  --muted: rgba(255,255,255,0.48);
+  --border: rgba(45,33,66,0.10);
+  --input: rgba(45,33,66,0.10);
+  --track: rgba(45,33,66,0.12);
+  --panel-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0nMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMC4xMyAwJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI24pJy8+PC9zdmc+);
+  --panel-blur: blur(30px) saturate(170%);
+  --panel-edge: 1px solid rgba(255,255,255,0.75);
+}
+
+:root.glass.dark {
+  --stage: #0c0a09;
+  --stage-image: radial-gradient(38% 46% at 12% 18%,#8a3a14 0,rgba(138,58,20,0) 100%),radial-gradient(40% 50% at 86% 12%,#4b2f86 0,rgba(75,47,134,0) 100%),radial-gradient(42% 52% at 62% 92%,#1c4d7a 0,rgba(28,77,122,0) 100%),radial-gradient(30% 40% at 8% 92%,#6b4f12 0,rgba(107,79,18,0) 100%);
+  --background: rgba(26,23,20,0.55);
+  --card: rgba(255,240,225,0.07);
+  --popover: rgba(40,35,31,0.9);
+  --muted: rgba(255,240,225,0.06);
+  --border: rgba(255,240,225,0.10);
+  --input: rgba(255,240,225,0.10);
+  --track: rgba(255,240,225,0.12);
+  --panel-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJz48ZmlsdGVyIGlkPSduJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nMC44NScgbnVtT2N0YXZlcz0nMycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0nMCAwIDAgMCAxIDAgMCAwIDAgMSAwIDAgMCAwIDEgMCAwIDAgMC4xIDAnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknLz48L3N2Zz4=);
+  --panel-blur: blur(30px) saturate(150%);
+  --panel-edge: 1px solid rgba(255,240,225,0.12);
+}
+
+/* The three rules that use the new tokens. Everything else already reads the tokens.
+   Put the class "app-stage" on the page background and "app-panel" on the big rounded panel
+   (or target the classes they already have). */
+.glass .app-stage { background: var(--stage-image), var(--stage); }
+.glass .app-panel {
+  background: var(--panel-image), var(--background);
+  -webkit-backdrop-filter: var(--panel-blur);
+  backdrop-filter: var(--panel-blur);
+  border: var(--panel-edge);
+}
+/* Older browsers without backdrop-filter: make the panel nearly solid so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass .app-panel { background: var(--panel-image), rgba(255,255,255,0.92); }
+  .glass.dark .app-panel { background: var(--panel-image), rgba(26,23,20,0.95); }
+}
+
+/* Glass on the coloured pieces too: pinned cards, letter tiles, avatars, Today tiles, buttons, badges.
+   They keep their colour but become partly see-through, with the same grain, a soft light sheen
+   and a thin light edge. Progress bar fills stay solid so they read clearly.
+   One rule covers them all if those elements share a class (for example "glass-chip") and keep
+   their colour in a variable such as --chip (bg-brand-blue, bg-tile-yellow... set it).
+   Small elements like avatars do not need the blur; the see-through colour and sheen are enough
+   and cheaper. */
+.glass .glass-chip {
+  background:
+    var(--panel-image),
+    linear-gradient(140deg, rgba(255,255,255,0.32), rgba(255,255,255,0) 55%),
+    color-mix(in srgb, var(--chip) 78%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 0 0 1px rgba(255,255,255,0.22);
+}
+.glass .glass-chip.is-large { -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); }

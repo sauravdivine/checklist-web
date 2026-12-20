@@ -11,6 +11,8 @@ The files are also in the Claude Design canvas "Shared checklist UI options" (bo
 The home and list pages were redesigned on 2026-12-20 (canvas boards "Option 3", files `design/home-o3*.dc.html`), because showing every list as a card did not scale to many lists. Home is now an overview of all lists, and each list has its own page. These files replace `Colorful.dc.html` and `dark-app.dc.html`.
 
 The dark theme uses the **Warm graphite** palette (chosen 2026-12-20): brown-tinted greys instead of the first purple-navy. The pastel tiles in dark are see-through tints (`rgba`), so they sit well on any dark surface. The `dark-*` and `*-dark` design files show it.
+
+There is also a **Frosted glass** style (added 2026-12-20), picked in the account menu under Style. It is separate from Light/Dark: the page gets a `glass` class next to `dark`, saved in `localStorage` as `style`, and set before the first paint by the script in `index.html`. All of it is CSS at the end of `src/index.css` (see-through surfaces, blur, grain, glass on the coloured pieces); progress bars stay solid. The page background and the main panel carry the classes `app-stage` and `app-panel` for those rules. Design: `design/glass/`.
 Look: one white rounded panel on a grey stage, pastel tiles (yellow, blue, lavender, mint), deep ink-purple cards, orange accent, 14 to 28 px rounded corners, Geist font.
 The "Workspace" design is not included and is not built.
 
