@@ -9,6 +9,8 @@ No monorepo and no Nx.
 The "Colorful" design, light and dark. The design files are in the `design/` folder of this repo. Read `design/README.md` first, then open the file for the screen you are building. Build to match them: layout, spacing, sizes, radius, copy and the order of elements. They are the source of truth.
 The files are also in the Claude Design canvas "Shared checklist UI options" (boards "Colorful" and "Colorful dark").
 The home and list pages were redesigned on 2026-12-20 (canvas boards "Option 3", files `design/home-o3*.dc.html`), because showing every list as a card did not scale to many lists. Home is now an overview of all lists, and each list has its own page. These files replace `Colorful.dc.html` and `dark-app.dc.html`.
+
+The dark theme uses the **Warm graphite** palette (chosen 2026-12-20): brown-tinted greys instead of the first purple-navy. The pastel tiles in dark are see-through tints (`rgba`), so they sit well on any dark surface. The `dark-*` and `*-dark` design files show it.
 Look: one white rounded panel on a grey stage, pastel tiles (yellow, blue, lavender, mint), deep ink-purple cards, orange accent, 14 to 28 px rounded corners, Geist font.
 The "Workspace" design is not included and is not built.
 
@@ -117,28 +119,28 @@ shadcn uses semantic names (`background`, `primary`, `muted`...). Map the design
 
 | Design colour | Light | Dark | Token |
 | --- | --- | --- | --- |
-| Ink (text) | `#2d2142` | `#f3eefc` | `--foreground` |
-| Panel and card surface | `#ffffff` | `#181226` | `--background`, `--card`, `--popover` |
-| Page stage (behind the panel) | `#eceef2` | `#0f0a1a` | `--stage` (custom) |
+| Ink (text) | `#2d2142` | `#f6f0e9` | `--foreground` |
+| Panel and card surface | `#ffffff` | `#1a1714` | `--background`, `--card`, `--popover` |
+| Page stage (behind the panel) | `#eceef2` | `#0e0c0a` | `--stage` (custom) |
 | Orange (main buttons) | `#ff7a3d` | `#ff7a3d` | `--primary` (text on it stays dark `#2d2142`) |
-| Secondary text | `#5f5675` | `#b4abc9` | `--muted-foreground` |
-| Soft grey fill | `#f1f4f8` | `#241c36` | `--muted` |
-| Lines | `#e6e9f0` | `#2e2545` | `--border`, `--input` |
+| Secondary text | `#5f5675` | `#b5aa9c` | `--muted-foreground` |
+| Soft grey fill | `#f1f4f8` | `#28231f` | `--muted` |
+| Lines | `#e6e9f0` | `#342d27` | `--border`, `--input` |
 | Delete red | `#d92d3a` | `#d92d3a` | `--destructive` (white text) |
-| Dark ink card (promo, user bubble, toast) | `#2d2142` | `#3b2d5c` | `--ink` (custom), text `--ink-foreground` white |
-| Tile yellow | `#ffd166` | `#4a3a12` | `--tile-yellow` |
-| Tile blue | `#cfe8ff` | `#16304f` | `--tile-blue` (also `--accent`) |
-| Tile lavender | `#eadcf9` | `#32214f` | `--tile-lavender` (also `--secondary`) |
-| Tile mint | `#d7f2e3` | `#143a2b` | `--tile-mint` |
-| Tile purple | `#cdb4fb` | `#3d2a6b` | `--tile-purple` |
+| Dark ink card (promo, user bubble, toast) | `#2d2142` | `#3b342d` | `--ink` (custom), text `--ink-foreground` white |
+| Tile yellow | `#ffd166` | `rgba(255, 209, 102, 0.22)` | `--tile-yellow` |
+| Tile blue | `#cfe8ff` | `rgba(91, 155, 255, 0.2)` | `--tile-blue` (also `--accent`) |
+| Tile lavender | `#eadcf9` | `rgba(180, 140, 255, 0.2)` | `--tile-lavender` (also `--secondary`) |
+| Tile mint | `#d7f2e3` | `rgba(60, 207, 142, 0.18)` | `--tile-mint` |
+| Tile purple | `#cdb4fb` | `rgba(180, 140, 255, 0.32)` | `--tile-purple` |
 | List card blue | `#2f6bff` | `#2f6bff` | `--brand-blue` |
 | Done tick green | `#1f8a5b` | `#1f8a5b` | `--success` |
-| Outline button border | `#2d2142` | `#d9cff0` | `--outline-border` (added, see DECISIONS.md D8) |
-| Light red (delete icon square, error toast) | `#ffe3e5` | `#4a1620` | `--destructive-soft` (added, see DECISIONS.md D8) |
+| Outline button border | `#2d2142` | `#f6f0e9` | `--outline-border` (added, see DECISIONS.md D8) |
+| Light red (delete icon square, error toast) | `#ffe3e5` | `rgba(255, 90, 103, 0.2)` | `--destructive-soft` (added, see DECISIONS.md D8) |
 | Orange as text | `#b93a05` | `#ff9a6c` | `--orange-text` (orange text on white fails contrast, so use this) |
 | Red as text | `#d92d3a` | `#ff8a93` | `--destructive-text` |
-| Progress bar: empty part | `#dfe3ea` | `#3a3052` | `--track` (added 2026-12-20) |
-| Progress bar: filled part | `#2d2142` | `#cdb4fb` | `--track-fill` (added 2026-12-20) |
+| Progress bar: empty part | `#dfe3ea` | `#342d27` | `--track` (added 2026-12-20) |
+| Progress bar: filled part | `#2d2142` | `#f0d9c2` | `--track-fill` (added 2026-12-20) |
 | Avatars | `#7a4dff #e0508f #1f9d8a #d9822b` | same | `--avatar-1` to `--avatar-4` (white initials) |
 
 Put this in `src/index.css` after `@import "tailwindcss";`. Keep whatever other variables `shadcn init` wrote (`--chart-*`, `--sidebar-*`), and replace the colour values it set for the names below:
@@ -185,34 +187,34 @@ Put this in `src/index.css` after `@import "tailwindcss";`. Keep whatever other 
 }
 
 .dark {
-  --background: #181226;
-  --foreground: #f3eefc;
-  --card: #181226;
-  --card-foreground: #f3eefc;
-  --popover: #241c36;
-  --popover-foreground: #f3eefc;
+  --background: #1a1714;
+  --foreground: #f6f0e9;
+  --card: #1a1714;
+  --card-foreground: #f6f0e9;
+  --popover: #28231f;
+  --popover-foreground: #f6f0e9;
   --primary: #ff7a3d;
   --primary-foreground: #2d2142;
-  --secondary: #32214f;
-  --secondary-foreground: #f3eefc;
-  --muted: #241c36;
-  --muted-foreground: #b4abc9;
-  --accent: #16304f;
-  --accent-foreground: #f3eefc;
+  --secondary: rgba(180, 140, 255, 0.2);
+  --secondary-foreground: #f6f0e9;
+  --muted: #28231f;
+  --muted-foreground: #b5aa9c;
+  --accent: rgba(91, 155, 255, 0.2);
+  --accent-foreground: #f6f0e9;
   --destructive: #d92d3a;
   --destructive-foreground: #ffffff;
-  --border: #2e2545;
-  --input: #2e2545;
+  --border: #342d27;
+  --input: #342d27;
   --ring: #ff7a3d;
 
-  --stage: #0f0a1a;
-  --ink: #3b2d5c;
+  --stage: #0e0c0a;
+  --ink: #3b342d;
   --ink-foreground: #ffffff;
-  --tile-yellow: #4a3a12;
-  --tile-blue: #16304f;
-  --tile-lavender: #32214f;
-  --tile-mint: #143a2b;
-  --tile-purple: #3d2a6b;
+  --tile-yellow: rgba(255, 209, 102, 0.22);
+  --tile-blue: rgba(91, 155, 255, 0.2);
+  --tile-lavender: rgba(180, 140, 255, 0.2);
+  --tile-mint: rgba(60, 207, 142, 0.18);
+  --tile-purple: rgba(180, 140, 255, 0.32);
   --orange-text: #ff9a6c;
   --destructive-text: #ff8a93;
 }
