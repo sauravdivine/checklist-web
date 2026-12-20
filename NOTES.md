@@ -2,6 +2,7 @@
 
 How each feature of this app works, and why it is built that way. Written to be read later, for example before an interview.
 
+- Interview questions with answers: [INTERVIEW.md](INTERVIEW.md).
 - Short list of every choice: [DECISIONS.md](DECISIONS.md). The D-numbers below point there.
 - What is done and who wrote what: [PLAN.md](PLAN.md), "Status".
 - What waits on the backend: [BACKLOG.md](BACKLOG.md).
@@ -68,10 +69,6 @@ return refreshing
 
 **Log out** waits for the server. If that request fails, the cookie still works, so showing "signed out" would be wrong. After it succeeds, the access token is dropped from memory, because the server still accepts it until it expires.
 
-**Questions**
-- *Why does the status need "loading"?* Before the first refresh answers, we do not know who you are. Without it, a signed-in user would see the sign in page for a moment.
-- *Why is auth one state object and not three?* `user`, `status` and `justLoggedOut` change together, so "signed in without a user" can never happen (D28).
-
 ---
 
 ## 3. Protected routes
@@ -81,9 +78,7 @@ Files: `src/routes/ProtectedRoute.tsx`, `src/routes/GuestRoute.tsx`
 - `ProtectedRoute`: signed out → go to sign in.
 - `GuestRoute`: signed in → go to home. This also does the redirect after a login, so the forms never navigate (D29).
 
-**Questions**
-- *Is a protected route a security feature?* No. Anyone can change code in their own browser. The backend checks the token on every request, and that is the protection. The route only decides what to show.
-- *Why `replace` on the redirect?* Otherwise Back returns to the protected page, which redirects again, and the user is stuck.
+They only decide what to show. The protection is the backend, which checks the token on every request.
 
 ---
 
@@ -204,12 +199,7 @@ Then we go to home with `replace: true`, so Back does not return to the deleted 
 
 They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were checked in Chrome.
 
-**CI** (`.github/workflows/ci.yml`) runs lint, build and tests on every pull request, and again on `main` (D50).
-
-**Questions**
-- *Why run checks in CI if I run them locally?* CI starts from a clean machine and never forgets. It finds missing files and "works on my computer" problems.
-- *Why again on `main`?* Two pull requests can each pass alone and break together.
-- *Why `npm ci` and not `npm install`?* It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`.
+**CI** (`.github/workflows/ci.yml`) runs lint, build and tests on every pull request, and again on `main` (D50): two pull requests can each pass alone and break together.
 
 ---
 

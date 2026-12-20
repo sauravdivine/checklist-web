@@ -458,7 +458,7 @@ Chat page, confirm card before sharing, thinking and error states, Undo. Designs
 
 ## Status
 
-Study notes per feature are in [NOTES.md](NOTES.md). Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design features waiting on the backend are in [BACKLOG.md](BACKLOG.md).
+Study notes per feature are in [NOTES.md](NOTES.md), interview questions with answers in [INTERVIEW.md](INTERVIEW.md). Decisions made and still open are logged in [DECISIONS.md](DECISIONS.md). Design features waiting on the backend are in [BACKLOG.md](BACKLOG.md).
 
 - [x] Design chosen (Colorful, light and dark) and component library chosen (shadcn/ui)
 - [x] Design files copied to `design/`
