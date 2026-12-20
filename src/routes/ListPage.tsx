@@ -1,18 +1,33 @@
-import { ArrowLeft, UserPlus } from "lucide-react"
-import { Link, useOutletContext, useParams } from "react-router"
+import { useRef } from "react"
+import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
+import { Link, useNavigate, useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
 
 import { ProgressBar } from "@/components/ProgressBar"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
 import { AddItemForm } from "@/features/lists/AddItemForm"
+import { DeleteDialog } from "@/features/lists/DeleteDialog"
 import { ItemRow } from "@/features/lists/ItemRow"
 import { listColour } from "@/features/lists/list-colours"
 import { ListSkeleton } from "@/features/lists/ListSkeleton"
 import { LoadError } from "@/features/lists/LoadError"
-import { useList, useLists, useToggleItem } from "@/features/lists/queries"
+import {
+  useDeleteItem,
+  useDeleteList,
+  useList,
+  useLists,
+  useRenameItem,
+  useRenameList,
+  useToggleItem,
+} from "@/features/lists/queries"
+import { RenameDialog } from "@/features/lists/RenameDialog"
 import type { LayoutContext } from "@/features/panel/panel-tabs"
 import { ApiError } from "@/lib/api"
+
+// White with dark text in both themes: it sits on the colour of the list.
+const HEADER_ICON =
+  "size-10 rounded-full bg-ink-foreground text-primary-foreground hover:bg-ink-foreground/90 max-md:size-11"
 
 // Design: design/home-o3-list.dc.html
 export function ListPage() {
@@ -21,17 +36,28 @@ export function ListPage() {
   return <OpenList key={listId} listId={listId} />
 }
 
+function itemsText(count: number) {
+  if (count === 0) return ""
+  return count === 1 ? " and its 1 item" : ` and its ${count} items`
+}
+
 function OpenList({ listId }: { listId: string }) {
   const { user } = useAuth()
   const { openPanel } = useOutletContext<LayoutContext>()
   const { data: list, isPending, error, refetch } = useList(listId)
   const { data: lists = [], isPending: listsPending } = useLists() // only for the colour of this list
   const toggleItem = useToggleItem(listId)
+  const renameItem = useRenameItem(listId)
+  const deleteItem = useDeleteItem(listId)
+  const renameList = useRenameList(listId)
+  const deleteList = useDeleteList(listId)
+  const navigate = useNavigate()
+  const titleRef = useRef<HTMLHeadingElement>(null)
 
   if (isPending || listsPending) return <ListSkeleton />
-  if (!list) {
-    // 400 is a malformed id in the URL, 404 a list that is gone or not yours.
-    const notFound = error instanceof ApiError && (error.status === 404 || error.status === 400)
+  // 400 is a malformed id in the URL, 404 a list that is gone or not yours, even if an old copy is still cached.
+  const notFound = error instanceof ApiError && (error.status === 404 || error.status === 400)
+  if (!list || notFound) {
     if (!notFound) return <LoadError message="Could not load this list." onRetry={() => void refetch()} />
     return (
       <p className="text-muted-foreground">
@@ -63,22 +89,42 @@ function OpenList({ listId }: { listId: string }) {
           {list.title}
         </span>
       </nav>
-      <header className={`${colour.surface} flex flex-col gap-3.5 rounded-card px-6 py-5.5`}>
+      <header className={`${colour.surface} group flex flex-col gap-3.5 rounded-card px-6 py-5.5`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[26px]/[1.2] font-extrabold wrap-anywhere">{list.title}</h1>
+            <h1 ref={titleRef} tabIndex={-1} className="text-[26px]/[1.2] font-extrabold wrap-anywhere outline-none">{list.title}</h1>
             <div className="text-[13px] opacity-85">
               {doneCount} of {list.items.length} done
             </div>
           </div>
-          {/* White with dark text in both themes: it sits on the colour of the list. */}
-          <Button
-            onClick={() => openPanel("people")}
-            className="h-10 bg-ink-foreground px-4 font-bold text-primary-foreground hover:bg-ink-foreground/90 max-md:h-11"
-          >
-            <UserPlus aria-hidden="true" />
-            Share
-          </Button>
+          <div className="flex flex-none gap-2">
+            {/* Only the owner may do this: the API answers 404 to everyone else (DECISIONS.md D17). */}
+            {list.ownerId === user?.id && (
+              <>
+                <RenameDialog what="list" title={list.title} onSave={renameList.mutateAsync}>
+                  <Button aria-label="Rename list" title="Rename" className={`${HEADER_ICON} show-on-hover`}>
+                    <Pencil aria-hidden="true" />
+                  </Button>
+                </RenameDialog>
+                <DeleteDialog
+                  heading={`Delete ${list.title}?`}
+                  text={`This list${itemsText(list.items.length)} will be deleted. This cannot be undone.`}
+                  confirmLabel="Delete list"
+                  onDelete={async () => {
+                    await deleteList.mutateAsync()
+                    void navigate("/", { replace: true }) // so Back does not return to the deleted list
+                  }}
+                >
+                  <Button aria-label="Delete list" title="Delete" className={`${HEADER_ICON} show-on-hover`}>
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </DeleteDialog>
+              </>
+            )}
+            <Button aria-label="Share" title="Share" onClick={() => openPanel("people")} className={HEADER_ICON}>
+              <UserPlus aria-hidden="true" />
+            </Button>
+          </div>
         </div>
         <ProgressBar
           done={doneCount}
@@ -98,6 +144,9 @@ function OpenList({ listId }: { listId: string }) {
             item={item}
             colourIndex={i}
             doneByYou={item.doneById === user?.id}
+            onRename={(title) => renameItem.mutateAsync({ itemId: item.id, title })}
+            onDelete={() => deleteItem.mutateAsync(item.id)}
+            focusAfterDelete={titleRef}
             onToggle={() =>
               // Not mutate(..., { onError }): that only runs for the latest click, so quick clicks lose errors.
               toggleItem

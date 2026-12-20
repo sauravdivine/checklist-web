@@ -226,6 +226,25 @@
 }
 
 
+/* Icons that fade and slide in when the mouse or the keyboard is in the surrounding `group`.
+   Touch screens have no hover, so there they always show. */
+@utility show-on-hover {
+  @media (hover: hover) {
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms ease-out,
+      scale 200ms ease-out,
+      background-color 150ms;
+    &:is(.group:not(:hover, :has(:focus-visible)) *) {
+      opacity: 0;
+      @media (prefers-reduced-motion: no-preference) {
+        translate: 10px 0;
+        scale: 0.85;
+      }
+    }
+  }
+}
+
 /* Frosted glass style, picked in the account menu (Style). It works with light and dark,
    so the page can have "glass", "dark" or both. Design: design/glass/.
    Only colours change: the panel and surfaces become see-through and blur what is behind them,
