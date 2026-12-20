@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -63,6 +63,34 @@ describe("panel next to a list", () => {
     await userEvent.click(screen.getByRole("button", { name: "Share" }))
 
     expect(screen.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+  })
+})
+
+// jsdom has no CSS, so the phone bar is always there. The sizes were checked in Chrome.
+describe("phone menu", () => {
+  const openMenu = async () => {
+    await userEvent.click(await screen.findByRole("button", { name: "Open menu" }))
+    return within(await screen.findByRole("dialog", { name: "Menu" }))
+  }
+
+  it("closes when you go to another page", async () => {
+    openApp("/lists/trip")
+    const menu = await openMenu()
+    await userEvent.click(menu.getByRole("link", { name: "All lists" }))
+
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("is replaced by the assistant, and the focus is not lost after closing that", async () => {
+    openApp("/")
+    const menu = await openMenu()
+    await userEvent.click(menu.getByRole("button", { name: "Assistant" }))
+    expect(await screen.findByRole("dialog", { name: "Assistant" })).toBeTruthy()
+    expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull()
+
+    await userEvent.click(screen.getByRole("button", { name: "Close assistant" }))
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Assistant"))
   })
 })
 

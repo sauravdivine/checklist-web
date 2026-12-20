@@ -1,3 +1,4 @@
+import type { RefObject } from "react"
 import { Sparkles, X } from "lucide-react"
 import { Dialog } from "radix-ui"
 
@@ -7,15 +8,23 @@ type AssistantDrawerProps = {
   open: boolean
   onClose: () => void
   container: HTMLElement | null // the area it covers, so the side menu stays visible
+  returnFocusTo: RefObject<HTMLElement | null>
 }
 
 // The assistant on home. Design: design/home-o3-assistant.dc.html. The chat waits on the backend (BACKLOG.md B15).
-export function AssistantDrawer({ open, onClose, container }: AssistantDrawerProps) {
+export function AssistantDrawer({ open, onClose, container, returnFocusTo }: AssistantDrawerProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal container={container}>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-foreground/6 md:absolute" />
-        <Dialog.Content className="fixed inset-y-0 right-0 z-50 flex w-full flex-col items-start gap-3.5 border-l bg-background px-6 py-5.5 shadow-drawer outline-none sm:w-100 md:absolute">
+        <Dialog.Content
+          // Opened from the phone menu, the clicked button is gone by now, so focus would be lost.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            returnFocusTo.current?.focus()
+          }}
+          className="fixed inset-y-0 right-0 z-50 flex w-full flex-col items-start gap-3.5 border-l bg-background px-6 py-5.5 shadow-drawer outline-none sm:w-100 md:absolute"
+        >
           <div className="flex w-full items-center gap-2.5">
             <span className="inline-flex size-9 flex-none items-center justify-center rounded-md bg-tile-lavender">
               <Sparkles aria-hidden="true" className="size-4.5" />

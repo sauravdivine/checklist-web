@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react"
 import { flushSync } from "react-dom"
 import { Outlet, useLocation, useMatch } from "react-router"
 
+import { MobileMenu } from "@/components/MobileMenu"
 import { SideMenu } from "@/components/SideMenu"
 import { AssistantDrawer } from "@/features/panel/AssistantDrawer"
 import type { LayoutContext, PanelTab } from "@/features/panel/panel-tabs"
@@ -19,6 +20,7 @@ export function AppLayout() {
   const [tab, setTab] = useState<PanelTab | null>("assistant") // null: the panel is closed
   const [pageArea, setPageArea] = useState<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
+  const assistantButtonRef = useRef<HTMLButtonElement>(null)
 
   const drawerOpen = onHome && drawerPage === pageKey
   const assistantOpen = onHome ? drawerOpen : tab === "assistant"
@@ -38,11 +40,14 @@ export function AppLayout() {
     else setTab(null)
   }
 
+  const menu = { onHome, assistantActive: drawerOpen, onOpenAssistant: openAssistant }
+
   return (
     <div className="flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:h-screen md:p-8">
       <div className="flex w-full flex-col overflow-hidden rounded-panel bg-background shadow-panel md:flex-row">
-        <div className="max-md:order-last max-md:border-t md:w-60 md:flex-none md:overflow-y-auto md:border-r">
-          <SideMenu onHome={onHome} assistantActive={drawerOpen} onOpenAssistant={openAssistant} />
+        <MobileMenu {...menu} />
+        <div className="w-60 flex-none overflow-y-auto border-r max-md:hidden">
+          <SideMenu {...menu} />
         </div>
         <div ref={setPageArea} className="relative min-w-0 flex-1">
           <div className="flex h-full flex-col [scrollbar-width:thin] md:overflow-y-auto xl:flex-row xl:overflow-hidden">
@@ -50,6 +55,7 @@ export function AppLayout() {
               <div className="flex justify-end">
                 <button
                   type="button"
+                  ref={assistantButtonRef}
                   aria-expanded={assistantOpen}
                   onClick={assistantOpen ? closeAssistant : openAssistant}
                   className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${assistantOpen ? "bg-ink text-ink-foreground" : "bg-tile-lavender"}`}
@@ -70,7 +76,12 @@ export function AppLayout() {
               </aside>
             )}
           </div>
-          <AssistantDrawer open={drawerOpen} onClose={closeAssistant} container={pageArea} />
+          <AssistantDrawer
+            open={drawerOpen}
+            onClose={closeAssistant}
+            container={pageArea}
+            returnFocusTo={assistantButtonRef}
+          />
         </div>
       </div>
     </div>

@@ -34,6 +34,6 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 - Icons: inline stroke SVGs, 2 px stroke, round caps. Use the matching lucide-react icon: list = `ListChecks`, users = `Users`, bell = `Bell`, assistant = `Sparkles`, search = `Search`, plus = `Plus`, arrow = `ArrowRight`, tick = `Check`, send = `Send`, close = `X`, share = `UserPlus`, log out = `LogOut`, delete = `Trash2`, remove person = `UserX`, attach = `Paperclip`, voice = `Mic`, undo = `Undo2`, retry = `RefreshCw`, info = `Info`, success = `CircleCheck`, error = `CircleAlert`, warning = `TriangleAlert`.
 - Font: Geist, weights 400 to 800.
 - The `home-o3` files hold fixed sample HTML, with no template syntax and no working script.
-- Responsive: the boards are desktop (1360 px wide). The layout wraps (menu, centre and right panel stack) on narrow screens. On a phone the menu and right panel should stack under the centre. Keep touch targets at least 44 px.
+- Responsive: the boards are desktop (1360 px wide). The layout wraps (menu, centre and right panel stack) on narrow screens. On a phone the right panel stacks under the centre, and the menu opens from a button in a top bar (changed 2026-12-20, no board for it). Keep touch targets at least 44 px.
 - Accessibility: every input keeps its label, every icon-only button keeps its `aria-label`, selected tabs use `aria-selected`.
 - If the design and the code disagree, or something is missing from the design (empty lists, loading, long names), say so and ask. Do not invent a new look.

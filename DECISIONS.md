@@ -14,13 +14,13 @@ Newest first in "Made". "Owner" is the project owner, "Claude" is the AI pair, "
 | O18 | After signing in, go back to the page the user first asked for, not always home. | Steps 3 and 4, once lists have URLs | `ProtectedRoute` passes the location in the redirect's `state`. |
 | O19 | CI on pull requests (lint, build, tests), planned in D18 for when tests exist. They do now. | After the home page (owner, 2026-12-19) | One GitHub Actions workflow, like the backend's. |
 | O20 | Search is in the new design but not built yet. The design has no buttons for rename and delete (the API supports both). | The PR after CI | Search filters list titles in the browser (B18). A "⋯" menu on the list header and on each item. |
-| O21 | The design says "Pinned lists", but the API has no pins (B19). | Before pins are built | The three newest lists for now, with the title "Newest lists". The other way: save pins in this browser only. |
-| O22 | On a phone the side menu sits under the page (design README), so with many lists the account and the theme switch are far down. | Polish | A small top bar with a menu button on phones. Needs a design. |
 
 ## Made
 
 | # | Date | Decision | Why | By |
 | --- | --- | --- | --- | --- |
+| D45 | 2026-12-20 | The three cards show the newest lists, titled "Newest lists", until the backend has pins (B19, was O21). Pins are not saved in the browser. | Browser pins would not follow the user to another device. | Owner |
+| D44 | 2026-12-20 | Phones get a top bar with the logo and a menu button. It opens the side menu in a drawer (replaces the rest of D37). Not in the design files, it reuses the look of the assistant drawer. | Under the page, log out and the theme switch were a long scroll away. | Owner |
 | D43 | 2026-12-20 | Where the new design and the code differ. Left out until they work: search, "Shared with me", Inbox, the bell, filters, sort, member names and avatars. Rows show "Created today", not a changed date. The bar on the orange card stays dark in dark mode (the board shows lavender). The header of a list uses the 24 px card radius (board: 26 px). | The API has no data for the first group (BACKLOG.md), and ticking an item does not change a list's `updatedAt`. Lavender on orange is hard to see. One radius less. | Claude |
 | D42 | 2026-12-20 | New home and list pages from `design/home-o3*.dc.html`. `/` shows all lists and no longer opens the newest one (replaces that part of D35). Account and theme switch are at the bottom of the side menu (replaces D34). From 768 px the panel fills the screen and only the page scrolls (replaces part of D37). One colour per list out of eight, the same on its card, letter and page. | The first design showed every list as a card above the open list, which did not scale to many lists. | Owner |
 | D41 | 2026-12-20 | The theme is picked by a small script in `index.html`, before the app loads. `useTheme` reads the `dark` class, switches it in the click handler and saves the choice. A saved choice beats the system setting. | No white flash, and it also works on sign in, where the account menu is not shown. | Owner |
