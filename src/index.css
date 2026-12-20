@@ -74,7 +74,7 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Only colours that change in dark mode. --brand-blue, --success, --avatar-* and --check-border come from :root. */
+/* Only colours that change in dark mode. --brand-blue, --success, and --avatar-* come from :root. */
 .dark {
   --background: #1a1714;
   --foreground: #f6f0e9;
@@ -108,7 +108,8 @@
   --tile-purple: rgba(180, 140, 255, 0.32);
   --orange-text: #ff9a6c;
   --destructive-text: #ff8a93;
-  --track: #342d27;
+  --check-border: #857869;
+  --track: #51463d;
   --track-fill: #f0d9c2;
 
   --chart-1: oklch(0.87 0 0);

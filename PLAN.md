@@ -139,7 +139,8 @@ shadcn uses semantic names (`background`, `primary`, `muted`...). Map the design
 | Light red (delete icon square, error toast) | `#ffe3e5` | `rgba(255, 90, 103, 0.2)` | `--destructive-soft` (added, see DECISIONS.md D8) |
 | Orange as text | `#b93a05` | `#ff9a6c` | `--orange-text` (orange text on white fails contrast, so use this) |
 | Red as text | `#d92d3a` | `#ff8a93` | `--destructive-text` |
-| Progress bar: empty part | `#dfe3ea` | `#342d27` | `--track` (added 2026-12-20) |
+| Progress bar: empty part | `#dfe3ea` | `#51463d` | `--track` (added 2026-12-20) |
+| Empty tick circle | `#5f5675` | `#857869` | `--check-border` |
 | Progress bar: filled part | `#2d2142` | `#f0d9c2` | `--track-fill` (added 2026-12-20) |
 | Avatars | `#7a4dff #e0508f #1f9d8a #d9822b` | same | `--avatar-1` to `--avatar-4` (white initials) |
 
