@@ -1,5 +1,5 @@
 // "today", "yesterday", "Mon" for the last week, then "Dec 12", and "Dec 12, 2025" for another year.
-export function formatDay(iso: string, now = new Date()) {
+export function formatDy(iso: string, now = new Date()) {
   const date = new Date(iso)
   const startOfDay = (day: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime()
   // Rounded: a day is 23 or 25 hours long when the clocks change.
