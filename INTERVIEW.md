@@ -143,52 +143,87 @@ Titles may repeat, so no constraint stops it. The usual answer is an **idempoten
 
 </details>
 
+<details>
+<summary><b>20. Why is it wrong to send the user to sign in when the server is down at app start?</b></summary>
+
+The refresh never got an answer, so we do not know if there is a session. The cookie may be valid. Sign in would ask for a password the user does not need, and after the server comes back the app would still show sign in. Saying "Could not reach the server" with Try again is honest, and Try again finds the session.
+
+</details>
+
+<details>
+<summary><b>21. How does the app tell "signed out" from "server down"?</b></summary>
+
+Only an `ApiError` with status 401 means no session. `fetch` throws a `TypeError` when there is no answer at all, and a 500 is an `ApiError` with another status. Both become `unreachable`.
+
+</details>
+
+<details>
+<summary><b>22. How does Try again run the start-up effect again?</b></summary>
+
+The effect depends on an `attempt` counter. `retry` sets the state back to loading and adds one to the counter. React sees a new dependency value and runs the effect again, with its cleanup and `ignore` flag as before.
+
+</details>
+
+<details>
+<summary><b>23. Why is the page to go back to kept in router state and not in a <code>?next=</code> URL parameter?</b></summary>
+
+Anyone can write a URL, so a link could choose where a user goes after signing in (an open redirect). Router state can only be set by our own code. Router state is also `unknown` in type, so the code checks its shape before using it.
+
+</details>
+
+<details>
+<summary><b>24. Why does sign in not go back to the last page after a logout?</b></summary>
+
+The user chose to leave. Someone else may sign in next on the same computer, and should not land on the last user's list. When a session ends by itself, the user did not choose that, so they do go back.
+
+</details>
+
 ## TanStack Query
 
 <details>
-<summary><b>20. Why is the list's id part of its query key?</b></summary>
+<summary><b>25. Why is the list's id part of its query key?</b></summary>
 
 The key is the name of the box the data is stored in. With one name for all lists, opening Goa trip would show Groceries from the cache. `["lists"]` alone also already holds the overview, which has a different shape.
 
 </details>
 
 <details>
-<summary><b>21. On a second visit the list shows at once, but there is still a request. Why?</b></summary>
+<summary><b>26. On a second visit the list shows at once, but there is still a request. Why?</b></summary>
 
 The cached copy is shown first, so there is no waiting. By default it counts as old right away (`staleTime` is 0), so it is also refreshed in the background.
 
 </details>
 
 <details>
-<summary><b>22. Why is creating a list a mutation and not a query?</b></summary>
+<summary><b>27. Why is creating a list a mutation and not a query?</b></summary>
 
 A query reads, and may run again at any time: on focus, on mount, on retry. Creating must happen exactly when the user asks, and once.
 
 </details>
 
 <details>
-<summary><b>23. Why does invalidating <code>["lists"]</code> also refresh the open list?</b></summary>
+<summary><b>28. Why does invalidating <code>["lists"]</code> also refresh the open list?</b></summary>
 
 Keys match from the start, and `["lists", listId]` starts with `["lists"]`. So one call refreshes both the open list and the counts on home.
 
 </details>
 
 <details>
-<summary><b>24. Why can <code>mutationFn</code> use <code>listId</code> when it is not its parameter?</b></summary>
+<summary><b>29. Why can <code>mutationFn</code> use <code>listId</code> when it is not its parameter?</b></summary>
 
 It is a closure. The function is created inside the hook, where `listId` is a parameter, and it remembers it. The hook gets what is known at render, `mutate()` gets what is known at the click.
 
 </details>
 
 <details>
-<summary><b>25. The query cache sits inside <code>ProtectedRoute</code>. What could go wrong if it did not?</b></summary>
+<summary><b>30. The query cache sits inside <code>ProtectedRoute</code>. What could go wrong if it did not?</b></summary>
 
 The cache would survive a log out. The next user on the same browser could briefly see the last user's lists.
 
 </details>
 
 <details>
-<summary><b>26. Why is there no error when you tick while offline?</b></summary>
+<summary><b>31. Why is there no error when you tick while offline?</b></summary>
 
 TanStack Query knows there is no connection, so it pauses the request and sends it later. `onError` only runs when a request was tried and failed.
 
@@ -197,56 +232,56 @@ TanStack Query knows there is no connection, so it pauses the request and sends 
 ## Optimistic updates
 
 <details>
-<summary><b>27. When would you use an optimistic update?</b></summary>
+<summary><b>32. When would you use an optimistic update?</b></summary>
 
 When the action is frequent, almost always works, and is easy to undo. A tick fits. Log out does not, because a wrong result is a security problem.
 
 </details>
 
 <details>
-<summary><b>28. Why stop running refreshes in <code>onMutate</code>?</b></summary>
+<summary><b>33. Why stop running refreshes in <code>onMutate</code>?</b></summary>
 
 A refresh that started before the click still carries the old value. If it arrives later, it overwrites the tick.
 
 </details>
 
 <details>
-<summary><b>29. Why build new objects with <code>map</code> and <code>...</code> instead of <code>item.done = true</code>?</b></summary>
+<summary><b>34. Why build new objects with <code>map</code> and <code>...</code> instead of <code>item.done = true</code>?</b></summary>
 
 React and TanStack Query notice a change by comparing references. Changing the object in place keeps the same reference, so the screen may not update. It is the same idea as OnPush in Angular.
 
 </details>
 
 <details>
-<summary><b>30. Why undo one item instead of restoring a copy of the whole list?</b></summary>
+<summary><b>35. Why undo one item instead of restoring a copy of the whole list?</b></summary>
 
 The copy was made before other quick ticks. Restoring it removes those too. Setting only the failed item back leaves the others alone.
 
 </details>
 
 <details>
-<summary><b>31. Why refresh only after the last tick?</b></summary>
+<summary><b>36. Why refresh only after the last tick?</b></summary>
 
 A refresh in between does not know about ticks still on their way, so they would flicker off and on.
 
 </details>
 
 <details>
-<summary><b>32. Why did testing only successful ticks hide the undo bug?</b></summary>
+<summary><b>37. Why did testing only successful ticks hide the undo bug?</b></summary>
 
 The undo code runs only on failure. With two successes it never ran, and the final refresh made everything look right. Test the failure, and a failure mixed with a success.
 
 </details>
 
 <details>
-<summary><b>33. After a tick, why does the count on home change later than the tick?</b></summary>
+<summary><b>38. After a tick, why does the count on home change later than the tick?</b></summary>
 
 `onMutate` changes only the open list, `["lists", listId]`. The counts are in `["lists"]`, which updates with the refresh at the end.
 
 </details>
 
 <details>
-<summary><b>34. Why is a tick optimistic, but a rename not?</b></summary>
+<summary><b>39. Why is a tick optimistic, but a rename not?</b></summary>
 
 A tick has no place to show waiting, so it must feel instant. A rename has a dialog that can show "Saving..." and an error.
 
@@ -255,42 +290,42 @@ A tick has no place to show waiting, so it must feel instant. A rename has a dia
 ## Theme and layout
 
 <details>
-<summary><b>35. Why is the theme script in <code>index.html</code> and not in React?</b></summary>
+<summary><b>40. Why is the theme script in <code>index.html</code> and not in React?</b></summary>
 
 It runs before the first paint. React starts later, so dark mode users would see a white flash.
 
 </details>
 
 <details>
-<summary><b>36. Why change the class in the click handler and not in a <code>useEffect</code>?</b></summary>
+<summary><b>41. Why change the class in the click handler and not in a <code>useEffect</code>?</b></summary>
 
 The click causes the change, so the code belongs there. An effect is for syncing because something rendered. It would also run on page load, when nothing changed.
 
 </details>
 
 <details>
-<summary><b>37. Why does <code>useTheme</code> pass a function to <code>useState</code>?</b></summary>
+<summary><b>42. Why does <code>useTheme</code> pass a function to <code>useState</code>?</b></summary>
 
 So the class is read only on the first render, not on every one. The script has already decided, and the hook just asks what it chose.
 
 </details>
 
 <details>
-<summary><b>38. Why is the colour of a list computed and not stored?</b></summary>
+<summary><b>43. Why is the colour of a list computed and not stored?</b></summary>
 
 The backend has no colour field, and the position already gives a stable answer. It counts from the oldest list, so a new list does not recolour the others. The cost: deleting a list can shift the colours of newer ones.
 
 </details>
 
 <details>
-<summary><b>39. Why does the layout hold the drawer state, and not the page?</b></summary>
+<summary><b>44. Why does the layout hold the drawer state, and not the page?</b></summary>
 
 The button that opens it is in the top bar, and the layout holds both the bar and the drawer. State lives in the closest parent of everything that needs it.
 
 </details>
 
 <details>
-<summary><b>40. The phone menu and the desktop menu are both in the code, and CSS hides one. Why not check the width in JavaScript?</b></summary>
+<summary><b>45. The phone menu and the desktop menu are both in the code, and CSS hides one. Why not check the width in JavaScript?</b></summary>
 
 CSS is right from the first paint and needs no resize listener. `display: none` also hides the menu from the keyboard and screen readers. JavaScript makes sense when the hidden part is heavy to render.
 
@@ -299,42 +334,42 @@ CSS is right from the first paint and needs no resize listener. `display: none` 
 ## Search
 
 <details>
-<summary><b>41. Why is the search text in the URL and not in <code>useState</code>?</b></summary>
+<summary><b>46. Why is the search text in the URL and not in <code>useState</code>?</b></summary>
 
 The search box and the rows are in different parts of the page, and both can read the URL. It also survives a refresh and the Back button.
 
 </details>
 
 <details>
-<summary><b>42. If the text is state, should the filtered list be state too?</b></summary>
+<summary><b>47. If the text is state, should the filtered list be state too?</b></summary>
 
 No. It can be calculated from the lists and the text. A stored copy needs an effect to stay in sync, is one render late, and can be forgotten. It is like `computed()` in Angular.
 
 </details>
 
 <details>
-<summary><b>43. Why <code>replace: true</code> while typing?</b></summary>
+<summary><b>48. Why <code>replace: true</code> while typing?</b></summary>
 
 Without it every letter adds a history entry. After typing "milk", Back would go to "mil", then "mi".
 
 </details>
 
 <details>
-<summary><b>44. Why is <code>filter</code> safe here, when <code>sort</code> would be a bug?</b></summary>
+<summary><b>49. Why is <code>filter</code> safe here, when <code>sort</code> would be a bug?</b></summary>
 
 `filter` returns a new array. `sort` changes the array itself, which here is the one in the cache, for every component that uses it. Use `toSorted()` or copy first.
 
 </details>
 
 <details>
-<summary><b>45. What happens if the colour function gets the filtered list?</b></summary>
+<summary><b>50. What happens if the colour function gets the filtered list?</b></summary>
 
 The colour depends on the position. Positions change with every letter, so lists would change colour while typing.
 
 </details>
 
 <details>
-<summary><b>46. Does an empty search need a special case?</b></summary>
+<summary><b>51. Does an empty search need a special case?</b></summary>
 
 No. `"Milk run".includes("")` is `true`, so every list matches.
 
@@ -343,14 +378,14 @@ No. `"Milk run".includes("")` is `true`, so every list matches.
 ## Rename and delete
 
 <details>
-<summary><b>47. Why does deleting a list need <code>exact: true</code>, when deleting an item does not?</b></summary>
+<summary><b>52. Why does deleting a list need <code>exact: true</code>, when deleting an item does not?</b></summary>
 
 After deleting a list, the open list's own query would be fetched again and get a 404. `exact` refreshes only the overview. After deleting an item, the open list still exists and should refresh.
 
 </details>
 
 <details>
-<summary><b>48. Why are the icons hidden with opacity and not <code>display: none</code>?</b></summary>
+<summary><b>53. Why are the icons hidden with opacity and not <code>display: none</code>?</b></summary>
 
 `display: none` removes them from the Tab order, so keyboard users could never reach them. With opacity they can get focus, and then they show. It can also be animated smoothly.
 
@@ -359,28 +394,28 @@ After deleting a list, the open list's own query would be fetched again and get 
 ## Tests and CI
 
 <details>
-<summary><b>49. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
+<summary><b>54. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
 
 `fetch` is the edge of our app. Everything before it runs for real: forms, provider, routes, token refresh. Faking our own code would skip the parts most likely to break.
 
 </details>
 
 <details>
-<summary><b>50. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
+<summary><b>55. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
 
 It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`. So CI tests the same versions everyone has.
 
 </details>
 
 <details>
-<summary><b>51. Why run the checks in CI if you run them on your computer?</b></summary>
+<summary><b>56. Why run the checks in CI if you run them on your computer?</b></summary>
 
 CI starts clean and never forgets. It finds a file you did not commit, or something that works only on your machine.
 
 </details>
 
 <details>
-<summary><b>52. Why run CI again on <code>main</code> after a merge?</b></summary>
+<summary><b>57. Why run CI again on <code>main</code> after a merge?</b></summary>
 
 Two pull requests can each pass alone and break together.
 
