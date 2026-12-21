@@ -188,3 +188,49 @@ describe("end of a session", () => {
     expect(await screen.findByText("Welcome back")).toBeTruthy()
   })
 })
+
+describe("Google sign-in", () => {
+  it("back from Google with a session: goes home after one refresh", async () => {
+    const { requests } = backend({ session: true })
+    openApp("/auth/callback")
+    expect(await screen.findByRole("heading", { name: /Hello Sam/ })).toBeTruthy()
+    expect(window.location.pathname).toBe("/")
+    // StrictMode starts the app twice, and still only one refresh: a second would end the session.
+    expect(requests.filter((request) => request.route === "POST /auth/refresh")).toHaveLength(1)
+  })
+
+  it("back from Google without a session: sign in with a message", async () => {
+    backend({ session: false })
+    openApp("/auth/callback")
+    expect(await screen.findByText("Google sign-in failed. Please try again.")).toBeTruthy()
+    expect(window.location.pathname).toBe("/sign-in")
+  })
+
+  it("the button leaves the app for the backend's Google route", async () => {
+    backend({ session: false })
+    openApp("/sign-in")
+    const link = await screen.findByRole("link", { name: "Continue with Google" })
+    expect(link.getAttribute("href")).toBe("http://api.test/auth/google")
+  })
+
+  it("is on the register page too", async () => {
+    backend({ session: false })
+    openApp("/register")
+    expect(await screen.findByRole("link", { name: "Continue with Google" })).toBeTruthy()
+  })
+
+  it("a failed Google sign-in lands on sign in with a message", async () => {
+    backend({ session: false })
+    openApp("/login?error=google")
+    expect(await screen.findByText("Google sign-in failed. Please try again.")).toBeTruthy()
+    expect(window.location.pathname).toBe("/sign-in")
+  })
+
+  it("the message goes away when the password sign-in fails for its own reason", async () => {
+    backend({ session: false })
+    openApp("/sign-in?error=google")
+    await signIn("wrong-password")
+    expect(await screen.findByText("Email or password is wrong.")).toBeTruthy()
+    expect(screen.queryByText("Google sign-in failed. Please try again.")).toBeNull()
+  })
+})
