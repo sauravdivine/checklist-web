@@ -332,7 +332,8 @@ Each step ends with something you can see in the browser and compare to the desi
 Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it and the backend code disagree, the code wins.
 
 **Done in the backend:** step 1 (lists and items API), step 2a (email and password login: register, login, refresh with rotation and reuse detection, logout, `/auth/me`, a global guard), CI on pull requests.
-**Not built yet:** Google login (backend 2b, next), sharing (backend 3), live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
+**Done since:** Google login (backend 2b, 2026-12-21, built in the frontend the same day).
+**Not built yet:** sharing (backend 3), live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
 
 | Frontend step | Backend support |
 | --- | --- |
@@ -469,6 +470,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] GitHub Actions, `.github/workflows/ci.yml` (merged 2026-12-20, seen green and red)
 - [x] Search in list titles (`feat/search`)
 - [x] Rename and delete (`feat/rename-delete`)
+- [x] Google sign-in (`feat/google-login`)
 - [ ] Step 5: Share
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
@@ -478,6 +480,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Google sign-in | `AuthCallback`, and the browser test with a real Google account. | The button link, `/login` redirect, error message, tests, notes. | Why must the callback page not refresh itself? Why is there no token in the redirect URL? Why does Google sign-in remove an old password? |
 | Rename and delete | The look: icons only, shown when hovering the card. Asked Claude to write the code. | The four hooks, icons, transition, dialogs, tests. | Why `exact: true` after deleting a list? Why is a rename not optimistic, but a tick is? Why are the icons hidden with opacity and not `display: none`? |
 | Search | `filterLists`, reading the search text from the URL in the overview. Asked Claude to write the typing half. | `SearchBox`, `useListSearch`, results and "No lists match", tests. | Why is the filtered list calculated and not stored in state? Why is the search text in the URL? Why `replace: true`? Why must the colour use the full list? |
 | Redesign | The new home and list page design. | Overview, list page, assistant drawer, theme switch, tests. | Why is the colour of a list computed and not stored? Why does the layout hold the drawer state and not the page? |

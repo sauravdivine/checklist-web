@@ -11,15 +11,16 @@ How each feature of this app works, and why it is built that way. Written to be 
 
 1. [The big picture](#1-the-big-picture)
 2. [Sign in and tokens](#2-sign-in-and-tokens)
-3. [Protected routes](#3-protected-routes)
-4. [Lists and items with TanStack Query](#4-lists-and-items-with-tanstack-query)
-5. [The optimistic tick](#5-the-optimistic-tick)
-6. [Page layout](#6-page-layout)
-7. [Light, dark and frosted glass](#7-light-dark-and-frosted-glass)
-8. [Search](#8-search)
-9. [Rename and delete](#9-rename-and-delete)
-10. [Tests and CI](#10-tests-and-ci)
-11. [Bugs worth talking about](#11-bugs-worth-talking-about)
+3. [Sign in with Google](#3-sign-in-with-google)
+4. [Protected routes](#4-protected-routes)
+5. [Lists and items with TanStack Query](#5-lists-and-items-with-tanstack-query)
+6. [The optimistic tick](#6-the-optimistic-tick)
+7. [Page layout](#7-page-layout)
+8. [Light, dark and frosted glass](#8-light-dark-and-frosted-glass)
+9. [Search](#9-search)
+10. [Rename and delete](#10-rename-and-delete)
+11. [Tests and CI](#11-tests-and-ci)
+12. [Bugs worth talking about](#12-bugs-worth-talking-about)
 
 ---
 
@@ -71,7 +72,24 @@ return refreshing
 
 ---
 
-## 3. Protected routes
+## 3. Sign in with Google
+
+Files: `src/features/auth/GoogleButton.tsx`, `src/routes/AuthCallback.tsx` (owner), `src/routes/LoginRedirect.tsx`
+
+```
+"Continue with Google" → backend /auth/google → Google's page → backend /auth/google/callback
+  → the backend sets the same refresh cookie as a password login
+  → the browser comes back to /auth/callback
+  → the app starts, AuthProvider refreshes as on any page load → home
+```
+
+- **The button is a link, not `fetch`.** The browser must leave the app and show Google's own page. A `fetch` cannot do that, and Google's page refuses to be loaded by one.
+- **No token in the URL.** URLs end up in the history, server logs and the `Referer` header. The backend only sets the httpOnly cookie, and our normal start-up turns it into an access token.
+- **`/auth/callback` only waits for the result.** It does not call `refreshSession()` itself. `AuthProvider` already refreshes when the app starts, and that cookie works once: a second refresh with it looks like theft, and the backend ends the session. The page is outside `GuestRoute` and `ProtectedRoute`, so it makes all three decisions itself (loading, signed in, signed out).
+- **Failures** (Cancel, an expired attempt) go to `/login?error=google`. Our page is `/sign-in`, so `/login` passes the query on to it. The message is one generic line, because the backend gives no reason on purpose: details would help an attacker more than the user.
+- **Same email as a password account:** Google takes the account over and the backend **removes its password**. Otherwise someone could register your email with a password before you ever sign up, wait for you to join with Google, and still get in with their password (pre-account-takeover).
+
+## 4. Protected routes
 
 Files: `src/routes/ProtectedRoute.tsx`, `src/routes/GuestRoute.tsx`
 
@@ -82,7 +100,7 @@ They only decide what to show. The protection is the backend, which checks the t
 
 ---
 
-## 4. Lists and items with TanStack Query
+## 5. Lists and items with TanStack Query
 
 File: `src/features/lists/queries.ts`
 
@@ -107,7 +125,7 @@ onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] })
 
 ---
 
-## 5. The optimistic tick
+## 6. The optimistic tick
 
 `useToggleItem` in `queries.ts`. The tick shows at once, before the server answers.
 
@@ -123,7 +141,7 @@ onSuccess: () => queryClient.invalidateQueries({ queryKey: ["lists"] })
 
 ---
 
-## 6. Page layout
+## 7. Page layout
 
 File: `src/routes/AppLayout.tsx`
 
@@ -139,7 +157,7 @@ The first design showed every list as a card above the open list. That did not s
 
 ---
 
-## 7. Light, dark and frosted glass
+## 8. Light, dark and frosted glass
 
 Files: `index.html`, `src/hooks/useTheme.ts`, end of `src/index.css`
 
@@ -149,7 +167,7 @@ A small script in `index.html` sets the `dark` and `glass` classes **before** th
 
 ---
 
-## 8. Search
+## 9. Search
 
 Files: `filter-lists.ts`, `useListSearch.ts` (both in `src/features/lists`), `src/components/SearchBox.tsx`
 
@@ -167,7 +185,7 @@ type "milk" → the URL becomes /?q=milk → ListsOverview reads q → filterLis
 
 ---
 
-## 9. Rename and delete
+## 10. Rename and delete
 
 Files: `queries.ts`, `RenameDialog.tsx`, `DeleteDialog.tsx`, `ItemRow.tsx` (all in `src/features/lists`), `src/routes/ListPage.tsx`
 
@@ -193,7 +211,7 @@ Then we go to home with `replace: true`, so Back does not return to the deleted 
 
 ---
 
-## 10. Tests and CI
+## 11. Tests and CI
 
 **Tests** run the real `App` and fake only `fetch` (D31). They click and type like a user, so they cover routes, hooks and components together, and survive a rewrite of the inside. Small pure functions like `filterLists` have their own tests.
 
@@ -203,7 +221,7 @@ They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were check
 
 ---
 
-## 11. Bugs worth talking about
+## 12. Bugs worth talking about
 
 | Problem | Cause | Fix |
 | --- | --- | --- |

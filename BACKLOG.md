@@ -9,7 +9,6 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Where in the design | What the backend needs | For now | Frontend step |
 | --- | --- | --- | --- | --- | --- |
-| B1 | Continue with Google | Sign in | Google login (backend 2b) | Button shown, disabled | 2 |
 | B2 | Forgot password | Sign in | Password reset by email (the backend lists it as not in scope) | Link left out | 2 |
 | B3 | Keep me signed in | Sign in | Choice of session length at login (always 7 days today) | Checkbox left out | 2 |
 | B4 | Sign in with a username | Sign in field "Email or username" | A username on User, login by either | Label is "Email" | 2 |
@@ -40,4 +39,6 @@ The app is built first with what the API has today. Each item here gets backend 
 
 ## Done
 
-Nothing yet.
+| # | Feature | Done |
+| --- | --- | --- |
+| B1 | Continue with Google, on sign in and register | 2026-12-21 (D57) |

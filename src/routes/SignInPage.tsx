@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from "react"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
@@ -11,6 +11,9 @@ import { GoogleButton } from "@/features/auth/GoogleButton"
 
 export function SignInPage() {
   const { login, justLoggedOut } = useAuth()
+  // The backend sends a failed Google sign-in here with ?error=google, and gives no reason on purpose.
+  const [searchParams] = useSearchParams()
+  const googleFailed = searchParams.get("error") === "google"
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -37,6 +40,8 @@ export function SignInPage() {
       </p>
       {error ? (
         <FormBanner tone="error">{error}</FormBanner>
+      ) : googleFailed && !pending ? (
+        <FormBanner tone="error">Google sign-in failed. Please try again.</FormBanner>
       ) : (
         justLoggedOut && !pending && <FormBanner tone="info">You have been signed out.</FormBanner>
       )}
