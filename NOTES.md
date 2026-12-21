@@ -98,6 +98,63 @@ Files: `src/routes/ProtectedRoute.tsx`, `src/routes/GuestRoute.tsx`
 
 They only decide what to show. The protection is the backend, which checks the token on every request.
 
+### When the server does not answer (D58)
+
+Files: `src/features/auth/AuthProvider.tsx`, `src/features/auth/ServerDown.tsx`
+
+At app start the provider asks `/auth/refresh` whether there is a session. Before, every failure meant "signed out". But only a **401** means that. A network error (`fetch` throws a `TypeError`) or a 500 says nothing about the session: the cookie may be perfectly valid. Sending that person to sign in would ask for a password they do not need.
+
+| What came back | Status |
+| --- | --- |
+| 200, then `/auth/me` 200 | `signed-in` |
+| `ApiError` 401 | `signed-out` |
+| anything else (`TypeError`, 500...) | `unreachable` (new) |
+
+```ts
+} catch (error) {
+  if (ignore) return
+  const noSession = error instanceof ApiError && error.status === 401
+  setState(noSession ? SIGNED_OUT : UNREACHABLE)
+}
+```
+
+For `unreachable` the provider renders `<ServerDown onRetry={retry} />` instead of the app. It is done in the provider and not in the routes, because it replaces the whole app on every address, and the address stays as it was, so Try again lands on the same page.
+
+**Try again** uses a counter. The start-up effect lists `attempt` in its dependencies, so a new number runs it again:
+
+```ts
+const [attempt, setAttempt] = useState(0)
+useEffect(() => { /* restoreSession, unchanged */ }, [attempt])
+
+function retry() {
+  setState(LOADING)          // the splash shows while it tries
+  setAttempt((n) => n + 1)
+}
+```
+
+The `ignore` flag and the shared refresh promise in `api.ts` stay, so StrictMode and quick clicks still send one refresh at a time.
+
+This is only for app start. Once the app runs, a failed request shows its own error where it happened (a toast, a banner), and you stay signed in.
+
+### Back to the page you asked for (D59)
+
+Open `/lists/abc` while signed out: you go to sign in, and after signing in you come back to `/lists/abc`, not home.
+
+```tsx
+// ProtectedRoute: remember where the user was going
+const state = justLoggedOut ? undefined : { from: location }
+return <Navigate to="/sign-in" replace state={state} />
+
+// GuestRoute: after login, go there (or home)
+if (status === "signed-in") return <Navigate to={pageAskedFor(location.state) ?? "/"} replace />
+```
+
+- The page goes in the router's `state`, the hidden data each history entry can carry, not in the URL (`?next=/lists/abc`). A URL parameter can be written by anyone, so a link could send a user to a page an attacker chose after signing in (an "open redirect"). Router state can only be set by our own code.
+- `pageAskedFor` checks the shape, because router state is `unknown`: an old history entry could hold anything.
+- `from` is the whole location, so the search text (`/?q=milk`) comes back too.
+- **Not after a logout.** The user chose to leave, so the next person to sign in on this computer starts at home and does not land on the last user's list. `justLoggedOut` tells the two cases apart. When the session ends by itself (the 7 days are over), the user did not choose that, so they do come back.
+- Limits: Google sign-in leaves the app, so the state is lost and you land on home. The Register link does not pass it on either. Both are fine for now.
+
 ---
 
 ## 5. Lists and items with TanStack Query

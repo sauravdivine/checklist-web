@@ -14,11 +14,12 @@ const PASSWORD = "correct-password"
 
 // A small backend. `session` is the refresh cookie: true means the user has one.
 function backend({ session }: { session: boolean }) {
-  const server = { session, down: false }
+  const server = { session, down: false, broken: false }
   const requests = mockFetch(({ route, token, body }) => {
     if (server.down) throw new TypeError("Failed to fetch")
     switch (route) {
       case "POST /auth/refresh":
+        if (server.broken) return errorReply(500, "Internal server error")
         return server.session ? { status: 200, body: { accessToken: "good" } } : errorReply(401, "Invalid refresh token")
       case "POST /auth/login":
         if ((body as { password: string }).password !== PASSWORD) return errorReply(401, "Invalid email or password")
@@ -94,10 +95,60 @@ describe("app start", () => {
     expect(screen.queryByText("You have been signed out.")).toBeNull()
   })
 
-  it("shows sign in when the server cannot be reached", async () => {
-    backend({ session: true }).server.down = true
+  it("says the server cannot be reached, and Try again recovers", async () => {
+    const { server } = backend({ session: true })
+    server.down = true
     openApp("/")
-    expect(await screen.findByText("Welcome back")).toBeTruthy()
+
+    expect(await screen.findByRole("heading", { name: "Could not reach the server" })).toBeTruthy()
+    expect(screen.queryByText("Welcome back")).toBeNull()
+
+    server.down = false
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }))
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+  })
+
+  it("treats a server error as unreachable, not as signed out", async () => {
+    backend({ session: true }).server.broken = true
+    openApp("/")
+
+    expect(await screen.findByRole("heading", { name: "Could not reach the server" })).toBeTruthy()
+  })
+})
+
+describe("going back to the page asked for", () => {
+  it("after sign in, opens the page the user first asked for", async () => {
+    backend({ session: false })
+    openApp("/?q=milk")
+    await screen.findByText("Welcome back")
+    await signIn(PASSWORD)
+
+    expect(await screen.findByText("Search results")).toBeTruthy()
+    expect(window.location.pathname + window.location.search).toBe("/?q=milk")
+  })
+
+  it("after a logout, the next sign in starts at home", async () => {
+    backend({ session: true })
+    openApp("/?q=milk")
+    await logOut()
+    await screen.findByText("You have been signed out.")
+    await signIn(PASSWORD)
+
+    expect(await screen.findByText("Hello Sam!")).toBeTruthy()
+    expect(window.location.search).toBe("")
+  })
+
+  it("after the session expires, signing in again returns to the same page", async () => {
+    const { server } = backend({ session: true })
+    openApp("/?q=milk")
+    await screen.findByText("Search results")
+    server.session = false
+    await api("/lists").catch(() => {})
+    await screen.findByText("Welcome back")
+    await signIn(PASSWORD)
+
+    expect(await screen.findByText("Search results")).toBeTruthy()
+    expect(window.location.search).toBe("?q=milk")
   })
 })
 
