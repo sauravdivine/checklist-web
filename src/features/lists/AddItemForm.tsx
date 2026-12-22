@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react"
+import { useState, type Ref, type SubmitEvent } from "react"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAddItem } from "@/features/lists/queries"
 
-export function AddItemForm({ listId }: { listId: string }) {
+type AddItemFormProps = {
+  listId: string
+  inputRef?: Ref<HTMLInputElement> // "Add more items" puts the focus here
+  autoFocus?: boolean // an empty list: the only thing to do is add an item
+}
+
+export function AddItemForm({ listId, inputRef, autoFocus }: AddItemFormProps) {
   const [title, setTitle] = useState("")
   const addItem = useAddItem(listId)
 
@@ -22,8 +28,10 @@ export function AddItemForm({ listId }: { listId: string }) {
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
       <Input
+        ref={inputRef}
         aria-label="Add an item"
-        placeholder="Add an item"
+        placeholder="Add an item, like Book the hotel"
+        autoFocus={autoFocus}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         readOnly={addItem.isPending} // not disabled, which would lose the focus

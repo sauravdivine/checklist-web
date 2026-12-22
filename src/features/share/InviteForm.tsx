@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react"
+import { useState, type Ref, type SubmitEvent } from "react"
 import { toast } from "sonner"
 
 import { FormBanner } from "@/components/FormBanner"
@@ -12,10 +12,11 @@ export type NewLink = { email: string; link: string }
 type InviteFormProps = {
   listId: string
   onLinkCreated: (created: NewLink) => void // the email has no account: show the link once
+  inputRef?: Ref<HTMLInputElement> // the Share button of "Only you are on this list" focuses it
 }
 
 // Design: design/Colorful.dc.html, Share tab: the email field and Invite.
-export function InviteForm({ listId, onLinkCreated }: InviteFormProps) {
+export function InviteForm({ listId, onLinkCreated, inputRef }: InviteFormProps) {
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
 
@@ -51,6 +52,7 @@ export function InviteForm({ listId, onLinkCreated }: InviteFormProps) {
       {error && <FormBanner tone="error">{error}</FormBanner>}
       <div className="flex items-center gap-2">
         <Input
+          ref={inputRef}
           type="email"
           aria-label="Email to invite"
           aria-describedby="invite-hint"

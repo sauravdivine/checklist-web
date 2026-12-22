@@ -225,7 +225,7 @@ A small script in `index.html` sets the `dark` and `glass` classes **before** th
 
 ---
 
-## 9. Search and filters
+## 9. Search, filters and empty screens
 
 Files: `filter-lists.ts`, `useListSearch.ts` (both in `src/features/lists`), `src/components/SearchBox.tsx`
 
@@ -275,6 +275,32 @@ Lists someone **else** owns (`ownerId !== myId`). Its own page, as in `design/em
 - **A chip with nothing:** "No shared lists" with **Show all lists** (designed). Mine has the same shape (not designed).
 - **A search with nothing:** "No lists match “bananas”. Try another word, or check the spelling." The design says "lists or items", but only titles are searched (B18). The search box got its own **X** to clear it, which also puts the focus back in the box, because the button disappears.
 - Both are an `EmptyState` with `role="status"`, so a screen reader hears that the rows went empty.
+
+### Empty screens (D65)
+
+Designs: `design/empty-states.dc.html`, `design/empty-list.dc.html`. One shared piece, `src/components/EmptyState.tsx`: an icon square, a title, a line of text, an optional button, and a frame (line, fill, dashed or none).
+
+| Where | When | What you see |
+| --- | --- | --- |
+| Home (`EmptyHome.tsx`) | no lists at all | picture, "You have no lists yet", **New list**, **Ask the assistant to make one**, four starter chips, and "How it works" in 3 steps. The subtitle says "Let's make your first list" and the header New list hides (the big one is right there) |
+| Home cards | 1 or 2 lists | the free spot is a dashed **New list** tile |
+| List page | no items | "This list is empty" with ghost rows, and the cursor is already in "Add an item" |
+| List page | every item ticked | mint "All done!" banner, and **Add more items** moves the cursor to the add field |
+| List page | 404 | "This list isn't here" with **Back to all lists** |
+| People tab | owner alone, no invites | "Only you are on this list" with **Share**, which moves the cursor to the email field |
+| Inbox | no invites | "You're all caught up" |
+| Today panel | no lists | 0 ticked, no "Sample data" badge, "No activity yet" instead of the sample rows |
+
+How the pieces work:
+- **Starter chips** create the list with the normal `useCreateList` hook and then open it (`onSuccess` → `navigate`). Nothing new on the server.
+- **"Ask the assistant"** calls `openAssistant` from the layout's outlet context, the same way the list page opens a tab with `openPanel`. The page does not own the drawer, the layout does.
+- **Focus with a ref, not with state.** "Add more items" and "Share" call `inputRef.current?.focus()`. The form takes an `inputRef` prop. Focus is not something to render, so there is no state for it.
+- **`autoFocus` only on an empty list.** You just made it, so typing is the next thing. On a full list it would scroll and steal the keyboard.
+- **The header line is calculated**: "No items yet" or "X of Y done", then " · shared with N" or " · only you".
+
+Not true yet, or not built:
+- Step 3 of "How it works" says "Everyone sees changes live." That is the design's copy, and it becomes true with step 6 (SSE). Today the other person sees a tick when they come back to the tab.
+- The Assistant's offer to fill an empty list, and the assistant's first-open screen, wait for step 7 (B15).
 
 ---
 

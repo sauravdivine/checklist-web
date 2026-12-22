@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react"
-import { Copy, LogOut, UserX, X } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
+import { Copy, LogOut, UserPlus, Users, UserX, X } from "lucide-react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 
+import { EmptyState } from "@/components/EmptyState"
 import { PersonAvatar } from "@/components/PersonAvatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,13 +33,14 @@ export function PeoplePanel({ listId }: { listId: string }) {
   const leaveList = useLeaveList(listId)
   const navigate = useNavigate()
   const [newLink, setNewLink] = useState<NewLink | null>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
 
   if (!list || !user) return null
 
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-xl font-extrabold wrap-anywhere">{isOwner ? `Share ${list.title}` : "People"}</h2>
-      {isOwner && <InviteForm listId={listId} onLinkCreated={setNewLink} />}
+      {isOwner && <InviteForm listId={listId} onLinkCreated={setNewLink} inputRef={emailRef} />}
       {newLink && <OneTimeLink {...newLink} onClose={() => setNewLink(null)} />}
 
       <h3 className="mt-1.5 text-xs font-bold tracking-[.04em] text-muted-foreground uppercase">People with access</h3>
@@ -86,6 +88,24 @@ export function PeoplePanel({ listId }: { listId: string }) {
           </PersonRow>
         ))}
       </ul>
+
+      {isOwner && list.members.length === 1 && invites.length === 0 && (
+        // Design: design/empty-states.dc.html, "People tab, only you"
+        <EmptyState
+          icon={Users}
+          tile="bg-tile-blue"
+          title="Only you are on this list"
+          className="py-6"
+          action={
+            <Button variant="outline" className="h-11 rounded-lg px-4.5 font-bold" onClick={() => emailRef.current?.focus()}>
+              <UserPlus aria-hidden="true" />
+              Share
+            </Button>
+          }
+        >
+          Share it to plan and tick things together.
+        </EmptyState>
+      )}
 
       {!isOwner && (
         <DeleteDialog

@@ -140,7 +140,7 @@ describe("opening lists", () => {
     const { requests } = backend([])
     openApp("/lists/gone")
 
-    expect(await screen.findByText(/This list does not exist/)).toBeTruthy()
+    expect(await screen.findByText("This list isn't here")).toBeTruthy()
     // At most two: StrictMode mounts twice. Retries would add more.
     expect(requests.filter((request) => request.route === "GET /lists/gone").length).toBeLessThanOrEqual(2)
   })
@@ -150,7 +150,8 @@ describe("creating", () => {
   it("creates the first list and opens it", async () => {
     const { requests } = backend([])
     openApp("/")
-    await userEvent.click(await screen.findByRole("button", { name: "Create a list" }))
+    await screen.findByText("You have no lists yet")
+    await userEvent.click(screen.getByRole("button", { name: "New list" }))
     await userEvent.type(await screen.findByLabelText("Name"), "  Groceries ")
     await userEvent.click(screen.getByRole("button", { name: "Create list" }))
 
@@ -162,7 +163,8 @@ describe("creating", () => {
   it("keeps the dialog and the name when creating fails", async () => {
     const { server } = backend([])
     openApp("/")
-    await userEvent.click(await screen.findByRole("button", { name: "Create a list" }))
+    await screen.findByText("You have no lists yet")
+    await userEvent.click(screen.getByRole("button", { name: "New list" }))
     server.failing = true
     await userEvent.type(await screen.findByLabelText("Name"), "Groceries")
     await userEvent.click(screen.getByRole("button", { name: "Create list" }))
@@ -202,7 +204,7 @@ describe("ticking", () => {
     await tick("Milk")
 
     await waitFor(() => expect(isDone("Milk")).toBe(true)) // the PATCH is still waiting
-    expect(screen.getByText("1 of 2 done")).toBeTruthy()
+    expect(screen.getByText(/^1 of 2 done/)).toBeTruthy()
 
     await answer("Milk", true)
     expect(isDone("Milk")).toBe(true)
@@ -222,7 +224,7 @@ describe("ticking", () => {
     expect(isDone("Eggs")).toBe(true) // still waiting for its answer
 
     await answer("Eggs", true)
-    expect(await screen.findByText("1 of 2 done")).toBeTruthy()
+    expect(await screen.findByText(/^1 of 2 done/)).toBeTruthy()
     expect([isDone("Milk"), isDone("Eggs")]).toEqual([false, true])
   })
 
@@ -292,7 +294,7 @@ describe("renaming and deleting", () => {
     await userEvent.click(await button("Delete item"))
 
     await waitFor(() => expect(screen.queryByText("Tent")).toBeNull())
-    expect(await screen.findByText("0 of 1 done")).toBeTruthy()
+    expect(await screen.findByText(/^0 of 1 done/)).toBeTruthy()
     await waitFor(() => expect(document.activeElement?.textContent).toBe("Trip"))
   })
 

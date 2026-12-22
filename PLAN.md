@@ -475,6 +475,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Server down screen, back to the page asked for after sign in (`feat/server-down-redirect`)
 - [x] Step 5: Share, in three PRs: 5a People tab, 5b inbox, 5c invite link page (`feat/share-invite-link`)
 - [x] Filters and Shared with me (`feat/list-filters`)
+- [x] Empty screens (`feat/empty-states`)
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
 
@@ -483,6 +484,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Empty screens | Added the empty-state designs, asked Claude to build them. | `EmptyState`, empty home with starters, empty list, All done, not found, People alone, empty inbox, Today day one, tests, notes. | Why focus with a ref and not state? Why `autoFocus` only on an empty list? How does a page open the layout's drawer? |
 | Filters | Chose to keep the cards and to follow the new empty-state designs, asked Claude to write the filter function and the URL hook. | Chips, Shared with me page, empty rows, search clear button, tests, notes. | Why `memberCount` for the chip but `ownerId` for the page? Why no `replace` for a chip? Why did typing drop `?show=`? |
 | 5c Invite link | Asked Claude to write the token logic and the hooks. | Token storage, redirect, invite page, the way back after sign in, register and Google, tests, notes. | Why `replace`? Why `sessionStorage`? Why is `/invite/:token` outside the guards? Why is a POST a `useQuery`? Why is the token in the key? |
 | 5b Inbox | Asked Claude to write the hooks. | Inbox hooks, popover, real counts on the bell and Inbox, tests, notes. | Why one request for two buttons? Why `["invites"]` and not under `["lists"]`? Why `onSettled`? When does a new invite show up? |

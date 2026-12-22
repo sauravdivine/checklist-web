@@ -216,7 +216,7 @@ describe("sharing, as a member", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Leave list" }))
 
     await waitFor(() => expect(window.location.pathname).toBe("/"))
-    expect(await screen.findByText("No lists yet. Create your first one.")).toBeTruthy()
+    expect(await screen.findByText("You have no lists yet")).toBeTruthy()
     expect(requests.slice(before).map((request) => request.route)).not.toContain("GET /lists/trip")
   })
 
@@ -236,13 +236,13 @@ describe("the inbox", () => {
   }
   const openInbox = async () => {
     await userEvent.click(await screen.findByRole("button", { name: "Invites, 1 new" }))
-    return screen.findByRole("dialog", { name: "Invites" })
+    return screen.findByRole("dialog", { name: "Inbox" })
   }
 
   it("shows the invite on the bell and in the side menu, and Accept opens the list", async () => {
     backend({ me: priya, members: [sam], inbox: [fromSam] })
     openApp("/")
-    expect(await screen.findByText("No lists yet. Create your first one.")).toBeTruthy()
+    expect(await screen.findByText("You have no lists yet")).toBeTruthy()
     expect(await screen.findByRole("button", { name: "Inbox, 1 new" })).toBeTruthy()
 
     const inbox = await openInbox()
@@ -254,7 +254,7 @@ describe("the inbox", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/lists/trip"))
     expect(await screen.findByRole("heading", { level: 1, name: "Trip" })).toBeTruthy()
     expect(await screen.findByRole("button", { name: "Invites" })).toBeTruthy() // no count any more
-    expect(screen.queryByRole("dialog", { name: "Invites" })).toBeNull()
+    expect(screen.queryByRole("dialog", { name: "Inbox" })).toBeNull()
   })
 
   it("declines an invite", async () => {
@@ -263,7 +263,7 @@ describe("the inbox", () => {
     const inbox = await openInbox()
     await userEvent.click(within(inbox).getByRole("button", { name: "Decline the invite to Trip" }))
 
-    expect(await within(inbox).findByText("No invites right now.")).toBeTruthy()
+    expect(await within(inbox).findByText("You're all caught up")).toBeTruthy()
     expect(screen.getByRole("button", { name: "Invites" })).toBeTruthy()
     expect(window.location.pathname).toBe("/")
   })
@@ -276,6 +276,6 @@ describe("the inbox", () => {
     await userEvent.click(within(inbox).getByRole("button", { name: "Accept the invite to Trip" }))
 
     expect(await screen.findByText("This invite is no longer valid.")).toBeTruthy()
-    expect(await within(inbox).findByText("No invites right now.")).toBeTruthy()
+    expect(await within(inbox).findByText("You're all caught up")).toBeTruthy()
   })
 })
