@@ -18,7 +18,7 @@ The app is built first with what the API has today. Each item here gets backend 
 | B11 | "Shared with me" menu item, filters All, Mine, Shared | Left menu, home | Works from `ownerId`, but stays empty until sharing exists | Placeholder | 5 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
 | B13 | Live updates: ticks appear without a refresh, "Priya ticked ... just now" strip | Home | SSE stream per list (backend 4) | Data refreshes on focus and after your own changes | 6 |
-| B14 | Activity tab, Inbox with a count, bell with unread count, "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
+| B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
 | B15 | Assistant: chat, confirm before sharing, recent actions, Undo, suggested prompts | Right panel, assistant page | Assistant endpoint (not planned yet) | Not built | 7 |
 | B16 | Attach a file and voice input in the assistant | Assistant page composer | Upload and speech support | Not built | 7 |
 | B17 | "Session ends soon" toast with "Stay signed in" | Toasts | Session expiry sent to the client, and a way to extend it (7 days absolute today) | Not built, sign in again after 7 days | 6 |
@@ -38,6 +38,7 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Done |
 | --- | --- | --- |
+| B22 | Inbox of invites: bell and Inbox count, Accept, Decline | 2026-12-22 (D62) |
 | B5 | Share a list: people with access, Owner and Member, remove a person | 2026-12-22 (D60) |
 | B6 | "Pending" invites, also for people without an account (as a one-time link) | 2026-12-22 (D60) |
 | B9 | "Done by Priya" on an item | 2026-12-22 (D60) |

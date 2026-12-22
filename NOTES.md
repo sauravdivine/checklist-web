@@ -327,7 +327,47 @@ createInvite.mutate(sent, {
 - On home: "You", "You and 2", or "Shared with you" when someone else owns it. The design's "Shared by Rahul" needs the owner's name in `GET /lists` (BACKLOG B8).
 - The colour of a person's avatar is their place in `members`, so it is the same in the header and the tab.
 
-**Not built:** "Suggested" people (B7), the Command + Popover combobox (it needs suggestions to pick from). The email field is plain. The inbox is PR 5b, the invite link page is PR 5c.
+**Not built:** "Suggested" people (B7), the Command + Popover combobox (it needs suggestions to pick from). The email field is plain. The invite link page is PR 5c.
+
+
+### The inbox (5b)
+
+Files: `src/features/share/inbox-queries.ts`, `InboxPopover.tsx`, `src/components/TopBar.tsx`, `SideMenu.tsx`
+
+Invites sent *to me* (kind `account`) wait in `GET /invites`. The bell and Inbox in the side menu show how many, and both open the same popover with Accept and Decline (D62). The fake "2" from the design is gone: with no invites there is no badge.
+
+**One request for two buttons.** Both call `useInbox()`, which uses the key `["invites"]`. Same key means same cache entry: TanStack Query fetches once and both components read the answer. This is why a hook with a key is better than fetching in each component.
+
+**The key is `["invites"]`, not under `["lists"]`.** An invite is not one of my lists yet. Every tick invalidates `["lists"]`; if the inbox lived there, each tick would fetch the inbox again for nothing.
+
+**Accept**
+
+```ts
+mutationFn: (inviteId) => api<{ listId: string }>(`/invites/${inviteId}/accept`, { method: "POST" }),
+onSettled: () => {
+  void queryClient.invalidateQueries({ queryKey: ["invites"] }) // the invite is used up
+  void queryClient.invalidateQueries({ queryKey: ["lists"] })   // the new list must show on home
+},
+```
+
+Then the popover closes, a toast says "You joined Goa trip packing." and the page opens `/lists/<listId>`.
+
+**`onSettled`, not `onSuccess`.** `onSettled` runs after success *and* after an error. If the owner cancelled the invite while it sat in my inbox, Accept gets a 404. The row is out of date either way, and only a refresh removes it. With `onSuccess` it would stay, and clicking it again would fail again. A test covers it (and fails with `onSuccess`).
+
+**Errors, in the popover** (`InboxPopover.tsx`)
+
+| Answer | What the user sees |
+| --- | --- |
+| 404 | "This invite is no longer valid." and the row goes |
+| 409 on accept | Already a member (accepted in another tab): just open the list |
+| 404 on decline | Nothing: it is gone, which is what Decline wanted |
+| anything else | "Could not accept/decline the invite. Please try again." |
+
+**While one row is busy** all buttons are disabled (`busyId`), so two clicks cannot race.
+
+**Not live yet.** The inbox is fetched when the app opens and when the tab gets the focus again (TanStack Query's `refetchOnWindowFocus`, on by default). A new invite while you stare at the page shows up after you switch tabs and come back. Live push comes with step 6 (SSE).
+
+**Accessibility.** The bell's label says "Invites, 2 new", and Inbox says "Inbox, 2 new". The visible text "Inbox" starts the label, so voice control ("click Inbox") still works. Each Accept button names its list ("Accept the invite to Goa trip packing"), because a screen reader user tabbing through hears only the button.
 
 ---
 
