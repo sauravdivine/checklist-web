@@ -7,4 +7,4 @@ export const PANEL_TABS = [
 export type PanelTab = (typeof PANEL_TABS)[number]["value"]
 
 // What AppLayout gives to the pages inside it, through <Outlet context>.
-export type LayoutContext = { openPanel: (tab: PanelTab) => void; focusSearch: () => void }
+export type LayoutContext = { openPanel: (tab: PanelTab) => void }

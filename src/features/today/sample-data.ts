@@ -1,9 +1,7 @@
 // Made-up data from the design, so the placeholders show how the app will look.
 // Nothing here is real. Delete each part when the backend has it (BACKLOG.md B5, B14, B21).
 
-export const SAMPLE_UNREAD = 2
 export const SAMPLE_TICKED_TODAY = 6
-export const SAMPLE_SHARED_LISTS = 3
 
 // `colour` is the avatar colour, the same for one person everywhere.
 const PRIYA = { name: "Priya", colour: 1 }

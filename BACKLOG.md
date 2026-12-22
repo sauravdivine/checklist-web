@@ -15,7 +15,6 @@ The app is built first with what the API has today. Each item here gets backend 
 | B7 | Suggested people to share with | Share tab, "Suggested" | People you shared with before | Not built | 5 |
 | B8 | "Shared by Rahul" on home rows, avatars on home cards | Home cards and rows | The owner's name and the member names in `GET /lists` (today only `memberCount`) | Rows say "You and N" or "Shared with you", cards have no avatars. The list header has them (5a) | 5 |
 | B10 | "Assigned to Rahul" on an item | Home, checklist rows | An assignee on Item | Line left out | 4 |
-| B11 | "Shared with me" menu item, filters All, Mine, Shared | Left menu, home | Works from `ownerId`, but stays empty until sharing exists | Placeholder | 5 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
 | B13 | Live updates: ticks appear without a refresh, "Priya ticked ... just now" strip | Home | SSE stream per list (backend 4) | Data refreshes on focus and after your own changes | 6 |
 | B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
@@ -24,7 +23,7 @@ The app is built first with what the API has today. Each item here gets backend 
 | B17 | "Session ends soon" toast with "Stay signed in" | Toasts | Session expiry sent to the client, and a way to extend it (7 days absolute today) | Not built, sign in again after 7 days | 6 |
 | B18 | Search finds items in every list | Header, "Find a list or item" | A search endpoint | Search finds lists by title only, in the browser (D53) | 4 |
 | B19 | Pinned lists | Home, the three cards | A pin per user and list (for example on ListMember), and a route to set it | The three newest lists, titled "Newest lists" (D45) | 4 |
-| B21 | Today panel: "Ticked today", "Shared lists", people you share with | Home, wide screens | Counts for today, and the members of your lists (B5). Activity itself is B14 | Sample data, marked as such. "Left to do" is real | 6 |
+| B21 | Today panel: "Ticked today", "Shared lists", people you share with | Home, wide screens | Counts for today, and the members of your lists (B5). Activity itself is B14 | Sample data, marked as such. "Left to do" and "Shared lists" are real | 6 |
 | B20 | When a list was last changed, and sort "Recently changed" | Home, rows | Update the list's `updatedAt` when its items change (today only a rename does) | "Created today", newest first, the sort button is a placeholder | 4 |
 
 ## Frontend only (no backend needed)
@@ -38,6 +37,7 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Done |
 | --- | --- | --- |
+| B11 | "Shared with me" page, chips All, Mine, Shared | 2026-12-22 (D64) |
 | B22 | Inbox of invites: bell and Inbox count, Accept, Decline | 2026-12-22 (D62) |
 | B5 | Share a list: people with access, Owner and Member, remove a person | 2026-12-22 (D60) |
 | B6 | "Pending" invites, also for people without an account (as a one-time link) | 2026-12-22 (D60) |

@@ -1,8 +1,9 @@
-import { useOutletContext } from "react-router"
+import { ListChecks, Search, Users } from "lucide-react"
 
+import { EmptyState } from "@/components/EmptyState"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
-import { filterLists } from "@/features/lists/filter-lists"
+import { filterByChip, filterLists } from "@/features/lists/filter-lists"
 import { ListCard } from "@/features/lists/ListCard"
 import { ListFilters } from "@/features/lists/ListFilters"
 import { listColour } from "@/features/lists/list-colours"
@@ -10,24 +11,35 @@ import { ListRow } from "@/features/lists/ListRow"
 import { LoadError } from "@/features/lists/LoadError"
 import { NewListDialog } from "@/features/lists/NewListDialog"
 import { useLists } from "@/features/lists/queries"
+import { useListFilter } from "@/features/lists/useListFilter"
 import { useListSearch } from "@/features/lists/useListSearch"
-import type { LayoutContext } from "@/features/panel/panel-tabs"
 
 const CARDS = "grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]"
 const CARD_COUNT = 3
 
-// The newest lists as cards, then every list as a row. While searching: only the matching rows.
+// A chip with no lists in it. "shared" is in the design; "mine" follows it (DECISIONS.md D64).
+const EMPTY_CHIP = {
+  mine: { icon: ListChecks, tile: "bg-tile-blue", title: "No lists of your own", text: "Lists you make show up under Mine." },
+  shared: {
+    icon: Users,
+    tile: "bg-tile-mint",
+    title: "No shared lists",
+    text: "Lists you share, or that others share with you, show up under Shared.",
+  },
+}
+
+const LINK_BUTTON =
+  "cursor-pointer rounded-sm font-bold text-orange-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+
+// The newest lists as cards, then every list as a row. The chips and the search only change the rows.
+// While searching the cards are hidden.
 export function ListsOverview() {
   const { data: lists, isPending, refetch } = useLists()
   const { user } = useAuth()
-  const { query, searching, setQuery } = useListSearch()
-  const { focusSearch } = useOutletContext<LayoutContext>()
-  const found = filterLists(lists ?? [], query)
-
-  function clearSearch() {
-    setQuery("")
-    focusSearch() // the button disappears, so the keyboard focus needs a new place
-  }
+  const { query, searching } = useListSearch()
+  const { chip, setChip } = useListFilter()
+  // Calculated, not stored: the lists, the chip and the text decide what shows (like the search, D53).
+  const found = filterLists(filterByChip(lists ?? [], chip, user?.id), query)
 
   if (isPending) {
     return (
@@ -73,17 +85,32 @@ export function ListsOverview() {
             {searching ? "Matching lists" : "All lists"}{" "}
             <span className="font-semibold text-muted-foreground">{found.length}</span>
           </h2>
-          <ListFilters />
+          <ListFilters chip={chip} onChipChange={setChip} />
         </div>
         {/* Read out by screen readers while typing. */}
         <p role="status" className="sr-only">
           {searching && `${found.length} ${found.length === 1 ? "list" : "lists"} found`}
         </p>
-        {found.length === 0 ? (
-          <div className="flex flex-col items-start gap-3">
-            <p className="wrap-anywhere text-muted-foreground">No lists match “{query.trim()}”.</p>
-            <Button onClick={clearSearch}>Clear search</Button>
-          </div>
+        {found.length === 0 && searching ? (
+          // Design: "No lists or items match". Only titles are searched today (BACKLOG.md B18), so "lists".
+          // No button: the search box has its own clear button.
+          <EmptyState icon={Search} tile="bg-tile-blue" title={`No lists match “${query.trim()}”`} frame="line">
+            Try another word, or check the spelling.
+          </EmptyState>
+        ) : found.length === 0 && chip !== "all" ? (
+          <EmptyState
+            icon={EMPTY_CHIP[chip].icon}
+            tile={EMPTY_CHIP[chip].tile}
+            title={EMPTY_CHIP[chip].title}
+            frame="fill"
+            action={
+              <button type="button" onClick={() => setChip("all")} className={LINK_BUTTON}>
+                Show all lists
+              </button>
+            }
+          >
+            {EMPTY_CHIP[chip].text}
+          </EmptyState>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {found.map((list) => (

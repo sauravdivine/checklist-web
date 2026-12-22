@@ -71,7 +71,7 @@ describe("searching lists on home", () => {
 
   it("says when nothing matches, and Clear search brings the lists back", async () => {
     openApp("/?q=xyz")
-    expect(await screen.findByText("No lists match “xyz”.")).toBeTruthy()
+    expect(await screen.findByText("No lists match “xyz”")).toBeTruthy()
 
     await userEvent.click(screen.getByRole("button", { name: "Clear search" }))
     expect(await rows("All lists 5")).toHaveLength(5)

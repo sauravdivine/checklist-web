@@ -97,8 +97,6 @@ describe("phone menu", () => {
 
 describe("placeholders", () => {
   it.each([
-    ["button", "Shared with me", "Shared with me: coming soon."],
-    ["button", "Mine", "Filtering lists: coming soon."],
     ["button", "Sort: newest first", "Sorting lists: coming soon."],
     ["button", "See all", "Activity: coming soon."],
     ["button", "Send", "The assistant: coming soon."],
