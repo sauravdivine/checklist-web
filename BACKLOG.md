@@ -16,7 +16,6 @@ The app is built first with what the API has today. Each item here gets backend 
 | B8 | "Shared by Rahul" on home rows, avatars on home cards | Home cards and rows | The owner's name and the member names in `GET /lists` (today only `memberCount`) | Rows say "You and N" or "Shared with you", cards have no avatars. The list header has them (5a) | 5 |
 | B10 | "Assigned to Rahul" on an item | Home, checklist rows | An assignee on Item | Line left out | 4 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
-| B13 | Live updates: ticks appear without a refresh, "Priya ticked ... just now" strip | Home | SSE stream per list (backend 4) | Data refreshes on focus and after your own changes | 6 |
 | B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
 | B15 | Assistant: chat, confirm before sharing, recent actions, Undo, suggested prompts | Right panel, assistant page | Assistant endpoint (not planned yet) | Not built | 7 |
 | B16 | Attach a file and voice input in the assistant | Assistant page composer | Upload and speech support | Not built | 7 |
@@ -37,6 +36,7 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Done |
 | --- | --- | --- |
+| B13 | Live updates: ticks, items, renames, members and invites without a refresh, a toast when someone ticks | 2026-12-22 (D66) |
 | B11 | "Shared with me" page, chips All, Mine, Shared | 2026-12-22 (D64) |
 | B22 | Inbox of invites: bell and Inbox count, Accept, Decline | 2026-12-22 (D62) |
 | B5 | Share a list: people with access, Owner and Member, remove a person | 2026-12-22 (D60) |

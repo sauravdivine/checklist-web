@@ -334,7 +334,8 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 **Done in the backend:** step 1 (lists and items API), step 2a (email and password login: register, login, refresh with rotation and reuse detection, logout, `/auth/me`, a global guard), CI on pull requests.
 **Done since:** Google login (backend 2b, 2026-12-21, built in the frontend the same day).
 **Done since:** sharing with invites (backend 3, built in the frontend 2026-12-22, steps 5a to 5c).
-**Not built yet:** live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
+**Done since:** live updates over SSE, one stream per user (backend 4a, built in the frontend 2026-12-22, step 6a).
+**Not built yet:** no backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
 
 | Frontend step | Backend support |
 | --- | --- |
@@ -342,7 +343,7 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 | 3 Home layout | Not needed (sample data) |
 | 4 Lists and items | Ready (contract below) |
 | 5 Share | Ready (invites, built in 5a to 5c) |
-| 6 Live updates, notifications | Wait for backend 4 (notifications not planned yet) |
+| 6 Live updates, notifications | Live updates ready (`GET /events`), notifications not planned yet |
 | 7 Assistant | Not planned yet |
 
 **Auth routes.** Register, login, refresh and logout need `credentials: "include"`.
@@ -476,7 +477,8 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Step 5: Share, in three PRs: 5a People tab, 5b inbox, 5c invite link page (`feat/share-invite-link`)
 - [x] Filters and Shared with me (`feat/list-filters`)
 - [x] Empty screens (`feat/empty-states`)
-- [ ] Step 6: Live updates and notifications
+- [x] Step 6a: Live updates (`feat/live-updates`)
+- [ ] Step 6b: Activity tab and notifications (no backend yet)
 - [ ] Step 7: Assistant chat
 
 Who did what (fill in as each step ends):
@@ -484,6 +486,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| 6a Live updates | Asked Claude to write the SSE hook and explain it. | `runLiveUpdates`, `useLiveUpdates`, `applyEvent`, the in-flight tick guard, toast, leaving a gone list, the fake stream for tests, tests, notes. | Why not `EventSource`? Why your own loop? Why open first, then refetch? How does a late event of your own tick not undo a newer click? |
 | Empty screens | Added the empty-state designs, asked Claude to build them. | `EmptyState`, empty home with starters, empty list, All done, not found, People alone, empty inbox, Today day one, tests, notes. | Why focus with a ref and not state? Why `autoFocus` only on an empty list? How does a page open the layout's drawer? |
 | Filters | Chose to keep the cards and to follow the new empty-state designs, asked Claude to write the filter function and the URL hook. | Chips, Shared with me page, empty rows, search clear button, tests, notes. | Why `memberCount` for the chip but `ownerId` for the page? Why no `replace` for a chip? Why did typing drop `?show=`? |
 | 5c Invite link | Asked Claude to write the token logic and the hooks. | Token storage, redirect, invite page, the way back after sign in, register and Google, tests, notes. | Why `replace`? Why `sessionStorage`? Why is `/invite/:token` outside the guards? Why is a POST a `useQuery`? Why is the token in the key? |

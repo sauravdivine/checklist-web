@@ -481,7 +481,50 @@ So `GuestRoute` goes to: the page asked for, else `/invite` if a token is saved,
 
 ---
 
-## 12. Tests and CI
+## 12. Live updates
+
+Files: `src/lib/live-updates.ts` (the loop), `src/features/live/useLiveUpdates.ts` (the hook), `src/features/live/apply-event.ts` (event → cache), `src/features/live/types.ts`.
+Contract: "Live updates" in `../checklist-api/docs/frontend-handoff.md`.
+
+```
+sign in → AppLayout mounts → useLiveUpdates → runLiveUpdates loop → GET /events (Bearer)
+  stream opens → refetch what is on screen
+  event arrives → applyEvent patches the cache → the page re-renders
+                → maybe a toast ("Priya ticked “Tent”") or a way out ("This list was deleted.")
+log out → AppLayout unmounts → abort() → the stream closes
+```
+
+**One stream per tab, for everything I am part of.** Not one per list: home, the open list and the inbox all change from the same stream.
+
+**Why `fetch-event-source` and not `EventSource`.** The browser's `EventSource` cannot send an `Authorization` header, and our token is in memory, not in a cookie.
+
+**Why our own loop and not the library's retry.**
+- The server ends the stream when the access token expires (at most 15 minutes). It checks the token only when the stream opens.
+- The library sends the same headers on every retry, so it would keep sending the expired token and get 401 forever.
+- So each turn of our `while` loop reads `getAccessToken()` again. On a 401 it calls the shared `refreshSession()` (never two refreshes at once, PLAN.md auth rule 3), then opens again.
+- Between turns it waits 1 to 3 seconds, random, so after a server restart not every tab comes back in the same moment.
+- `abort()` ends the loop, including a wait in progress.
+
+**Resync: open first, then fetch.** The server keeps no history, so events sent while the stream was closed are lost. Every time the stream opens, `invalidateQueries()` refetches what is on screen. The other order would miss a change made between the fetch and the open. `refetchOnWindowFocus` is not enough: the stream can drop while the tab stays focused.
+
+**Applying an event.**
+- Replace by id. The same event twice changes nothing, so my own changes coming back are fine, with no "skip my own echo" code.
+- The overview's counts are counted from the open list when it is in the cache. If it is not, the overview is refetched, because we cannot know if the item was new.
+- `applyEvent` has no React in it, so its tests are plain function calls.
+
+**The optimistic tick and late events (D66).** I tick and untick quickly. The event for my first tick arrives after the untick and would flip the box back. So `item.updated` is skipped while a tick for that item is in flight (`isMutating` with the mutation key and a predicate on `itemId`). Nothing is lost: the tick refetches after the last one settles. The resync on open leaves `["lists"]` alone while a tick runs, for the same reason (it is `cancelQueries` in another form).
+
+**The toast.** Only when an item goes from not done to done, ticked by someone else, in a list whose members are in the cache (the name comes from there). A rename of a done item, or the same event twice, says nothing.
+
+**A list that is gone.** `list.deleted`, or `member.removed` with my id: the list leaves home. If it is open: "This list was deleted." or "You no longer have access to this list.", then home with `replace`. Not when I did it myself in this tab: the `delete-list` and `leave-list` mutations have keys, and the hook checks `isMutating`.
+
+**Why `useEffectEvent`.** The stream must not reopen on every page change or render. The effect depends only on `queryClient`. The event handler is an effect event, so it always sees the latest user without being a dependency.
+
+**Not built:** the Activity tab and an unread count. The backend has no notifications (B14).
+
+---
+
+## 13. Tests and CI
 
 **Tests** run the real `App` and fake only `fetch` (D31). They click and type like a user, so they cover routes, hooks and components together, and survive a rewrite of the inside. Small pure functions like `filterLists` have their own tests.
 
@@ -491,11 +534,12 @@ They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were check
 
 ---
 
-## 13. Bugs worth talking about
+## 14. Bugs worth talking about
 
 | Problem | Cause | Fix |
 | --- | --- | --- |
 | Glass style: the assistant opened off the screen on phones | An element with `backdrop-filter` becomes the frame for `position: fixed` elements inside it. `transform` and `filter` do the same | Put the blur on `::before`, which has nothing inside it (D52) |
 | Glass style: no keyboard focus ring | The glass edge and the ring both use `box-shadow`, and only one rule wins | Combine both in one rule (D52) |
 | "You have been signed out" never showed | Two places redirected after log out, and the wrong one was first | One place decides each redirect (D25) |
+| After deleting a list, my own tab said "This list was deleted." | The event came after the delete's answer, but before React drew home. The hook read the page from the last render, which still said the list | Read `window.location`, which `navigate()` changes at once. Found in Chrome only, jsdom draws too fast to show it (D66) |
 | Quick ticks disappeared when one failed | The undo restored a full copy of the list | Undo only the item that failed (D40) |
