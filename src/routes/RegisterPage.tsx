@@ -8,6 +8,7 @@ import { Field } from "@/components/Field"
 import { AuthLayout } from "@/features/auth/AuthLayout"
 import { FormBanner } from "@/components/FormBanner"
 import { GoogleButton } from "@/features/auth/GoogleButton"
+import { readPendingInvite } from "@/features/share/pending-invite"
 
 export function RegisterPage() {
   const { register } = useAuth()
@@ -16,6 +17,7 @@ export function RegisterPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [hasInvite] = useState(() => readPendingInvite() !== null)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // without this the browser puts the password in the URL
@@ -35,7 +37,11 @@ export function RegisterPage() {
       <p className="text-muted-foreground">
         Lists that people shared with your email show up as soon as you are in.
       </p>
-      {error && <FormBanner tone="error">{error}</FormBanner>}
+      {error ? (
+        <FormBanner tone="error">{error}</FormBanner>
+      ) : (
+        hasInvite && <FormBanner tone="info">Use the email the invite was sent to. The invite opens next.</FormBanner>
+      )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <Field
           label="Name"

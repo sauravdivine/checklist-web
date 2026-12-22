@@ -8,12 +8,14 @@ import { Field } from "@/components/Field"
 import { AuthLayout } from "@/features/auth/AuthLayout"
 import { FormBanner } from "@/components/FormBanner"
 import { GoogleButton } from "@/features/auth/GoogleButton"
+import { readPendingInvite } from "@/features/share/pending-invite"
 
 export function SignInPage() {
   const { login, justLoggedOut } = useAuth()
   // The backend sends a failed Google sign-in here with ?error=google, and gives no reason on purpose.
   const [searchParams] = useSearchParams()
   const googleFailed = searchParams.get("error") === "google"
+  const [hasInvite] = useState(() => readPendingInvite() !== null) // someone opened an invite link
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -42,6 +44,8 @@ export function SignInPage() {
         <FormBanner tone="error">{error}</FormBanner>
       ) : googleFailed && !pending ? (
         <FormBanner tone="error">Google sign-in failed. Please try again.</FormBanner>
+      ) : hasInvite && !pending ? (
+        <FormBanner tone="info">Sign in with the email the invite was sent to. The invite opens next.</FormBanner>
       ) : (
         justLoggedOut && !pending && <FormBanner tone="info">You have been signed out.</FormBanner>
       )}

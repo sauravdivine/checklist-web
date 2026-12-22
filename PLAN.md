@@ -333,14 +333,15 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 
 **Done in the backend:** step 1 (lists and items API), step 2a (email and password login: register, login, refresh with rotation and reuse detection, logout, `/auth/me`, a global guard), CI on pull requests.
 **Done since:** Google login (backend 2b, 2026-12-21, built in the frontend the same day).
-**Not built yet:** sharing (backend 3), live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
+**Done since:** sharing with invites (backend 3, built in the frontend 2026-12-22, steps 5a to 5c).
+**Not built yet:** live updates over SSE (backend 4). No backend plan yet for notifications/Activity or the Assistant. Also not supported: forgot password, username login (login is by email), "keep me signed in".
 
 | Frontend step | Backend support |
 | --- | --- |
 | 2 Sign in and log out | Ready |
 | 3 Home layout | Not needed (sample data) |
 | 4 Lists and items | Ready (contract below) |
-| 5 Share | Wait for backend 3 |
+| 5 Share | Ready (invites, built in 5a to 5c) |
 | 6 Live updates, notifications | Wait for backend 4 (notifications not planned yet) |
 | 7 Assistant | Not planned yet |
 
@@ -472,7 +473,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Rename and delete (`feat/rename-delete`)
 - [x] Google sign-in (`feat/google-login`)
 - [x] Server down screen, back to the page asked for after sign in (`feat/server-down-redirect`)
-- [ ] Step 5: Share (5a People tab on `feat/share-people`, 5b inbox on `feat/share-inbox`; 5c invite link page to come)
+- [x] Step 5: Share, in three PRs: 5a People tab, 5b inbox, 5c invite link page (`feat/share-invite-link`)
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
 
@@ -481,6 +482,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| 5c Invite link | Asked Claude to write the token logic and the hooks. | Token storage, redirect, invite page, the way back after sign in, register and Google, tests, notes. | Why `replace`? Why `sessionStorage`? Why is `/invite/:token` outside the guards? Why is a POST a `useQuery`? Why is the token in the key? |
 | 5b Inbox | Asked Claude to write the hooks. | Inbox hooks, popover, real counts on the bell and Inbox, tests, notes. | Why one request for two buttons? Why `["invites"]` and not under `["lists"]`? Why `onSettled`? When does a new invite show up? |
 | 5a People tab | Agreed the plan and the three-PR split, asked Claude to write the hooks and the form. | Share hooks, invite form, People tab, one-time link, remove and leave dialogs, names on items and rows, tests, notes. | Why is the invites key under `["lists", listId]`? Why `enabled`? Why `exact: true` when leaving? Why can the link not be shown again? |
 | Server down and redirect | Agreed the plan, asked Claude to write it. | `unreachable` status and Try again, `ServerDown`, the redirect in both route guards, tests, notes. | Why not send the user to sign in when the server is down? How do you tell 401 from a network error? Why router state and not `?next=`? Why not go back after a logout? |

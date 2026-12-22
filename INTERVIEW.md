@@ -470,31 +470,73 @@ When the tab gets the focus again: TanStack Query refetches active queries on wi
 
 </details>
 
+<details>
+<summary><b>65. Why does the invite link page use <code>replace</code> when it takes the token out of the address?</b></summary>
+
+With `replace` the history entry with the token is overwritten, so Back cannot show it, and neither can the address bar on a shared computer or in a screenshot. A normal navigate would leave `/invite/<token>` one step back in the history.
+
+</details>
+
+<details>
+<summary><b>66. Why keep the invite token in <code>sessionStorage</code>, not in memory or <code>localStorage</code>?</b></summary>
+
+Google sign-in leaves the app and comes back with a full page load, which wipes memory. `sessionStorage` survives that and a refresh, but only in this tab, and is gone when the tab closes. `localStorage` would keep it in every tab, forever. It is not an auth token: alone it does nothing, the backend also needs the invited email signed in, and it works once.
+
+</details>
+
+<details>
+<summary><b>67. Why is <code>/invite/:token</code> outside the route guards?</b></summary>
+
+The token must be saved before anything redirects. Inside `ProtectedRoute`, a signed-out user would be sent to sign in first, and the token would only live in router state, which Register and Google lose.
+
+</details>
+
+<details>
+<summary><b>68. The preview is a POST. Why is it a <code>useQuery</code>?</b></summary>
+
+It only reads. The token goes in a body so it never appears in a URL or server log, which needs a POST. The HTTP method does not decide query or mutation: what it does does. As a query it runs by itself, is cached, and can be refetched with Try again.
+
+</details>
+
+<details>
+<summary><b>69. Why is the token part of the preview's query key?</b></summary>
+
+The key decides which cached answer you get. With only `["invite-link"]`, opening a second invite link in the same session would first show the first link's preview from the cache. Data that depends on an input must have that input in its key.
+
+</details>
+
+<details>
+<summary><b>70. How does a user come back to the invite after Register or Google sign-in?</b></summary>
+
+Router state only survives an in-app redirect to sign in. The Register link does not carry it, and Google leaves the app. So `GuestRoute` and `AuthCallback` also check for a saved invite token and go to `/invite` when there is one.
+
+</details>
+
 ## Tests and CI
 
 <details>
-<summary><b>65. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
+<summary><b>71. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
 
 `fetch` is the edge of our app. Everything before it runs for real: forms, provider, routes, token refresh. Faking our own code would skip the parts most likely to break.
 
 </details>
 
 <details>
-<summary><b>66. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
+<summary><b>72. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
 
 It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`. So CI tests the same versions everyone has.
 
 </details>
 
 <details>
-<summary><b>67. Why run the checks in CI if you run them on your computer?</b></summary>
+<summary><b>73. Why run the checks in CI if you run them on your computer?</b></summary>
 
 CI starts clean and never forgets. It finds a file you did not commit, or something that works only on your machine.
 
 </details>
 
 <details>
-<summary><b>68. Why run CI again on <code>main</code> after a merge?</b></summary>
+<summary><b>74. Why run CI again on <code>main</code> after a merge?</b></summary>
 
 Two pull requests can each pass alone and break together.
 

@@ -154,7 +154,7 @@ if (status === "signed-in") return <Navigate to={pageAskedFor(location.state) ??
 - `pageAskedFor` checks the shape, because router state is `unknown`: an old history entry could hold anything.
 - `from` is the whole location, so the search text (`/?q=milk`) comes back too.
 - **Not after a logout.** The user chose to leave, so the next person to sign in on this computer starts at home and does not land on the last user's list. `justLoggedOut` tells the two cases apart. When the session ends by itself (the 7 days are over), the user did not choose that, so they do come back.
-- Limits: Google sign-in leaves the app, so the state is lost and you land on home. The Register link does not pass it on either. Both are fine for now.
+- Limits: Google sign-in leaves the app, so the state is lost and you land on home. The Register link does not pass it on either. For invite links this is solved with a saved token (section 11, 5c).
 
 ---
 
@@ -327,7 +327,7 @@ createInvite.mutate(sent, {
 - On home: "You", "You and 2", or "Shared with you" when someone else owns it. The design's "Shared by Rahul" needs the owner's name in `GET /lists` (BACKLOG B8).
 - The colour of a person's avatar is their place in `members`, so it is the same in the header and the tab.
 
-**Not built:** "Suggested" people (B7), the Command + Popover combobox (it needs suggestions to pick from). The email field is plain. The invite link page is PR 5c.
+**Not built:** "Suggested" people (B7), the Command + Popover combobox (it needs suggestions to pick from). The email field is plain.
 
 
 ### The inbox (5b)
@@ -368,6 +368,55 @@ Then the popover closes, a toast says "You joined Goa trip packing." and the pag
 **Not live yet.** The inbox is fetched when the app opens and when the tab gets the focus again (TanStack Query's `refetchOnWindowFocus`, on by default). A new invite while you stare at the page shows up after you switch tabs and come back. Live push comes with step 6 (SSE).
 
 **Accessibility.** The bell's label says "Invites, 2 new", and Inbox says "Inbox, 2 new". The visible text "Inbox" starts the label, so voice control ("click Inbox") still works. Each Accept button names its list ("Accept the invite to Goa trip packing"), because a screen reader user tabbing through hears only the button.
+
+
+### The invite link page (5c)
+
+Files: `src/routes/InviteLinkRedirect.tsx`, `src/routes/InvitePage.tsx`, `src/features/share/pending-invite.ts`, `invite-link-queries.ts`, and small changes in `GuestRoute`, `AuthCallback`, `SignInPage`, `RegisterPage`
+
+Someone without an account gets a link like `http://localhost:5173/invite/<token>` (by WhatsApp, for example). The page needs them **signed in with the email the invite was sent to**, and the token has to survive signing in on the way.
+
+**The flow**
+
+1. `/invite/<token>` → `InviteLinkRedirect`: save the token, then `<Navigate to="/invite" replace />`.
+2. `/invite` sits inside `ProtectedRoute`. Signed out → sign in, with a banner "Sign in with the email the invite was sent to. The invite opens next."
+3. After signing in, the page asks `POST /invites/link/preview` and shows one of four screens:
+
+| Answer | Screen |
+| --- | --- |
+| `emailMatches: true` | "Join Goa trip packing", Accept and Decline |
+| `emailMatches: false` | "This invite is for another email" (`p•••@example.com`), Sign out and switch account. No Accept |
+| 404 | "This invite link does not work" (used, cancelled, older than 7 days); the token is forgotten |
+| network or 5xx | "Could not load the invite", Try again |
+
+4. Accept → `{ listId }` → toast, open the list with `replace`. Decline → home.
+
+**Why the token is saved before anything else.** `/invite/:token` is *outside* the route guards. If it were inside `ProtectedRoute`, a signed-out user would be sent to sign in first, and the token would only live in router state.
+
+**Why `replace`.** The token leaves the address bar *and* the history entry, so Back, a shared computer, or a screenshot cannot show it. The handoff asks for it.
+
+**Why `sessionStorage` and not a variable in memory.** Google sign-in leaves the app and comes back with a full page load, and that wipes memory. `sessionStorage` survives it, and a refresh, but stays in this one tab and is gone when the tab closes. `localStorage` would keep it forever and in every tab. Is that safe? The project rule "never store tokens in localStorage" is about *auth* tokens, which sign you in. An invite token alone does nothing: the backend also needs you signed in with the invited email, and it works once. Wrapped in `try/catch` like the theme, because storage can be blocked.
+
+**Coming back after signing in.** Three ways in, so three places check for a saved invite:
+
+| How they sign in | What brings them back |
+| --- | --- |
+| Password on `/sign-in` | Router state from `ProtectedRoute` (D59), and the saved token |
+| Register | The saved token: the "Create an account" link does not carry router state. `GuestRoute` checks `readPendingInvite()` |
+| Google | The saved token: Google leaves the app. `AuthCallback` checks it |
+
+So `GuestRoute` goes to: the page asked for, else `/invite` if a token is saved, else home.
+
+**The hooks**
+- `useInvitePreview(token)`: the request is a **POST** (the token goes in the body, never in a URL, where it would end up in server logs). It only reads, so it is a `useQuery`, not a `useMutation`: it runs by itself, is cached, and can be refetched. The key is `["invite-link", token]`; with only `["invite-link"]`, a second link opened in the same session would first show the cached preview of the first.
+- `useAcceptInviteLink()`: afterwards `["lists"]` is out of date (the new list).
+- `useDeclineInviteLink()`: no `onSuccess` at all. I never joined, and a link invite is not in my inbox, so nothing cached changes.
+
+**Wrong account.** "Sign out and switch account" calls `logout()`. The token stays saved, so after signing in with the right email `GuestRoute` comes back to `/invite`. (`justLoggedOut` skips router state, D59, but the saved token still works.)
+
+**The token is read once** (`useState(readPendingInvite)`). After Accept the token is cleared; reading it on every render would flash "does not work" before the page moves on.
+
+**Errors on Accept.** 404 → "does not work". 409 → you are already in the list (your own list, or you joined before): a toast, then home.
 
 ---
 
