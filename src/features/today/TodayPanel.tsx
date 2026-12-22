@@ -6,21 +6,22 @@ import { useLists } from "@/features/lists/queries"
 import {
   SAMPLE_ACTIVITY,
   SAMPLE_PEOPLE,
-  SAMPLE_SHARED_LISTS,
   SAMPLE_TICKED_TODAY,
 } from "@/features/today/sample-data"
 import { comingSoon } from "@/lib/coming-soon"
 
 // Right of home on wide screens. Design: design/wide-3.dc.html
-// Only "Left to do" is real. The rest is sample data, and says so.
+// "Left to do" and "Shared lists" are real. The rest is sample data, and says so (BACKLOG.md B21).
 export function TodayPanel() {
   const { data: lists } = useLists()
   const leftToDo = lists?.reduce((sum, list) => sum + list.itemCount - list.doneCount, 0)
+  // Shared both ways: lists I shared with others, and lists others shared with me. memberCount includes the owner.
+  const sharedLists = lists?.filter((list) => list.memberCount > 1).length
 
   const stats = [
     { label: "Ticked today", value: SAMPLE_TICKED_TODAY, tile: "bg-tile-mint" },
     { label: "Left to do", value: leftToDo ?? "–", tile: "bg-tile-yellow" },
-    { label: "Shared lists", value: SAMPLE_SHARED_LISTS, tile: "bg-tile-blue" },
+    { label: "Shared lists", value: sharedLists ?? "–", tile: "bg-tile-blue" },
   ]
 
   return (

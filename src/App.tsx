@@ -10,6 +10,7 @@ import { HomePage } from "@/routes/HomePage"
 import { ListPage } from "@/routes/ListPage"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { RegisterPage } from "@/routes/RegisterPage"
+import { SharedPage } from "@/routes/SharedPage"
 import { SignInPage } from "@/routes/SignInPage"
 import { AuthCallback } from "@/routes/AuthCallback"
 import { InviteLinkRedirect } from "@/routes/InviteLinkRedirect"
@@ -33,6 +34,7 @@ function App() {
               <Route path="/invite" element={<InvitePage />} />
               <Route path="/" element={<AppLayout />}>
                 <Route index element={<HomePage />} />
+                <Route path="shared" element={<SharedPage />} />
                 <Route path="lists/:listId" element={<ListPage />} />
               </Route>
             </Route>

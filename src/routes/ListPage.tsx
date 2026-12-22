@@ -1,6 +1,6 @@
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
-import { Link, useNavigate, useOutletContext, useParams } from "react-router"
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
 
 import { PersonAvatar } from "@/components/PersonAvatar"
@@ -63,6 +63,17 @@ function OpenList({ listId }: { listId: string }) {
   const deleteList = useDeleteList(listId)
   const navigate = useNavigate()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const location = useLocation()
+
+  // "Share one of your lists" on the Shared with me page opens the list with its People tab.
+  // Once: openPanel is a new function on every render, and the user must be free to switch tabs afterwards.
+  const panelAsked = (location.state as { openPanel?: string } | null)?.openPanel === "people"
+  const panelOpened = useRef(false)
+  useEffect(() => {
+    if (!panelAsked || panelOpened.current) return
+    panelOpened.current = true
+    openPanel("people")
+  }, [panelAsked, openPanel])
 
   if (isPending || listsPending) return <ListSkeleton />
   // 400 is a malformed id in the URL, 404 a list that is gone or not yours, even if an old copy is still cached.

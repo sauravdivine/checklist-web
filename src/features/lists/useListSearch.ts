@@ -7,8 +7,17 @@ export function useListSearch() {
   const query = searchParams.get("q") ?? ""
 
   // replace: typing must not add one browser history entry per letter.
+  // It changes only `q`, so the chip (?show=shared) stays while typing.
   function setQuery(text: string) {
-    setSearchParams(text ? { q: text } : {}, { replace: true })
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params)
+        if (text) next.set("q", text)
+        else next.delete("q")
+        return next
+      },
+      { replace: true },
+    )
   }
 
   return { query, searching: query.trim() !== "", setQuery }

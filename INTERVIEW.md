@@ -375,17 +375,45 @@ No. `"Milk run".includes("")` is `true`, so every list matches.
 
 </details>
 
+<details>
+<summary><b>52. Why does the Shared chip use <code>memberCount</code>, and Shared with me use <code>ownerId</code>?</b></summary>
+
+They answer different questions. The chip is "lists more than one person is on", both ways, so `memberCount > 1`. The page is "lists other people shared with me", so the owner is someone else. A list I shared is in Mine and in Shared, but not on Shared with me.
+
+</details>
+
+<details>
+<summary><b>53. Why is a chip click a normal navigation, when typing in search uses <code>replace</code>?</b></summary>
+
+A click is one deliberate step, and Back should undo it. Typing changes the URL on every letter; without `replace`, Back would go "milk" → "mil" → "mi".
+
+</details>
+
+<details>
+<summary><b>54. Typing in search used to drop <code>?show=</code>. Why, and how was it fixed?</b></summary>
+
+`setSearchParams({ q })` replaces the whole query string. The fix passes a function: copy the current params, change only `q`, return the copy. Each control owns one parameter and leaves the others alone.
+
+</details>
+
+<details>
+<summary><b>55. An effect calls <code>openPanel("people")</code> and depends on <code>openPanel</code>. What goes wrong?</b></summary>
+
+`openPanel` is created again on every render of the layout, so the effect runs after every render and keeps switching back to People. The user can never pick another tab. A ref makes it run once. (`useCallback` in the layout would also work.)
+
+</details>
+
 ## Rename and delete
 
 <details>
-<summary><b>52. Why does deleting a list need <code>exact: true</code>, when deleting an item does not?</b></summary>
+<summary><b>56. Why does deleting a list need <code>exact: true</code>, when deleting an item does not?</b></summary>
 
 After deleting a list, the open list's own query would be fetched again and get a 404. `exact` refreshes only the overview. After deleting an item, the open list still exists and should refresh.
 
 </details>
 
 <details>
-<summary><b>53. Why are the icons hidden with opacity and not <code>display: none</code>?</b></summary>
+<summary><b>57. Why are the icons hidden with opacity and not <code>display: none</code>?</b></summary>
 
 `display: none` removes them from the Tab order, so keyboard users could never reach them. With opacity they can get focus, and then they show. It can also be animated smoothly.
 
@@ -394,119 +422,119 @@ After deleting a list, the open list's own query would be fetched again and get 
 ## Sharing
 
 <details>
-<summary><b>54. Why do the invites use the key <code>["lists", listId, "invites"]</code> and not <code>["invites", listId]</code>?</b></summary>
+<summary><b>58. Why do the invites use the key <code>["lists", listId, "invites"]</code> and not <code>["invites", listId]</code>?</b></summary>
 
 Keys work like folders. Under `["lists", listId]` the invites belong to that list: invalidating `["lists"]` (after a rename, a tick, a remove) refreshes them too, and a removed list takes them with it. `["invites", listId]` would be a separate tree that every list change must remember to refresh by hand.
 
 </details>
 
 <details>
-<summary><b>55. Why does <code>useInvites</code> take <code>enabled</code>?</b></summary>
+<summary><b>59. Why does <code>useInvites</code> take <code>enabled</code>?</b></summary>
 
 Only the owner may read the invites. A member would get a 404, and TanStack Query would retry it and show an error. With `enabled: false` the `queryFn` never runs, so no request is made at all. The test checks that a member sends no `/invites` request.
 
 </details>
 
 <details>
-<summary><b>56. What would go wrong in <code>useLeaveList</code> without <code>exact: true</code>?</b></summary>
+<summary><b>60. What would go wrong in <code>useLeaveList</code> without <code>exact: true</code>?</b></summary>
 
 Invalidating `["lists"]` would also refetch the open list `["lists", listId]` while the page is still showing it. You are not a member any more, so the server answers 404, and for a moment the page says "This list does not exist" before going home. `exact` refreshes only the overview.
 
 </details>
 
 <details>
-<summary><b>57. Why can the one-time invite link not be shown again?</b></summary>
+<summary><b>61. Why can the one-time invite link not be shown again?</b></summary>
 
 The backend stores only a hash of the token, like a password. If the database leaks, the links in it do not work. The cost: the real link exists only in the answer to the create request. So the UI shows it once with Copy, and the way back is to cancel and invite again.
 
 </details>
 
 <details>
-<summary><b>58. Why are invite, remove and leave not optimistic, when a tick is?</b></summary>
+<summary><b>62. Why are invite, remove and leave not optimistic, when a tick is?</b></summary>
 
 They are rare, the server can refuse them (409, not the owner), and a person who appears and then vanishes is confusing. Waiting half a second is fine. A tick is frequent and almost never refused, so instant feedback is worth the undo code.
 
 </details>
 
 <details>
-<summary><b>59. How does the form tell "already a member" from "already invited"? Both are 409.</b></summary>
+<summary><b>63. How does the form tell "already a member" from "already invited"? Both are 409.</b></summary>
 
 By the `message` of the error: `"Already a member"` or `"Already exists"`. That ties the UI to the backend's exact text. It is written in the API contract, and a test covers each message, so a change on the backend fails a test instead of showing the wrong text.
 
 </details>
 
 <details>
-<summary><b>60. How does "Done by Priya" work, and what if Priya is removed?</b></summary>
+<summary><b>64. How does "Done by Priya" work, and what if Priya is removed?</b></summary>
 
 The list comes with its `members`. The item's `doneById` is looked up in them, and the first name is shown. A removed person is not in `members` any more, so the lookup finds nothing and the text is just "Done". The tick itself stays.
 
 </details>
 
 <details>
-<summary><b>61. The bell and the side menu both call <code>useInbox()</code>. Why is there only one request?</b></summary>
+<summary><b>65. The bell and the side menu both call <code>useInbox()</code>. Why is there only one request?</b></summary>
 
 Both use the key `["invites"]`, so they share one cache entry. TanStack Query fetches once and both components get the same data. Separate `fetch` calls in each component would send two requests and could show two different counts.
 
 </details>
 
 <details>
-<summary><b>62. Why is the inbox key <code>["invites"]</code> and not under <code>["lists"]</code>?</b></summary>
+<summary><b>66. Why is the inbox key <code>["invites"]</code> and not under <code>["lists"]</code>?</b></summary>
 
 An invite is not one of my lists yet. Every tick and rename invalidates `["lists"]`, so the inbox would be fetched again for nothing each time. Keys group data by what changes together.
 
 </details>
 
 <details>
-<summary><b>63. Why does accepting an invite refresh in <code>onSettled</code> and not <code>onSuccess</code>?</b></summary>
+<summary><b>67. Why does accepting an invite refresh in <code>onSettled</code> and not <code>onSuccess</code>?</b></summary>
 
 `onSettled` runs after an error too. If the owner cancelled the invite, Accept gets a 404 and the row is out of date. Only a refresh removes it. With `onSuccess` it would stay and fail on every click.
 
 </details>
 
 <details>
-<summary><b>64. A new invite arrives while the user is looking at the page. When do they see it?</b></summary>
+<summary><b>68. A new invite arrives while the user is looking at the page. When do they see it?</b></summary>
 
 When the tab gets the focus again: TanStack Query refetches active queries on window focus by default. There is no push yet; that comes with server-sent events in step 6. Polling with `refetchInterval` would be the cheap middle way.
 
 </details>
 
 <details>
-<summary><b>65. Why does the invite link page use <code>replace</code> when it takes the token out of the address?</b></summary>
+<summary><b>69. Why does the invite link page use <code>replace</code> when it takes the token out of the address?</b></summary>
 
 With `replace` the history entry with the token is overwritten, so Back cannot show it, and neither can the address bar on a shared computer or in a screenshot. A normal navigate would leave `/invite/<token>` one step back in the history.
 
 </details>
 
 <details>
-<summary><b>66. Why keep the invite token in <code>sessionStorage</code>, not in memory or <code>localStorage</code>?</b></summary>
+<summary><b>70. Why keep the invite token in <code>sessionStorage</code>, not in memory or <code>localStorage</code>?</b></summary>
 
 Google sign-in leaves the app and comes back with a full page load, which wipes memory. `sessionStorage` survives that and a refresh, but only in this tab, and is gone when the tab closes. `localStorage` would keep it in every tab, forever. It is not an auth token: alone it does nothing, the backend also needs the invited email signed in, and it works once.
 
 </details>
 
 <details>
-<summary><b>67. Why is <code>/invite/:token</code> outside the route guards?</b></summary>
+<summary><b>71. Why is <code>/invite/:token</code> outside the route guards?</b></summary>
 
 The token must be saved before anything redirects. Inside `ProtectedRoute`, a signed-out user would be sent to sign in first, and the token would only live in router state, which Register and Google lose.
 
 </details>
 
 <details>
-<summary><b>68. The preview is a POST. Why is it a <code>useQuery</code>?</b></summary>
+<summary><b>72. The preview is a POST. Why is it a <code>useQuery</code>?</b></summary>
 
 It only reads. The token goes in a body so it never appears in a URL or server log, which needs a POST. The HTTP method does not decide query or mutation: what it does does. As a query it runs by itself, is cached, and can be refetched with Try again.
 
 </details>
 
 <details>
-<summary><b>69. Why is the token part of the preview's query key?</b></summary>
+<summary><b>73. Why is the token part of the preview's query key?</b></summary>
 
 The key decides which cached answer you get. With only `["invite-link"]`, opening a second invite link in the same session would first show the first link's preview from the cache. Data that depends on an input must have that input in its key.
 
 </details>
 
 <details>
-<summary><b>70. How does a user come back to the invite after Register or Google sign-in?</b></summary>
+<summary><b>74. How does a user come back to the invite after Register or Google sign-in?</b></summary>
 
 Router state only survives an in-app redirect to sign in. The Register link does not carry it, and Google leaves the app. So `GuestRoute` and `AuthCallback` also check for a saved invite token and go to `/invite` when there is one.
 
@@ -515,28 +543,28 @@ Router state only survives an in-app redirect to sign in. The Register link does
 ## Tests and CI
 
 <details>
-<summary><b>71. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
+<summary><b>75. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
 
 `fetch` is the edge of our app. Everything before it runs for real: forms, provider, routes, token refresh. Faking our own code would skip the parts most likely to break.
 
 </details>
 
 <details>
-<summary><b>72. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
+<summary><b>76. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
 
 It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`. So CI tests the same versions everyone has.
 
 </details>
 
 <details>
-<summary><b>73. Why run the checks in CI if you run them on your computer?</b></summary>
+<summary><b>77. Why run the checks in CI if you run them on your computer?</b></summary>
 
 CI starts clean and never forgets. It finds a file you did not commit, or something that works only on your machine.
 
 </details>
 
 <details>
-<summary><b>74. Why run CI again on <code>main</code> after a merge?</b></summary>
+<summary><b>78. Why run CI again on <code>main</code> after a merge?</b></summary>
 
 Two pull requests can each pass alone and break together.
 

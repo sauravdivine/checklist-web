@@ -12,9 +12,11 @@ import { TodayPanel } from "@/features/today/TodayPanel"
 
 // The frame around every signed-in page: side menu, top bar and assistant. <Outlet> is the page.
 // Design: design/home-o3*.dc.html. From 768px the frame fills the screen and only the page scrolls.
-// On home the assistant is a drawer, and from 1536px the Today panel is on the right. Next to an open list it is a tab of the right panel.
+// Next to an open list the assistant is a tab of the right panel. On every other page (home, Shared with me)
+// it is a drawer, and on home from 1536px the Today panel is on the right.
 export function AppLayout() {
   const onHome = useMatch("/") !== null
+  const onList = useMatch("/lists/:listId") !== null
   const { key: pageKey } = useLocation()
   // The page the drawer was opened on, so going to another page closes it.
   const [drawerPage, setDrawerPage] = useState<string | null>(null)
@@ -24,8 +26,8 @@ export function AppLayout() {
   const assistantButtonRef = useRef<HTMLButtonElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
-  const drawerOpen = onHome && drawerPage === pageKey
-  const assistantOpen = onHome ? drawerOpen : tab === "assistant"
+  const drawerOpen = !onList && drawerPage === pageKey
+  const assistantOpen = onList ? tab === "assistant" : drawerOpen
 
   function openPanel(next: PanelTab) {
     flushSync(() => setTab(next)) // the panel must exist before we can scroll to it
@@ -33,13 +35,13 @@ export function AppLayout() {
   }
 
   function openAssistant() {
-    if (onHome) setDrawerPage(pageKey)
-    else openPanel("assistant")
+    if (onList) openPanel("assistant")
+    else setDrawerPage(pageKey)
   }
 
   function closeAssistant() {
-    if (onHome) setDrawerPage(null)
-    else setTab(null)
+    if (onList) setTab(null)
+    else setDrawerPage(null)
   }
 
   const menu = { onHome, assistantActive: drawerOpen, onOpenAssistant: openAssistant }
@@ -62,7 +64,7 @@ export function AppLayout() {
                   assistantButtonRef={assistantButtonRef}
                   searchRef={searchRef}
                 />
-                <Outlet context={{ openPanel, focusSearch: () => searchRef.current?.focus() } satisfies LayoutContext} />
+                <Outlet context={{ openPanel } satisfies LayoutContext} />
               </div>
             </main>
             {onHome && (
@@ -73,7 +75,7 @@ export function AppLayout() {
                 <TodayPanel />
               </aside>
             )}
-            {!onHome && tab && (
+            {onList && tab && (
               <aside
                 ref={panelRef}
                 aria-label="List panel"

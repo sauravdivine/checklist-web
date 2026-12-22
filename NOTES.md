@@ -17,7 +17,7 @@ How each feature of this app works, and why it is built that way. Written to be 
 6. [The optimistic tick](#6-the-optimistic-tick)
 7. [Page layout](#7-page-layout)
 8. [Light, dark and frosted glass](#8-light-dark-and-frosted-glass)
-9. [Search](#9-search)
+9. [Search and filters](#9-search-and-filters)
 10. [Rename and delete](#10-rename-and-delete)
 11. [Sharing: the People tab](#11-sharing-the-people-tab)
 12. [Tests and CI](#12-tests-and-ci)
@@ -225,7 +225,7 @@ A small script in `index.html` sets the `dark` and `glass` classes **before** th
 
 ---
 
-## 9. Search
+## 9. Search and filters
 
 Files: `filter-lists.ts`, `useListSearch.ts` (both in `src/features/lists`), `src/components/SearchBox.tsx`
 
@@ -240,6 +240,41 @@ type "milk" → the URL becomes /?q=milk → ListsOverview reads q → filterLis
 - **Colours use the full list.** With the filtered list, positions change, so lists would change colour while typing.
 - **Only titles are searched.** `GET /lists` returns counts, not item names. Searching items needs a backend endpoint (BACKLOG B18).
 - **`useTransitions={false}`** on the router (D54). By default the URL state can update a moment late, which can make the cursor jump in a text box that gets its value from the URL.
+
+
+### The chips All · Mine · Shared (D64)
+
+Files: `filter-lists.ts`, `useListFilter.ts`, `ListFilters.tsx`, `ListsOverview.tsx`
+
+The chips sit above the rows, so they filter **only the rows**. The three cards stay as they are.
+
+| Chip | Keeps | Rule |
+| --- | --- | --- |
+| All | every list | |
+| Mine | lists I own | `list.ownerId === myId` |
+| Shared | lists with more than one person, **both ways** | `list.memberCount > 1` |
+
+So a list I shared with Priya is in Mine *and* in Shared. That is what the design says: "Lists you share, or that others share with you, show up under Shared."
+
+- **The chip is in the URL** (`/?show=shared`), for the same reasons as the search text. Anything else in `?show=` counts as All, so a hand-typed URL cannot break the page.
+- **A chip click is not `replace`**, typing is. One click is one step that Back can undo. Typing would add a step per letter.
+- **Both only change their own parameter.** `setSearchParams((params) => copy with one change)`. Before this, typing replaced the whole query string, so it would have dropped `?show=`.
+- **Search works inside a chip:** `filterLists(filterByChip(lists, chip, myId), query)`, still calculated, not stored.
+
+### The Shared with me page (`/shared`)
+
+Files: `src/routes/SharedPage.tsx`, `sharedWithMe()` in `filter-lists.ts`
+
+Lists someone **else** owns (`ownerId !== myId`). Its own page, as in `design/empty-shared.dc.html`, with the same rows as home.
+- It reads the same `useLists()` cache as home, so opening it sends no request.
+- Empty: the designed picture, your email, and **Share one of your lists**. That opens your newest list with the People tab, through router state (`{ openPanel: "people" }`). The list page opens the tab **once**, with a ref: `openPanel` is a new function on every render, so an effect depending on it would keep forcing the tab.
+- `AppLayout` now asks "is this a list page?" instead of "is this home?": the right panel with tabs belongs to a list. On every other page the assistant is a drawer.
+
+### Empty rows
+
+- **A chip with nothing:** "No shared lists" with **Show all lists** (designed). Mine has the same shape (not designed).
+- **A search with nothing:** "No lists match “bananas”. Try another word, or check the spelling." The design says "lists or items", but only titles are searched (B18). The search box got its own **X** to clear it, which also puts the focus back in the box, because the button disappears.
+- Both are an `EmptyState` with `role="status"`, so a screen reader hears that the rows went empty.
 
 ---
 

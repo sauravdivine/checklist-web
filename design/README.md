@@ -43,3 +43,14 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 ## Frosted glass style
 
 `glass/glass-light.dc.html` and `glass/glass-dark.dc.html` show the optional Frosted glass style (account menu → Style), in light and dark. `glass/glass-theme.css` was the first sketch; the built version is at the end of `src/index.css`.
+
+## Empty states
+
+| File | Screen |
+| --- | --- |
+| `empty-home.dc.html` | Home for a new account with no lists: first-list card, New list and Assistant buttons, starter list chips, three how-it-works steps. |
+| `empty-shared.dc.html` | Shared with me with nothing shared yet. |
+| `empty-list.dc.html` | A list with no items: dashed empty area, the add box focused, the Assistant tab offering to fill it. |
+| `empty-states.dc.html` | Smaller cases: search with no results, a filter with nothing in it, Inbox caught up, Today panel on day one, a list with everything ticked, People with only you, Assistant first open, list not found, home with only one list. |
+
+Each has a `-dark` version in Warm graphite.
