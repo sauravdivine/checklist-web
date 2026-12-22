@@ -12,6 +12,8 @@ import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { RegisterPage } from "@/routes/RegisterPage"
 import { SignInPage } from "@/routes/SignInPage"
 import { AuthCallback } from "@/routes/AuthCallback"
+import { InviteLinkRedirect } from "@/routes/InviteLinkRedirect"
+import { InvitePage } from "@/routes/InvitePage"
 
 function App() {
   return (
@@ -24,8 +26,11 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
           </Route>
           <Route path="/auth/callback" element={<AuthCallback />} />
+          {/* Outside the guards, so the token is saved before a signed-out user is sent to sign in. */}
+          <Route path="/invite/:token" element={<InviteLinkRedirect />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<QueryProvider />}>
+              <Route path="/invite" element={<InvitePage />} />
               <Route path="/" element={<AppLayout />}>
                 <Route index element={<HomePage />} />
                 <Route path="lists/:listId" element={<ListPage />} />
