@@ -1,6 +1,7 @@
 import { useOutletContext } from "react-router"
 
 import { Button } from "@/components/ui/button"
+import { useAuth } from "@/features/auth/auth-context"
 import { filterLists } from "@/features/lists/filter-lists"
 import { ListCard } from "@/features/lists/ListCard"
 import { ListFilters } from "@/features/lists/ListFilters"
@@ -18,6 +19,7 @@ const CARD_COUNT = 3
 // The newest lists as cards, then every list as a row. While searching: only the matching rows.
 export function ListsOverview() {
   const { data: lists, isPending, refetch } = useLists()
+  const { user } = useAuth()
   const { query, searching, setQuery } = useListSearch()
   const { focusSearch } = useOutletContext<LayoutContext>()
   const found = filterLists(lists ?? [], query)
@@ -86,7 +88,7 @@ export function ListsOverview() {
           <ul className="flex flex-col gap-1.5">
             {found.map((list) => (
               <li key={list.id}>
-                <ListRow list={list} colour={listColour(lists, list.id)} />
+                <ListRow list={list} colour={listColour(lists, list.id)} myId={user?.id} />
               </li>
             ))}
           </ul>

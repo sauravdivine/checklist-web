@@ -19,8 +19,9 @@ How each feature of this app works, and why it is built that way. Written to be 
 8. [Light, dark and frosted glass](#8-light-dark-and-frosted-glass)
 9. [Search](#9-search)
 10. [Rename and delete](#10-rename-and-delete)
-11. [Tests and CI](#11-tests-and-ci)
-12. [Bugs worth talking about](#12-bugs-worth-talking-about)
+11. [Sharing: the People tab](#11-sharing-the-people-tab)
+12. [Tests and CI](#12-tests-and-ci)
+13. [Bugs worth talking about](#13-bugs-worth-talking-about)
 
 ---
 
@@ -268,7 +269,69 @@ Then we go to home with `replace: true`, so Back does not return to the deleted 
 
 ---
 
-## 11. Tests and CI
+## 11. Sharing: the People tab
+
+Files: `src/features/share/` (`queries.ts`, `InviteForm.tsx`, `PeoplePanel.tsx`, `types.ts`), `src/routes/ListPage.tsx`, `ListRow.tsx`
+
+**How sharing works in the backend.** Nobody is added to a list directly. The owner sends an **invite**, and the person becomes a member only when they accept. There are two kinds:
+
+| The email... | `kind` | What happens |
+| --- | --- | --- |
+| has an account | `account` | The invite waits in their inbox (PR 5b). |
+| has no account | `link` | The answer holds a `link` (`/invite/<token>`), valid 7 days, single use (page in PR 5c). |
+
+The server stores only a **hash** of the link, like a password. So the link exists in exactly one place: the answer to `POST /invites`. That is why the tab shows it once, with Copy, and says "You can only see it now". Lost it? Cancel and invite again.
+
+**Where the data lives**
+
+| Data | Query key | Why there |
+| --- | --- | --- |
+| Members | `["lists", listId]` | They come with `GET /lists/:listId`. No extra request. |
+| Pending invites | `["lists", listId, "invites"]` | Its own request, owner only. |
+| `memberCount` | `["lists"]` | In `GET /lists`, for "You and 2" on home. |
+
+The invites key starts with `["lists", listId]` on purpose: it *belongs* to that list. Invalidating `["lists"]` (after a rename, a tick...) refreshes it too, and when the list goes, everything under its key goes with it.
+
+**The five hooks** (`share/queries.ts`)
+- `useInvites(listId, enabled)`: `enabled: isOwner`. A member would get a 404, so the query must not even run. `enabled: false` means TanStack Query never calls `queryFn`.
+- `useCreateInvite`, `useCancelInvite`: afterwards only the invites are out of date. Nobody became a member yet.
+- `useRemoveMember`: two things change, `members` in `["lists", listId]` and `memberCount` in `["lists"]`. The prefix `["lists"]` covers both with one call.
+- `useLeaveList`: the same trick as deleting a list (section 10). After leaving you are not a member, so fetching the list would give a 404. `setQueryData` takes it off home at once, and `exact: true` refreshes only the overview. Then the page goes home with `replace`.
+
+**Not optimistic.** Inviting, removing and leaving wait for the server. They happen rarely, the server can refuse them (409, not the owner), and a person appearing and then disappearing again would be confusing. A tick is different: frequent, almost never refused (section 6).
+
+**The invite form** (`InviteForm.tsx`)
+
+```ts
+const sent = email.trim()            // keep it: the field is emptied before the toast needs it
+if (!sent || pending) return         // no empty sends, no double submit
+createInvite.mutate(sent, {
+  onSuccess: ({ link }) => {
+    setEmail("")
+    if (link) onLinkCreated({ email: sent, link })   // no account: show the link
+    else toast.success(`Invite sent to ${sent}.`)    // account: it is in their inbox
+  },
+  onError: (err) => { /* 409 "Already a member" / 409 "Already exists" / 400 / anything else */ },
+})
+```
+
+- Both errors are 409, so the `message` tells them apart. That ties us to the backend's exact text. It is written in the handoff as the contract, and a test covers each message.
+- After an error the field keeps the text, so a typo can be fixed.
+- `readOnly` while sending, not `disabled`: `disabled` would take the focus away.
+
+**Who sees what.** The owner gets the form, the pending rows with a cancel X, and a remove icon on each member (the design's dialog). A member sees the people and "Leave list". The owner cannot leave (the API says 400), they delete the list instead. As with rename, hiding buttons is for a clear screen. The API checks it again.
+
+**Names everywhere**
+- "Done by Priya": the member whose `id` is the item's `doneById`. If Priya was removed, she is not in `members` any more, so it says only "Done".
+- The header says "shared with N" (the others, not you), with up to three avatars.
+- On home: "You", "You and 2", or "Shared with you" when someone else owns it. The design's "Shared by Rahul" needs the owner's name in `GET /lists` (BACKLOG B8).
+- The colour of a person's avatar is their place in `members`, so it is the same in the header and the tab.
+
+**Not built:** "Suggested" people (B7), the Command + Popover combobox (it needs suggestions to pick from). The email field is plain. The inbox is PR 5b, the invite link page is PR 5c.
+
+---
+
+## 12. Tests and CI
 
 **Tests** run the real `App` and fake only `fetch` (D31). They click and type like a user, so they cover routes, hooks and components together, and survive a rewrite of the inside. Small pure functions like `filterLists` have their own tests.
 
@@ -278,7 +341,7 @@ They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were check
 
 ---
 
-## 12. Bugs worth talking about
+## 13. Bugs worth talking about
 
 | Problem | Cause | Fix |
 | --- | --- | --- |

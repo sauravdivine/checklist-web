@@ -14,7 +14,7 @@ const ROW_ICON =
 type ItemRowProps = {
   item: Item
   colourIndex: number
-  doneByYou: boolean
+  doneBy: string // "Done by you", "Done by Priya", or "Done" when that person has left the list
   onToggle: () => void
   onRename: (title: string) => Promise<unknown>
   onDelete: () => Promise<unknown>
@@ -24,7 +24,7 @@ type ItemRowProps = {
 export function ItemRow({
   item,
   colourIndex,
-  doneByYou,
+  doneBy,
   onToggle,
   onRename,
   onDelete,
@@ -45,8 +45,7 @@ export function ItemRow({
       </button>
       <div className="min-w-0 flex-1">
         <div className={`font-bold wrap-anywhere ${item.done ? "line-through" : ""}`}>{item.title}</div>
-        {/* Only doneById exists today. Names of other people come with sharing (BACKLOG.md B9). */}
-        {item.done && <div className="text-xs text-muted-foreground">{doneByYou ? "Done by you" : "Done"}</div>}
+        {item.done && <div className="text-xs text-muted-foreground">{doneBy}</div>}
       </div>
       <div className="flex flex-none">
         <RenameDialog what="item" title={item.title} onSave={onRename}>

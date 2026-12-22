@@ -19,6 +19,7 @@ const makeList = (title: string, items: string[] = []): ListDetail => ({
   title,
   ownerId: user.id,
   items: items.map(makeItem),
+  members: [{ ...user, role: "owner" }],
   ...dates,
 })
 
@@ -46,6 +47,7 @@ function backend(lists: ListDetail[]) {
         ...list,
         itemCount: items.length,
         doneCount: items.filter((item) => item.done).length,
+        memberCount: list.members.length,
       }))
       return { status: 200, body: summaries }
     }

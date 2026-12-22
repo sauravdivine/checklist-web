@@ -7,8 +7,11 @@ import type { ListSummary } from "@/features/lists/types"
 import { formatDay } from "@/lib/format-day"
 
 // One list in "All lists". On a phone the progress goes under the name.
-// Nobody can share yet, so every list is only yours. Names come with sharing (BACKLOG.md B8).
-export function ListRow({ list, colour }: { list: ListSummary; colour: ListColour }) {
+// Who: "You", "You and 2" for your shared lists, "Shared with you" for someone else's. The owner's name is not
+// in GET /lists, so the design's "Shared by Rahul" waits (BACKLOG.md B8).
+export function ListRow({ list, colour, myId }: { list: ListSummary; colour: ListColour; myId: string | undefined }) {
+  const others = list.memberCount - 1
+  const who = list.ownerId !== myId ? "Shared with you" : others > 0 ? `You and ${others}` : "You"
   return (
     <Link
       to={`/lists/${list.id}`}
@@ -34,7 +37,7 @@ export function ListRow({ list, colour }: { list: ListSummary; colour: ListColou
           </span>
         </span>
       </span>
-      <span className="text-[13px] text-muted-foreground max-xl:hidden">You</span>
+      <span className="text-[13px] text-muted-foreground max-xl:hidden">{who}</span>
       {/* The created date: the API does not know yet when a list was last changed (BACKLOG.md B20). */}
       <span className="text-[13px] whitespace-nowrap text-muted-foreground">Created {formatDay(list.createdAt)}</span>
       <ArrowRight

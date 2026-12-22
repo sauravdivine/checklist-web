@@ -14,6 +14,7 @@ const lists = ["Milk run", "Weekend trip", "Books", "Garden", "Oat milk"].map((t
   title,
   ownerId: user.id,
   itemCount: 0,
+  memberCount: 1,
   doneCount: 0,
   createdAt: "2026-12-19T00:00:00Z",
   updatedAt: "2026-12-19T00:00:00Z",
@@ -38,7 +39,8 @@ beforeEach(() => {
     if (route === "POST /auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (route === "GET /auth/me") return { status: 200, body: user }
     if (route === "GET /lists") return { status: 200, body: lists }
-    return { status: 200, body: { ...lists[2], items: [] } }
+    if (route.endsWith("/invites")) return { status: 200, body: [] }
+    return { status: 200, body: { ...lists[2], items: [], members: [{ ...user, role: "owner" }] } }
   })
 })
 

@@ -391,31 +391,82 @@ After deleting a list, the open list's own query would be fetched again and get 
 
 </details>
 
+## Sharing
+
+<details>
+<summary><b>54. Why do the invites use the key <code>["lists", listId, "invites"]</code> and not <code>["invites", listId]</code>?</b></summary>
+
+Keys work like folders. Under `["lists", listId]` the invites belong to that list: invalidating `["lists"]` (after a rename, a tick, a remove) refreshes them too, and a removed list takes them with it. `["invites", listId]` would be a separate tree that every list change must remember to refresh by hand.
+
+</details>
+
+<details>
+<summary><b>55. Why does <code>useInvites</code> take <code>enabled</code>?</b></summary>
+
+Only the owner may read the invites. A member would get a 404, and TanStack Query would retry it and show an error. With `enabled: false` the `queryFn` never runs, so no request is made at all. The test checks that a member sends no `/invites` request.
+
+</details>
+
+<details>
+<summary><b>56. What would go wrong in <code>useLeaveList</code> without <code>exact: true</code>?</b></summary>
+
+Invalidating `["lists"]` would also refetch the open list `["lists", listId]` while the page is still showing it. You are not a member any more, so the server answers 404, and for a moment the page says "This list does not exist" before going home. `exact` refreshes only the overview.
+
+</details>
+
+<details>
+<summary><b>57. Why can the one-time invite link not be shown again?</b></summary>
+
+The backend stores only a hash of the token, like a password. If the database leaks, the links in it do not work. The cost: the real link exists only in the answer to the create request. So the UI shows it once with Copy, and the way back is to cancel and invite again.
+
+</details>
+
+<details>
+<summary><b>58. Why are invite, remove and leave not optimistic, when a tick is?</b></summary>
+
+They are rare, the server can refuse them (409, not the owner), and a person who appears and then vanishes is confusing. Waiting half a second is fine. A tick is frequent and almost never refused, so instant feedback is worth the undo code.
+
+</details>
+
+<details>
+<summary><b>59. How does the form tell "already a member" from "already invited"? Both are 409.</b></summary>
+
+By the `message` of the error: `"Already a member"` or `"Already exists"`. That ties the UI to the backend's exact text. It is written in the API contract, and a test covers each message, so a change on the backend fails a test instead of showing the wrong text.
+
+</details>
+
+<details>
+<summary><b>60. How does "Done by Priya" work, and what if Priya is removed?</b></summary>
+
+The list comes with its `members`. The item's `doneById` is looked up in them, and the first name is shown. A removed person is not in `members` any more, so the lookup finds nothing and the text is just "Done". The tick itself stays.
+
+</details>
+
 ## Tests and CI
 
 <details>
-<summary><b>54. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
+<summary><b>61. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
 
 `fetch` is the edge of our app. Everything before it runs for real: forms, provider, routes, token refresh. Faking our own code would skip the parts most likely to break.
 
 </details>
 
 <details>
-<summary><b>55. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
+<summary><b>62. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
 
 It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`. So CI tests the same versions everyone has.
 
 </details>
 
 <details>
-<summary><b>56. Why run the checks in CI if you run them on your computer?</b></summary>
+<summary><b>63. Why run the checks in CI if you run them on your computer?</b></summary>
 
 CI starts clean and never forgets. It finds a file you did not commit, or something that works only on your machine.
 
 </details>
 
 <details>
-<summary><b>57. Why run CI again on <code>main</code> after a merge?</b></summary>
+<summary><b>64. Why run CI again on <code>main</code> after a merge?</b></summary>
 
 Two pull requests can each pass alone and break together.
 

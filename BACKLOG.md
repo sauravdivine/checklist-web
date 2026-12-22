@@ -12,11 +12,8 @@ The app is built first with what the API has today. Each item here gets backend 
 | B2 | Forgot password | Sign in | Password reset by email (the backend lists it as not in scope) | Link left out | 2 |
 | B3 | Keep me signed in | Sign in | Choice of session length at login (always 7 days today) | Checkbox left out | 2 |
 | B4 | Sign in with a username | Sign in field "Email or username" | A username on User, login by either | Label is "Email" | 2 |
-| B5 | Share a list: people with access, roles Owner and Member, remove person | People tab (was Share), remove dialog | Members endpoints: list, add by email, remove (backend 3) | Not built | 5 |
-| B6 | "Pending" invite for someone who has not signed up | Share tab | Invites by email, accepted on register (backend 3, not designed yet) | Not built | 5 |
 | B7 | Suggested people to share with | Share tab, "Suggested" | People you shared with before | Not built | 5 |
-| B8 | "Shared with 3", avatars, "You and 3", "Shared by Rahul" | Home cards and rows, list header | Member count and names on `GET /lists` | All hidden | 4, then 5 |
-| B9 | "Done by Priya" on an item | Home, checklist rows | Member names with the list (today only `doneById`) | "Done by you" for your own ticks, otherwise "Done" | 4 |
+| B8 | "Shared by Rahul" on home rows, avatars on home cards | Home cards and rows | The owner's name and the member names in `GET /lists` (today only `memberCount`) | Rows say "You and N" or "Shared with you", cards have no avatars. The list header has them (5a) | 5 |
 | B10 | "Assigned to Rahul" on an item | Home, checklist rows | An assignee on Item | Line left out | 4 |
 | B11 | "Shared with me" menu item, filters All, Mine, Shared | Left menu, home | Works from `ownerId`, but stays empty until sharing exists | Placeholder | 5 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
@@ -41,4 +38,7 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Done |
 | --- | --- | --- |
+| B5 | Share a list: people with access, Owner and Member, remove a person | 2026-12-22 (D60) |
+| B6 | "Pending" invites, also for people without an account (as a one-time link) | 2026-12-22 (D60) |
+| B9 | "Done by Priya" on an item | 2026-12-22 (D60) |
 | B1 | Continue with Google, on sign in and register | 2026-12-21 (D57) |
