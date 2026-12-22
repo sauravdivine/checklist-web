@@ -14,7 +14,7 @@ function openApp(path: string) {
     if (route === "POST /auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (route === "GET /auth/me") return { status: 200, body: { id: "1", email: "sam@example.com", name: "Sam" } }
     if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: 5, doneCount: 2, memberCount: 1 }] }
-    if (route.endsWith("/invites")) return { status: 200, body: [] }
+    if (route.endsWith("/invites")) return { status: 200, body: [] } // the inbox and a list's invites
     return { status: 200, body: { ...list, items: [], members: [{ id: "1", email: "sam@example.com", name: "Sam", role: "owner" }] } }
   })
   window.history.replaceState(null, "", path)
@@ -98,8 +98,6 @@ describe("phone menu", () => {
 describe("placeholders", () => {
   it.each([
     ["button", "Shared with me", "Shared with me: coming soon."],
-    ["button", /^Inbox/, "Inbox: coming soon."],
-    ["button", "Notifications, 2 unread", "Notifications: coming soon."],
     ["button", "Mine", "Filtering lists: coming soon."],
     ["button", "Sort: newest first", "Sorting lists: coming soon."],
     ["button", "See all", "Activity: coming soon."],

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
 import type { Item, ListDetail, Member } from "@/features/lists/types"
-import type { Invite } from "@/features/share/types"
+import type { InboxInvite, Invite } from "@/features/share/types"
 import { setAccessToken } from "@/lib/api"
 import { errorReply, mockFetch } from "@/test/mock-fetch"
 
@@ -20,10 +20,12 @@ const LINK = "http://localhost:5173/invite/secret-token"
 const tent: Item = { id: "tent", title: "Tent", done: true, doneById: priya.id, ...dates }
 
 // One list "Trip". `me` is who is signed in: the owner Sam, or the member Priya.
-function backend({ me = sam, invites = [] as Invite[] } = {}) {
+// `inbox`: invites sent to `me`. `members`: who is in the list at the start.
+function backend({ me = sam, invites = [] as Invite[], inbox = [] as InboxInvite[], members = [sam, priya] } = {}) {
   const server = {
-    list: { id: "trip", title: "Trip", ownerId: sam.id, items: [tent], members: [sam, priya], ...dates } as ListDetail,
+    list: { id: "trip", title: "Trip", ownerId: sam.id, items: [tent], members, ...dates } as ListDetail,
     invites,
+    inbox,
     left: false,
   }
   const requests = mockFetch(({ route, body }) => {
@@ -31,10 +33,23 @@ function backend({ me = sam, invites = [] as Invite[] } = {}) {
     const isOwner = me.id === server.list.ownerId
     if (path === "/auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (path === "/auth/me") return { status: 200, body: { id: me.id, email: me.email, name: me.name } }
+    if (route === "GET /invites") return { status: 200, body: server.inbox }
+    if (path.startsWith("/invites/")) {
+      const [, , inviteId, action] = path.split("/")
+      const invite = server.inbox.find((invite) => invite.id === inviteId)
+      if (!invite) return errorReply(404, "Invite not found")
+      server.inbox = server.inbox.filter((other) => other !== invite)
+      if (action === "decline") return { status: 204 }
+      server.list = { ...server.list, members: [...server.list.members, me] }
+      return { status: 200, body: { listId: invite.list.id } }
+    }
+    if (!server.list.members.some((member) => member.id === me.id) && path.startsWith("/lists/trip"))
+      return errorReply(404, "List not found")
     if (route === "GET /lists") {
       const { items, ...list } = server.list
       const summary = { ...list, itemCount: items.length, doneCount: 1, memberCount: server.list.members.length }
-      return { status: 200, body: server.left ? [] : [summary] }
+      const isMember = server.list.members.some((member) => member.id === me.id)
+      return { status: 200, body: server.left || !isMember ? [] : [summary] }
     }
     if (route === "GET /lists/trip") return server.left ? errorReply(404, "List not found") : { status: 200, body: server.list }
 
@@ -188,7 +203,7 @@ describe("sharing, as a member", () => {
     expect(within(panel).queryByLabelText("Email to invite")).toBeNull()
     expect(within(panel).queryByRole("button", { name: /Remove/ })).toBeNull()
     expect(screen.getByText("Done by you")).toBeTruthy()
-    expect(requests.some((request) => request.route.endsWith("/invites"))).toBe(false)
+    expect(requests.some((request) => request.route.endsWith("/lists/trip/invites"))).toBe(false)
   })
 
   it("leaves the list and goes home, without asking for the list again", async () => {
@@ -209,5 +224,58 @@ describe("sharing, as a member", () => {
     backend({ me: priya })
     openApp("/")
     expect(await screen.findByText("Shared with you")).toBeTruthy()
+  })
+})
+
+describe("the inbox", () => {
+  const fromSam: InboxInvite = {
+    id: "invite-1",
+    createdAt: new Date().toISOString(),
+    list: { id: "trip", title: "Trip" },
+    invitedBy: { id: sam.id, name: "Sam" },
+  }
+  const openInbox = async () => {
+    await userEvent.click(await screen.findByRole("button", { name: "Invites, 1 new" }))
+    return screen.findByRole("dialog", { name: "Invites" })
+  }
+
+  it("shows the invite on the bell and in the side menu, and Accept opens the list", async () => {
+    backend({ me: priya, members: [sam], inbox: [fromSam] })
+    openApp("/")
+    expect(await screen.findByText("No lists yet. Create your first one.")).toBeTruthy()
+    expect(await screen.findByRole("button", { name: "Inbox, 1 new" })).toBeTruthy()
+
+    const inbox = await openInbox()
+    expect(within(inbox).getByText(/invited you to/).textContent).toBe("Sam invited you to Trip")
+    expect(within(inbox).getByText("today")).toBeTruthy()
+    await userEvent.click(within(inbox).getByRole("button", { name: "Accept the invite to Trip" }))
+
+    expect(await screen.findByText("You joined Trip.")).toBeTruthy()
+    await waitFor(() => expect(window.location.pathname).toBe("/lists/trip"))
+    expect(await screen.findByRole("heading", { level: 1, name: "Trip" })).toBeTruthy()
+    expect(await screen.findByRole("button", { name: "Invites" })).toBeTruthy() // no count any more
+    expect(screen.queryByRole("dialog", { name: "Invites" })).toBeNull()
+  })
+
+  it("declines an invite", async () => {
+    backend({ me: priya, members: [sam], inbox: [fromSam] })
+    openApp("/")
+    const inbox = await openInbox()
+    await userEvent.click(within(inbox).getByRole("button", { name: "Decline the invite to Trip" }))
+
+    expect(await within(inbox).findByText("No invites right now.")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Invites" })).toBeTruthy()
+    expect(window.location.pathname).toBe("/")
+  })
+
+  it("says so when the invite was cancelled in the meantime, and drops it", async () => {
+    const { server } = backend({ me: priya, members: [sam], inbox: [fromSam] })
+    openApp("/")
+    const inbox = await openInbox()
+    server.inbox = [] // the owner cancelled it
+    await userEvent.click(within(inbox).getByRole("button", { name: "Accept the invite to Trip" }))
+
+    expect(await screen.findByText("This invite is no longer valid.")).toBeTruthy()
+    expect(await within(inbox).findByText("No invites right now.")).toBeTruthy()
   })
 })

@@ -442,31 +442,59 @@ The list comes with its `members`. The item's `doneById` is looked up in them, a
 
 </details>
 
+<details>
+<summary><b>61. The bell and the side menu both call <code>useInbox()</code>. Why is there only one request?</b></summary>
+
+Both use the key `["invites"]`, so they share one cache entry. TanStack Query fetches once and both components get the same data. Separate `fetch` calls in each component would send two requests and could show two different counts.
+
+</details>
+
+<details>
+<summary><b>62. Why is the inbox key <code>["invites"]</code> and not under <code>["lists"]</code>?</b></summary>
+
+An invite is not one of my lists yet. Every tick and rename invalidates `["lists"]`, so the inbox would be fetched again for nothing each time. Keys group data by what changes together.
+
+</details>
+
+<details>
+<summary><b>63. Why does accepting an invite refresh in <code>onSettled</code> and not <code>onSuccess</code>?</b></summary>
+
+`onSettled` runs after an error too. If the owner cancelled the invite, Accept gets a 404 and the row is out of date. Only a refresh removes it. With `onSuccess` it would stay and fail on every click.
+
+</details>
+
+<details>
+<summary><b>64. A new invite arrives while the user is looking at the page. When do they see it?</b></summary>
+
+When the tab gets the focus again: TanStack Query refetches active queries on window focus by default. There is no push yet; that comes with server-sent events in step 6. Polling with `refetchInterval` would be the cheap middle way.
+
+</details>
+
 ## Tests and CI
 
 <details>
-<summary><b>61. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
+<summary><b>65. Why fake <code>fetch</code>, and not <code>useAuth</code> or <code>api.ts</code>?</b></summary>
 
 `fetch` is the edge of our app. Everything before it runs for real: forms, provider, routes, token refresh. Faking our own code would skip the parts most likely to break.
 
 </details>
 
 <details>
-<summary><b>62. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
+<summary><b>66. Why <code>npm ci</code> and not <code>npm install</code>?</b></summary>
 
 It installs exactly what `package-lock.json` says, and fails if that file does not match `package.json`. So CI tests the same versions everyone has.
 
 </details>
 
 <details>
-<summary><b>63. Why run the checks in CI if you run them on your computer?</b></summary>
+<summary><b>67. Why run the checks in CI if you run them on your computer?</b></summary>
 
 CI starts clean and never forgets. It finds a file you did not commit, or something that works only on your machine.
 
 </details>
 
 <details>
-<summary><b>64. Why run CI again on <code>main</code> after a merge?</b></summary>
+<summary><b>68. Why run CI again on <code>main</code> after a merge?</b></summary>
 
 Two pull requests can each pass alone and break together.
 

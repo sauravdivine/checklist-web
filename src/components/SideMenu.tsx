@@ -4,7 +4,8 @@ import { Link } from "react-router"
 import { Logo } from "@/components/Logo"
 import { ThemeSwitch } from "@/components/ThemeSwitch"
 import { AccountMenu } from "@/features/auth/AccountMenu"
-import { SAMPLE_UNREAD } from "@/features/today/sample-data"
+import { useInbox } from "@/features/share/inbox-queries"
+import { InboxPopover } from "@/features/share/InboxPopover"
 import { comingSoon } from "@/lib/coming-soon"
 
 const ITEM =
@@ -19,8 +20,9 @@ export type SideMenuProps = {
   onNavigate?: () => void // the phone menu closes itself with this
 }
 
-// "Shared with me" and Inbox are placeholders until the backend has them (BACKLOG.md B11, B14).
+// "Shared with me" is a placeholder (BACKLOG.md B11). Inbox opens the invites sent to you.
 export function SideMenu({ onHome, assistantActive, onOpenAssistant, onNavigate }: SideMenuProps) {
+  const count = useInbox().data?.length ?? 0
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-1.5 px-4.5 pt-6.5 pb-5">
       <div className="px-1.5 pb-5">
@@ -44,18 +46,21 @@ export function SideMenu({ onHome, assistantActive, onOpenAssistant, onNavigate 
         <Users aria-hidden="true" className="size-5" />
         Shared with me
       </button>
-      <button
-        type="button"
-        onClick={() => comingSoon("Inbox")}
-        className={`${ITEM} cursor-pointer text-left ${INACTIVE}`}
-      >
-        <Bell aria-hidden="true" className="size-5" />
-        Inbox
-        <span className="ml-auto inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
-          {SAMPLE_UNREAD}
-          <span className="sr-only"> unread</span>
-        </span>
-      </button>
+      <InboxPopover side="right" align="start" onNavigate={onNavigate}>
+        <button
+          type="button"
+          aria-label={count > 0 ? `Inbox, ${count} new` : undefined}
+          className={`${ITEM} cursor-pointer text-left ${INACTIVE}`}
+        >
+          <Bell aria-hidden="true" className="size-5" />
+          Inbox
+          {count > 0 && (
+            <span className="ml-auto inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">
+              {count}
+            </span>
+          )}
+        </button>
+      </InboxPopover>
       <button
         type="button"
         onClick={() => {
