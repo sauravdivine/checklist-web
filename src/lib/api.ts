@@ -1,6 +1,6 @@
 // The only place that talks to the backend. Rules: PLAN.md, "Rules for api.ts and the auth provider".
 
-const API_URL = import.meta.env.VITE_API_URL
+export const API_URL = import.meta.env.VITE_API_URL
 
 type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown }
 
@@ -9,6 +9,12 @@ let accessToken: string | null = null
 
 export function setAccessToken(token: string | null) {
   accessToken = token
+}
+
+// For the live updates stream, which is not a normal request (src/lib/live-updates.ts).
+// A function, not the value: every reconnect must read the token as it is now.
+export function getAccessToken() {
+  return accessToken
 }
 
 // The auth provider registers a callback here, so it knows when the session is over.

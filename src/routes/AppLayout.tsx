@@ -5,6 +5,7 @@ import { Outlet, useLocation, useMatch } from "react-router"
 import { MobileMenu } from "@/components/MobileMenu"
 import { SideMenu } from "@/components/SideMenu"
 import { TopBar } from "@/components/TopBar"
+import { useLiveUpdates } from "@/features/live/useLiveUpdates"
 import { AssistantDrawer } from "@/features/panel/AssistantDrawer"
 import type { LayoutContext, PanelTab } from "@/features/panel/panel-tabs"
 import { RightPanel } from "@/features/panel/RightPanel"
@@ -15,6 +16,7 @@ import { TodayPanel } from "@/features/today/TodayPanel"
 // Next to an open list the assistant is a tab of the right panel. On every other page (home, Shared with me)
 // it is a drawer, and on home from 1536px the Today panel is on the right.
 export function AppLayout() {
+  useLiveUpdates() // here because the layout lives exactly as long as someone is signed in
   const onHome = useMatch("/") !== null
   const onList = useMatch("/lists/:listId") !== null
   const { key: pageKey } = useLocation()

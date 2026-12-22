@@ -599,3 +599,54 @@ An empty list was usually just made, so typing the first item is the next step. 
 Not yet. Data refreshes when you come back to the tab and after your own changes. Live updates need server-sent events (step 6, backend step 4). The copy was kept because it is the design and the feature is planned, and it is written down as a known gap.
 
 </details>
+
+## Live updates
+
+<details>
+<summary><b>83. With optimistic updates and live events, how do you stop your own late event from undoing a newer click?</b></summary>
+
+The event is an old snapshot from the server. While a mutation for that item is in flight, the screen is ahead of the server, so I skip events for that item: `isMutating` with the mutation key and a predicate on `itemId`. It is safe because the mutation refetches after the last one settles, so nothing skipped is lost. It is the stream version of `cancelQueries` in `onMutate`.
+
+</details>
+
+<details>
+<summary><b>84. Why <code>fetch-event-source</code> and not the browser's <code>EventSource</code>?</b></summary>
+
+`EventSource` cannot send headers. Our access token is in memory and goes in `Authorization: Bearer`. The alternatives are worse: a token in the URL ends up in logs, and a cookie would need CSRF thinking.
+
+</details>
+
+<details>
+<summary><b>85. Why your own reconnect loop and not the library's retry?</b></summary>
+
+The server closes the stream when the access token expires, after at most 15 minutes. The library retries with the same headers, so it would send the expired token forever. My loop reads the current token on every open, and on a 401 it uses the one shared refresh, then opens again.
+
+</details>
+
+<details>
+<summary><b>86. Why refetch every time the stream opens, and why after it opens and not before?</b></summary>
+
+The server keeps no history: events sent while the stream was closed are gone. So each open refetches what is on screen. Fetch first, then open, and a change made in between is in neither. Open first, then fetch, and it is in at least one of them, and applying it twice is harmless because events replace by id.
+
+</details>
+
+<details>
+<summary><b>87. Your own changes come back on the stream. Why is there no "skip my own event" code?</b></summary>
+
+Every event replaces by id, so applying it twice gives the same result. Skipping by user would also break my second tab, which needs those events. The one exception is a tick still in flight (question 83).
+
+</details>
+
+<details>
+<summary><b>88. Why <code>useEffectEvent</code> in the hook?</b></summary>
+
+The effect that opens the stream should run once per sign in, not on every render or page change. The handler needs the latest user. As an effect event it reads current values without being a dependency, so the stream stays open.
+
+</details>
+
+<details>
+<summary><b>89. Why does the hook read <code>window.location</code> and not the router's location?</b></summary>
+
+After my own delete, the dialog calls `navigate("/")`, which changes the address at once. React draws the new page a moment later. An event arriving in that moment saw the old page in the router's location and showed "This list was deleted." to the person who deleted it. `window.location` is already right.
+
+</details>

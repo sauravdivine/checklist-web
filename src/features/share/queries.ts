@@ -52,6 +52,7 @@ export function useRemoveMember(listId: string) {
 export function useLeaveList(listId: string) {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ["leave-list", listId], // so a live "member.removed" for my own leave does not say "no access"
     mutationFn: (myId: string) => api<void>(`/lists/${listId}/members/${myId}`, { method: "DELETE" }),
     onSuccess: () => {
       queryClient.setQueryData<ListSummary[]>(["lists"], (old) => old?.filter((list) => list.id !== listId))

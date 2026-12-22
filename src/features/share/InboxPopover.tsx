@@ -25,8 +25,8 @@ type InboxPopoverProps = {
 }
 
 // Invites sent to me, with Accept and Decline. Not in the design: the rows copy the Activity rows of
-// design/Colorful.dc.html (DECISIONS.md D62). Live updates come with step 6; until then the inbox
-// is fetched on load and when the tab gets the focus again.
+// design/Colorful.dc.html (DECISIONS.md D62). New and removed invites arrive over the live
+// updates stream (D66).
 export function InboxPopover({ children, side = "bottom", align = "end", onNavigate }: InboxPopoverProps) {
   const [open, setOpen] = useState(false)
 

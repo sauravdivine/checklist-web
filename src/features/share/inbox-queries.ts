@@ -8,7 +8,7 @@ import { api } from "@/lib/api"
 
 // GET /invites. Query key: ["invites"]
 // The bell and the Inbox item both use it. Same key = same cache entry, so one request serves both.
-// Refetched when the tab gets the focus again (TanStack Query's default). Live updates come with step 6.
+// Kept up to date by the live updates stream (invite.received, invite.removed), and refetched when it reopens.
 export function useInbox() {
   return useQuery({
     queryKey: ["invites"],

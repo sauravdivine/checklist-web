@@ -108,6 +108,7 @@ export const useDeleteItem = (listId: string) => {
 export const useDeleteList = (listId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: ["delete-list", listId], // so a live "list.deleted" for my own delete does not say "was deleted"
     mutationFn: () => api<void>(`/lists/${listId}`, { method: "DELETE" }),
     onSuccess: () => {
       queryClient.setQueryData<ListSummary[]>(["lists"], (old) => old?.filter((list) => list.id !== listId))
