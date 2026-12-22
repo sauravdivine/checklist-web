@@ -13,8 +13,9 @@ function openApp(path: string) {
   mockFetch(({ route }) => {
     if (route === "POST /auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (route === "GET /auth/me") return { status: 200, body: { id: "1", email: "sam@example.com", name: "Sam" } }
-    if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: 5, doneCount: 2 }] }
-    return { status: 200, body: { ...list, items: [] } }
+    if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: 5, doneCount: 2, memberCount: 1 }] }
+    if (route.endsWith("/invites")) return { status: 200, body: [] }
+    return { status: 200, body: { ...list, items: [], members: [{ id: "1", email: "sam@example.com", name: "Sam", role: "owner" }] } }
   })
   window.history.replaceState(null, "", path)
   render(<App />)

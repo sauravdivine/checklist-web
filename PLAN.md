@@ -472,7 +472,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Rename and delete (`feat/rename-delete`)
 - [x] Google sign-in (`feat/google-login`)
 - [x] Server down screen, back to the page asked for after sign in (`feat/server-down-redirect`)
-- [ ] Step 5: Share
+- [ ] Step 5: Share (5a People tab done on `feat/share-people`; 5b inbox and 5c invite link page to come)
 - [ ] Step 6: Live updates and notifications
 - [ ] Step 7: Assistant chat
 
@@ -481,6 +481,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| 5a People tab | Agreed the plan and the three-PR split, asked Claude to write the hooks and the form. | Share hooks, invite form, People tab, one-time link, remove and leave dialogs, names on items and rows, tests, notes. | Why is the invites key under `["lists", listId]`? Why `enabled`? Why `exact: true` when leaving? Why can the link not be shown again? |
 | Server down and redirect | Agreed the plan, asked Claude to write it. | `unreachable` status and Try again, `ServerDown`, the redirect in both route guards, tests, notes. | Why not send the user to sign in when the server is down? How do you tell 401 from a network error? Why router state and not `?next=`? Why not go back after a logout? |
 | Google sign-in | `AuthCallback`, and the browser test with a real Google account. | The button link, `/login` redirect, error message, tests, notes. | Why must the callback page not refresh itself? Why is there no token in the redirect URL? Why does Google sign-in remove an old password? |
 | Rename and delete | The look: icons only, shown when hovering the card. Asked Claude to write the code. | The four hooks, icons, transition, dialogs, tests. | Why `exact: true` after deleting a list? Why is a rename not optimistic, but a tick is? Why are the icons hidden with opacity and not `display: none`? |

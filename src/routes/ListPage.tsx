@@ -3,6 +3,7 @@ import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
 import { Link, useNavigate, useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
 
+import { PersonAvatar } from "@/components/PersonAvatar"
 import { ProgressBar } from "@/components/ProgressBar"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
@@ -22,8 +23,10 @@ import {
   useToggleItem,
 } from "@/features/lists/queries"
 import { RenameDialog } from "@/features/lists/RenameDialog"
+import type { Item, Member } from "@/features/lists/types"
 import type { LayoutContext } from "@/features/panel/panel-tabs"
 import { ApiError } from "@/lib/api"
+import { firstName } from "@/lib/first-name"
 
 // White with dark text in both themes: it sits on the colour of the list.
 const HEADER_ICON =
@@ -39,6 +42,13 @@ export function ListPage() {
 function itemsText(count: number) {
   if (count === 0) return ""
   return count === 1 ? " and its 1 item" : ` and its ${count} items`
+}
+
+// "Done by Priya" is the member whose id is doneById. Someone who left the list is not there any more: just "Done".
+function doneByText(item: Item, members: Member[], myId: string | undefined) {
+  if (item.doneById === myId) return "Done by you"
+  const member = members.find((member) => member.id === item.doneById)
+  return member ? `Done by ${firstName(member.name)}` : "Done"
 }
 
 function OpenList({ listId }: { listId: string }) {
@@ -71,6 +81,7 @@ function OpenList({ listId }: { listId: string }) {
 
   const doneCount = list.items.filter((item) => item.done).length
   const colour = listColour(lists, listId)
+  const others = list.members.filter((member) => member.id !== user?.id)
 
   return (
     <div className="flex flex-col gap-4.5">
@@ -95,9 +106,23 @@ function OpenList({ listId }: { listId: string }) {
             <h1 ref={titleRef} tabIndex={-1} className="text-[26px]/[1.2] font-extrabold wrap-anywhere outline-none">{list.title}</h1>
             <div className="text-[13px] opacity-85">
               {doneCount} of {list.items.length} done
+              {others.length > 0 && ` · shared with ${others.length}`}
             </div>
           </div>
-          <div className="flex flex-none gap-2">
+          <div className="flex flex-none items-center gap-2">
+            {others.length > 0 && (
+              // Hidden from screen readers: "shared with 3" says it, and the People tab has the names.
+              <span className="mr-0.5 inline-flex" title={others.map((member) => member.name).join(", ")}>
+                {others.slice(0, 3).map((member) => (
+                  <PersonAvatar
+                    key={member.id}
+                    name={member.name}
+                    colour={list.members.indexOf(member) % 4}
+                    className="size-7.5 text-sm ring-2 ring-ink-foreground not-first:-ml-2"
+                  />
+                ))}
+              </span>
+            )}
             {/* Only the owner may do this: the API answers 404 to everyone else (DECISIONS.md D17). */}
             {list.ownerId === user?.id && (
               <>
@@ -143,7 +168,7 @@ function OpenList({ listId }: { listId: string }) {
             key={item.id}
             item={item}
             colourIndex={i}
-            doneByYou={item.doneById === user?.id}
+            doneBy={doneByText(item, list.members, user?.id)}
             onRename={(title) => renameItem.mutateAsync({ itemId: item.id, title })}
             onDelete={() => deleteItem.mutateAsync(item.id)}
             focusAfterDelete={titleRef}
