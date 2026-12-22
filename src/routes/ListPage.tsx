@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react"
-import { ArrowLeft, Pencil, Trash2, UserPlus } from "lucide-react"
+import { ArrowLeft, Check, ListChecks, Pencil, Trash2, UserPlus } from "lucide-react"
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
 
+import { EmptyState } from "@/components/EmptyState"
 import { PersonAvatar } from "@/components/PersonAvatar"
 import { ProgressBar } from "@/components/ProgressBar"
 import { Button } from "@/components/ui/button"
@@ -63,6 +64,7 @@ function OpenList({ listId }: { listId: string }) {
   const deleteList = useDeleteList(listId)
   const navigate = useNavigate()
   const titleRef = useRef<HTMLHeadingElement>(null)
+  const addRef = useRef<HTMLInputElement>(null)
   const location = useLocation()
 
   // "Share one of your lists" on the Shared with me page opens the list with its People tab.
@@ -80,19 +82,29 @@ function OpenList({ listId }: { listId: string }) {
   const notFound = error instanceof ApiError && (error.status === 404 || error.status === 400)
   if (!list || notFound) {
     if (!notFound) return <LoadError message="Could not load this list." onRetry={() => void refetch()} />
+    // Design: design/empty-states.dc.html, "List not found"
     return (
-      <p className="text-muted-foreground">
-        This list does not exist, or you do not have access to it.{" "}
-        <Link to="/" className="font-bold text-orange-text hover:underline">
-          Go to your lists
-        </Link>
-      </p>
+      <EmptyState
+        icon={ListChecks}
+        tile="bg-destructive-soft"
+        title="This list isn't here"
+        className="min-h-75"
+        action={
+          <Button asChild className="h-11 rounded-lg bg-ink px-5 font-bold text-ink-foreground hover:bg-ink/90">
+            <Link to="/">Back to all lists</Link>
+          </Button>
+        }
+      >
+        It may have been deleted, or you no longer have access to it.
+      </EmptyState>
     )
   }
 
   const doneCount = list.items.filter((item) => item.done).length
   const colour = listColour(lists, listId)
   const others = list.members.filter((member) => member.id !== user?.id)
+  const empty = list.items.length === 0
+  const allDone = !empty && doneCount === list.items.length
 
   return (
     <div className="flex flex-col gap-4.5">
@@ -116,8 +128,8 @@ function OpenList({ listId }: { listId: string }) {
           <div className="min-w-0">
             <h1 ref={titleRef} tabIndex={-1} className="text-[26px]/[1.2] font-extrabold wrap-anywhere outline-none">{list.title}</h1>
             <div className="text-[13px] opacity-85">
-              {doneCount} of {list.items.length} done
-              {others.length > 0 && ` · shared with ${others.length}`}
+              {empty ? "No items yet" : `${doneCount} of ${list.items.length} done`}
+              {others.length > 0 ? ` · shared with ${others.length}` : " · only you"}
             </div>
           </div>
           <div className="flex flex-none items-center gap-2">
@@ -170,8 +182,18 @@ function OpenList({ listId }: { listId: string }) {
           className="h-2"
         />
       </header>
-      {list.items.length === 0 && (
-        <p className="text-muted-foreground">Nothing here yet. Add your first item below.</p>
+      {empty && <EmptyList />}
+      {allDone && (
+        // Design: design/empty-states.dc.html, "A list where everything is ticked"
+        <div role="status" className="flex items-center gap-3.5 rounded-3xl bg-tile-mint p-5">
+          <span aria-hidden="true" className="inline-flex size-13 flex-none items-center justify-center rounded-full bg-success text-ink-foreground">
+            <Check className="size-6" strokeWidth={3} />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[17px] font-extrabold">All done!</div>
+            <div className="text-[13px] wrap-anywhere">Every item on {list.title} is ticked.</div>
+          </div>
+        </div>
       )}
       <ul className="flex flex-col gap-2 empty:hidden">
         {list.items.map((item, i) => (
@@ -192,7 +214,34 @@ function OpenList({ listId }: { listId: string }) {
           />
         ))}
       </ul>
-      <AddItemForm listId={listId} />
+      {allDone && (
+        <button
+          type="button"
+          onClick={() => addRef.current?.focus()}
+          className="cursor-pointer self-start rounded-sm font-bold text-orange-text outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          Add more items
+        </button>
+      )}
+      <AddItemForm listId={listId} inputRef={addRef} autoFocus={empty} />
+    </div>
+  )
+}
+
+// A list with no items. Design: design/empty-list.dc.html (the assistant's offer to fill it waits, BACKLOG.md B15).
+function EmptyList() {
+  return (
+    <div className="flex min-h-60 flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed p-6 text-center">
+      <div aria-hidden="true" className="flex flex-col gap-2 opacity-90">
+        {[140, 110, 126].map((width) => (
+          <div key={width} className="flex w-55 items-center gap-2.5 rounded-md bg-muted px-3 py-2">
+            <span className="size-4.5 rounded-full border-2 border-muted-foreground opacity-60" />
+            <span className="block h-1.75 rounded-full bg-muted-foreground opacity-25" style={{ width }} />
+          </div>
+        ))}
+      </div>
+      <h2 className="mt-2 text-lg font-extrabold">This list is empty</h2>
+      <p className="max-w-90 text-muted-foreground">Add the first thing to do below. Press Enter after each one to keep going.</p>
     </div>
   )
 }

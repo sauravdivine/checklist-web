@@ -1,8 +1,8 @@
-import { ListChecks, Search, Users } from "lucide-react"
+import { ListChecks, Plus, Search, Users } from "lucide-react"
 
 import { EmptyState } from "@/components/EmptyState"
-import { Button } from "@/components/ui/button"
 import { useAuth } from "@/features/auth/auth-context"
+import { EmptyHome } from "@/features/lists/EmptyHome"
 import { filterByChip, filterLists } from "@/features/lists/filter-lists"
 import { ListCard } from "@/features/lists/ListCard"
 import { ListFilters } from "@/features/lists/ListFilters"
@@ -57,16 +57,7 @@ export function ListsOverview() {
   }
   // Data from an earlier load is still worth showing when a refetch fails.
   if (!lists) return <LoadError message="Could not load your lists." onRetry={() => void refetch()} />
-  if (lists.length === 0) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <p className="text-muted-foreground">No lists yet. Create your first one.</p>
-        <NewListDialog>
-          <Button>Create a list</Button>
-        </NewListDialog>
-      </div>
-    )
-  }
+  if (lists.length === 0) return <EmptyHome />
 
   return (
     <>
@@ -77,6 +68,22 @@ export function ListsOverview() {
               <ListCard list={list} colour={listColour(lists, list.id)} />
             </li>
           ))}
+          {/* With one or two lists, the empty spots become a New list button (design/empty-states.dc.html). */}
+          {lists.length < CARD_COUNT && (
+            <li className="flex min-w-0">
+              <NewListDialog>
+                <button
+                  type="button"
+                  className="flex min-h-25 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border-2 border-dashed font-bold outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span aria-hidden="true" className="inline-flex size-8.5 items-center justify-center rounded-full bg-muted">
+                    <Plus className="size-4" />
+                  </span>
+                  New list
+                </button>
+              </NewListDialog>
+            </li>
+          )}
         </ul>
       )}
       <section aria-labelledby="all-lists" className="flex flex-col gap-4.5">

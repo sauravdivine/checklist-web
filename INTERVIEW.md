@@ -569,3 +569,33 @@ CI starts clean and never forgets. It finds a file you did not commit, or someth
 Two pull requests can each pass alone and break together.
 
 </details>
+
+## Empty screens
+
+<details>
+<summary><b>79. "Add more items" puts the cursor in the add field. Why a ref and not state?</b></summary>
+
+Focus is something you *do* to the DOM once, not something you *show*. State would need an effect that runs after render and then a reset, or the focus would jump again on the next render. A ref lets the click handler call `input.focus()` directly. In Angular this is `@ViewChild` plus `.nativeElement.focus()`.
+
+</details>
+
+<details>
+<summary><b>80. Why <code>autoFocus</code> only when the list is empty?</b></summary>
+
+An empty list was usually just made, so typing the first item is the next step. On a list with items, focusing the field at the bottom would scroll the page and take the keyboard away from someone who came to tick things.
+
+</details>
+
+<details>
+<summary><b>81. The empty home has an "Ask the assistant" button. How does a page open a drawer that the layout owns?</b></summary>
+
+`AppLayout` holds the drawer state and passes `openAssistant` down through `<Outlet context>`. The page reads it with `useOutletContext()`. The page asks, the layout decides. The same path carries `openPanel` for the list page's tabs.
+
+</details>
+
+<details>
+<summary><b>82. The design says "Everyone sees changes live." Is that true today?</b></summary>
+
+Not yet. Data refreshes when you come back to the tab and after your own changes. Live updates need server-sent events (step 6, backend step 4). The copy was kept because it is the design and the feature is planned, and it is written down as a known gap.
+
+</details>

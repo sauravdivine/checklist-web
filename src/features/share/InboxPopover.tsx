@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react"
+import { Inbox } from "lucide-react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 
+import { EmptyState } from "@/components/EmptyState"
 import { PersonAvatar } from "@/components/PersonAvatar"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -35,7 +37,7 @@ export function InboxPopover({ children, side = "bottom", align = "end", onNavig
         side={side}
         align={align}
         sideOffset={8}
-        aria-label="Invites"
+        aria-label="Inbox"
         className="w-90 max-w-[calc(100vw-2rem)] gap-3 rounded-3xl p-4 shadow-dialog"
       >
         <InboxList
@@ -94,7 +96,10 @@ function InboxList({ onOpenList }: { onOpenList: () => void }) {
 
   return (
     <>
-      <h2 className="text-base font-extrabold">Invites</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-extrabold">Inbox</h2>
+        {invites && <span className="text-xs text-muted-foreground">{invites.length} new</span>}
+      </div>
       {isPending && <p className="text-muted-foreground">Loading...</p>}
       {isError && (
         <div className="flex items-center justify-between gap-3">
@@ -104,7 +109,12 @@ function InboxList({ onOpenList }: { onOpenList: () => void }) {
           </Button>
         </div>
       )}
-      {invites?.length === 0 && <p className="text-muted-foreground">No invites right now.</p>}
+      {invites?.length === 0 && (
+        // Design: design/empty-states.dc.html, "Inbox, all caught up"
+        <EmptyState icon={Inbox} tile="bg-tile-yellow" title="You're all caught up" className="py-6">
+          New shares and changes to your lists show up here.
+        </EmptyState>
+      )}
       {invites && invites.length > 0 && (
         <ul className="flex max-h-[60vh] flex-col gap-2.5 overflow-y-auto [scrollbar-width:thin]">
           {invites.map((invite, i) => (

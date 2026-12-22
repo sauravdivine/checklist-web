@@ -64,7 +64,7 @@ export function AppLayout() {
                   assistantButtonRef={assistantButtonRef}
                   searchRef={searchRef}
                 />
-                <Outlet context={{ openPanel } satisfies LayoutContext} />
+                <Outlet context={{ openPanel, openAssistant } satisfies LayoutContext} />
               </div>
             </main>
             {onHome && (
