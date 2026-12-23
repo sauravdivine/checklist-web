@@ -1,18 +1,27 @@
+import type { RefObject } from "react"
 import { useMatch } from "react-router"
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AssistantChat } from "@/features/assistant/AssistantChat"
 import type { AssistantChatState } from "@/features/assistant/useAssistantChat"
 import { useList } from "@/features/lists/queries"
+import { ActivityPanel } from "@/features/panel/ActivityPanel"
 import { ComingSoon } from "@/features/panel/ComingSoon"
 import { PANEL_TABS, type PanelTab } from "@/features/panel/panel-tabs"
 import { PeoplePanel } from "@/features/share/PeoplePanel"
 
-type RightPanelProps = { tab: PanelTab; onTabChange: (tab: PanelTab) => void; chat: AssistantChatState }
+type RightPanelProps = {
+  tabs?: readonly (typeof PANEL_TABS)[number][]
+  tab: PanelTab
+  onTabChange: (tab: PanelTab) => void
+  chat: AssistantChatState
+  chatInputRef?: RefObject<HTMLTextAreaElement | null>
+}
 
-// Next to an open list. Assistant and People work; Activity waits on the backend (BACKLOG.md B14), so it only
-// says what it will do.
-export function RightPanel({ tab, onTabChange, chat }: RightPanelProps) {
+// The panel on the right. Next to a list: Assistant, Activity, People (design/home-o3-list.dc.html).
+// On home and Shared with me, from 1280px: Assistant and Activity, in the same look (D68).
+// Activity next to a list waits on the backend (BACKLOG.md B14), so there it only says what it will do.
+export function RightPanel({ tabs = PANEL_TABS, tab, onTabChange, chat, chatInputRef }: RightPanelProps) {
   const listId = useMatch("/lists/:listId")?.params.listId
   return (
     <Tabs value={tab} onValueChange={(value) => onTabChange(value as PanelTab)} className="h-full gap-0">
@@ -20,7 +29,7 @@ export function RightPanel({ tab, onTabChange, chat }: RightPanelProps) {
         variant="line"
         className="w-full justify-start gap-4 border-b px-5.5 pt-5 pb-0 group-data-horizontal/tabs:h-auto"
       >
-        {PANEL_TABS.map(({ value, label }) => (
+        {tabs.map(({ value, label }) => (
           <TabsTrigger
             key={value}
             value={value}
@@ -30,16 +39,22 @@ export function RightPanel({ tab, onTabChange, chat }: RightPanelProps) {
           </TabsTrigger>
         ))}
       </TabsList>
-      {PANEL_TABS.map(({ value, label, text }) => (
+      {tabs.map(({ value, label, text }) => (
         <TabsContent
           key={value}
           value={value}
           className={`flex flex-col items-start gap-3 px-5.5 pt-5 pb-6 ${value === "assistant" ? "min-h-100 xl:min-h-0" : ""}`}
         >
           {value === "assistant" ? (
-            listId ? <ListAssistant listId={listId} chat={chat} /> : <AssistantChat chat={chat} />
+            listId ? (
+              <ListAssistant listId={listId} chat={chat} inputRef={chatInputRef} />
+            ) : (
+              <AssistantChat chat={chat} inputRef={chatInputRef} />
+            )
           ) : value === "people" && listId ? (
             <PeoplePanel listId={listId} />
+          ) : value === "activity" && !listId ? (
+            <ActivityPanel />
           ) : (
             <>
               <h2 className="text-xl font-extrabold">{label}</h2>
@@ -52,8 +67,16 @@ export function RightPanel({ tab, onTabChange, chat }: RightPanelProps) {
   )
 }
 
+type ListAssistantProps = {
+  listId: string
+  chat: AssistantChatState
+  inputRef?: RefObject<HTMLTextAreaElement | null>
+}
+
 // On an empty list the chat starts with "Need a hand filling it?".
-function ListAssistant({ listId, chat }: { listId: string; chat: AssistantChatState }) {
+function ListAssistant({ listId, chat, inputRef }: ListAssistantProps) {
   const { data: list } = useList(listId) // already in the cache: the list page loaded it
-  return <AssistantChat chat={chat} emptyListTitle={list?.items.length === 0 ? list.title : undefined} />
+  return (
+    <AssistantChat chat={chat} inputRef={inputRef} emptyListTitle={list?.items.length === 0 ? list.title : undefined} />
+  )
 }

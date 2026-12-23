@@ -584,6 +584,27 @@ One message can run several tools. If the model fails after the second tool, the
 
 </details>
 
+<details>
+<summary><b>96. How does the layout know the screen is wide, and why not only CSS?</b></summary>
+
+`useMediaQuery` with `useSyncExternalStore`: it subscribes to `matchMedia`'s change event and reads `.matches`. The browser owns the value, so React does not keep its own copy that could lag behind. CSS alone could hide the panel, but the drawer and the panel would both hold a chat box, and the Assistant button has to do something different (open the drawer or focus the panel), which is logic, not style.
+
+</details>
+
+<details>
+<summary><b>97. Every list opens on People, but a tab you pick stays while you are on that list. How, without a <code>useEffect</code>?</b></summary>
+
+The state is `{ path, tab }`. The tab counts only while `path` is the current path; otherwise it is People. Going to another list changes the path, so the old choice stops applying by itself. An effect that resets state on navigation would render the wrong tab once first, and it is one more thing to keep in step.
+
+</details>
+
+<details>
+<summary><b>98. Why is the drawer a non-modal dialog now?</b></summary>
+
+A modal dialog dims the page and closes on a click outside. For a chat you keep open while you look at your lists, that felt broken. Non-modal means no focus trap and the page stays usable. Radix still closes a non-modal dialog on an outside click, so `onInteractOutside` cancels that, and the X and Esc still close it.
+
+</details>
+
 ## Tests and CI
 
 <details>

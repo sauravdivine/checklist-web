@@ -6,5 +6,8 @@ export const PANEL_TABS = [
 
 export type PanelTab = (typeof PANEL_TABS)[number]["value"]
 
+// Home and Shared with me have no list to share, so no People tab.
+export const HOME_TABS = PANEL_TABS.filter((tab) => tab.value !== "people")
+
 // What AppLayout gives to the pages inside it, through <Outlet context>.
 export type LayoutContext = { openPanel: (tab: PanelTab) => void; openAssistant: () => void }

@@ -160,6 +160,7 @@ describe("assistant chat", () => {
 
     await userEvent.click(drawer.getByRole("button", { name: "Close assistant" }))
     await userEvent.click(screen.getAllByRole("link", { name: /Trip/ })[0])
+    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" })) // a list opens on People
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
     expect(panel.getByText("open trip")).toBeTruthy()
     expect(panel.getByText("Here is your list.")).toBeTruthy()
@@ -169,6 +170,7 @@ describe("assistant chat", () => {
     const sent = backend([reply("Added 8 items.", "c1", [{ name: "add_items", ok: true }])])
     window.history.replaceState(null, "", "/lists/trip")
     render(<App />)
+    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
 
     expect(await panel.findByText("Need a hand filling it?")).toBeTruthy()
@@ -177,17 +179,4 @@ describe("assistant chat", () => {
     expect(sent[0]).toEqual({ message: "Fill the list “Trip” with a packing list for 2 days" })
   })
 
-  it("Ask the assistant on the Today panel opens the drawer and sends", async () => {
-    const sent = backend([reply("Added milk to Trip.")])
-    window.history.replaceState(null, "", "/")
-    render(<App />)
-    const today = within(await screen.findByRole("complementary", { name: "Today" }))
-
-    await userEvent.type(today.getByRole("textbox", { name: "Ask the assistant" }), "add milk to Trip{Enter}")
-    const drawer = within(await screen.findByRole("dialog", { name: "Assistant" }))
-    expect(await drawer.findByText("Added milk to Trip.")).toBeTruthy()
-    expect(sent).toEqual([{ message: "add milk to Trip" }])
-    // The open drawer hides the rest of the page from screen readers, so find the box by its label.
-    expect((today.getByLabelText("Ask the assistant") as HTMLInputElement).value).toBe("")
-  })
 })

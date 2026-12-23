@@ -1,15 +1,10 @@
-// Made-up data from the design, so the placeholders show how the app will look.
-// Nothing here is real. Delete each part when the backend has it (BACKLOG.md B5, B14, B21).
-
-export const SAMPLE_TICKED_TODAY = 6
+// Made-up activity from the design, so the Activity tab on home shows how it will look.
+// Nothing here is real. Delete it when the backend has notifications (BACKLOG.md B14).
 
 // `colour` is the avatar colour, the same for one person everywhere.
 const PRIYA = { name: "Priya", colour: 1 }
 const RAHUL = { name: "Rahul", colour: 2 }
 const MEERA = { name: "Meera", colour: 3 }
-const ANITA = { name: "Anita", colour: 0 }
-
-export const SAMPLE_PEOPLE = [PRIYA, RAHUL, MEERA, ANITA]
 
 export const SAMPLE_ACTIVITY = [
   { person: PRIYA, text: 'ticked "Book beach-side hotel"', detail: "Goa trip packing · 2 min ago", tile: "bg-tile-lavender" },

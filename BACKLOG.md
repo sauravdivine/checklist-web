@@ -16,13 +16,12 @@ The app is built first with what the API has today. Each item here gets backend 
 | B8 | "Shared by Rahul" on home rows, avatars on home cards | Home cards and rows | The owner's name and the member names in `GET /lists` (today only `memberCount`) | Rows say "You and N" or "Shared with you", cards have no avatars. The list header has them (5a) | 5 |
 | B10 | "Assigned to Rahul" on an item | Home, checklist rows | An assignee on Item | Line left out | 4 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
-| B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
+| B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Home: sample rows marked "Sample data" (D68). Next to a list: placeholder | 6 |
 | B15 | Assistant, the rest: replies word by word with step rows, cards in the chat, confirm before sharing or deleting, recent actions, Undo, request pills during a chat, "Talking about <list>" | Right panel, drawer, assistant page | Streaming (backend 7c), share and delete tools with a confirm step, the open list sent with the message, a log of actions | Text chat works (D67) | 7 |
 | B16 | Attach a file and voice input in the assistant | Assistant page composer | Upload and speech support | Not built | 7 |
 | B17 | "Session ends soon" toast with "Stay signed in" | Toasts | Session expiry sent to the client, and a way to extend it (7 days absolute today) | Not built, sign in again after 7 days | 6 |
 | B18 | Search finds items in every list | Header, "Find a list or item" | A search endpoint | Search finds lists by title only, in the browser (D53) | 4 |
 | B19 | Pinned lists | Home, the three cards | A pin per user and list (for example on ListMember), and a route to set it | The three newest lists, titled "Newest lists" (D45) | 4 |
-| B21 | Today panel: "Ticked today", "Shared lists", people you share with | Home, wide screens | Counts for today, and the members of your lists (B5). Activity itself is B14 | Sample data, marked as such, and none on day one (D65). "Left to do" and "Shared lists" are real | 6 |
 | B20 | When a list was last changed, and sort "Recently changed" | Home, rows | Update the list's `updatedAt` when its items change (today only a rename does) | "Created today", newest first, the sort button is a placeholder | 4 |
 
 ## Frontend only (no backend needed)

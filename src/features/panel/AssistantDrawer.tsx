@@ -13,14 +13,16 @@ type AssistantDrawerProps = {
   chat: AssistantChatState
 }
 
-// The assistant on home and Shared with me. Design: design/home-o3-assistant.dc.html.
+// The assistant on home and Shared with me below 1280px. Design: design/home-o3-assistant.dc.html.
+// Not modal and no overlay (D68): it stays open while you use the page, until its X or Esc.
 export function AssistantDrawer({ open, onClose, container, returnFocusTo, chat }: AssistantDrawerProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null)
   return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+    <Dialog.Root modal={false} open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal container={container}>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-foreground/6 md:absolute" />
         <Dialog.Content
+          // A click or focus on the page behind does not close it. Without this a non-modal dialog still would.
+          onInteractOutside={(event) => event.preventDefault()}
           // Opened to type something, so start in the message box, not on the close button.
           onOpenAutoFocus={(event) => {
             event.preventDefault()

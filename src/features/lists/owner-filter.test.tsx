@@ -1,5 +1,5 @@
 import { StrictMode } from "react"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -152,13 +152,4 @@ describe("the Shared with me page", () => {
     expect(window.location.pathname).toBe("/lists/Groceries")
     expect(await screen.findByRole("tab", { name: "People", selected: true })).toBeTruthy()
   })
-})
-
-it("counts the shared lists on the Today panel, both ways", async () => {
-  backend()
-  openApp("/")
-  const today = await screen.findByRole("complementary", { name: "Today" })
-  const shared = within(today).getByText("Shared lists").parentElement!
-  // Goa trip (shared with me) and Chores (I shared it)
-  await waitFor(() => expect(shared.textContent).toBe("Shared lists2"))
 })

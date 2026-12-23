@@ -207,13 +207,20 @@ File: `src/routes/AppLayout.tsx`
 
 `AppLayout` is the frame: side menu, top bar, assistant. React Router puts the page in its `<Outlet>`. The frame stays when the page changes, so it also holds the state of the assistant.
 
-- **Home** (`/`): three newest lists as cards, then all lists as rows. From 1536 px also the Today panel.
-- **List** (`/lists/:id`): one list, with the Assistant, Activity and People tabs beside it.
+- **Home** (`/`) and Shared with me: three newest lists as cards, then all lists as rows. From 1280 px a panel on the right that is always there, with Assistant and Activity (D68).
+- **List** (`/lists/:id`): one list, with the Assistant, Activity and People tabs beside it. It opens on People, so sharing is one click away.
+- **Below 1280 px:** the list's panel sits under the list. On home the assistant is a drawer that stays open until its X or Esc.
 - **Phone:** one column, and the menu opens as a drawer.
+
+**The panel that is always there (D68).** The Today panel (`design/wide-3.dc.html`) was mostly sample data. The assistant was a drawer that closed when you clicked the page behind it, which looked broken. Now:
+- `useMediaQuery("(min-width: 1280px)")` decides between panel and drawer. The panel is rendered only when wide, not just hidden with CSS, so the chat is never on the page twice. The hook uses `useSyncExternalStore`: the browser owns the value, React only reads it, and a resize re-renders.
+- On wide home the Assistant buttons cannot close the panel. They switch to the Assistant tab and put the cursor in the box.
+- The drawer is a non-modal Radix dialog with no overlay, and `onInteractOutside` is cancelled, so a click on the page does not close it.
+- Every list opens on People. The picked tab is stored with the path it was picked on, like the drawer is stored with the page key. On another list the path no longer matches, so it is People again, with no effect to reset it.
 
 The first design showed every list as a card above the open list. That did not scale to many lists, so each list got its own page (D42).
 
-**Placeholders** (bell, filters, sort, Inbox) say "coming soon". Invented data is only in `sample-data.ts`, and the Today panel is marked "Sample data" (D46).
+**Placeholders** (bell, filters, sort, Inbox) say "coming soon". Invented data is only in `sample-activity.ts`, and the Activity tab on home is marked "Sample data" (D46).
 
 ---
 
@@ -291,7 +298,7 @@ Designs: `design/empty-states.dc.html`, `design/empty-list.dc.html`. One shared 
 | List page | 404 | "This list isn't here" with **Back to all lists** |
 | People tab | owner alone, no invites | "Only you are on this list" with **Share**, which moves the cursor to the email field |
 | Inbox | no invites | "You're all caught up" |
-| Today panel | no lists | 0 ticked, no "Sample data" badge, "No activity yet" instead of the sample rows |
+| Activity tab on home | no lists | no "Sample data" badge, "No activity yet" instead of the sample rows |
 
 How the pieces work:
 - **Starter chips** create the list with the normal `useCreateList` hook and then open it (`onSuccess` → `navigate`). Nothing new on the server.
@@ -562,7 +569,7 @@ meanwhile: the tools changed the database → item.created on the live stream �
 - `role="log"` on the messages and `role="status"` on the thinking dots, so screen readers hear the replies.
 - Opening the drawer puts the cursor in the message box, not on the close button.
 
-**Starts.** First open: "What should we do?" with two requests. An empty list: "Need a hand filling it?". The server does not know which list is open, so the button keeps the design's text "Fill this with…", but the message names the list. The Today panel's "Ask the assistant" opens the drawer and sends.
+**Starts.** First open: "What should we do?" with two requests. An empty list: "Need a hand filling it?". The server does not know which list is open, so the button keeps the design's text "Fill this with…", but the message names the list. On wide screens the chat is always on screen on home (D68).
 
 **Not built yet (D67):** streaming word by word (7b), cards in the chat, the confirm card for sharing and deleting, "Recent actions" and Undo, attach and voice.
 
