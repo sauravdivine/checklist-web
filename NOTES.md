@@ -17,11 +17,13 @@ How each feature of this app works, and why it is built that way. Written to be 
 6. [The optimistic tick](#6-the-optimistic-tick)
 7. [Page layout](#7-page-layout)
 8. [Light, dark and frosted glass](#8-light-dark-and-frosted-glass)
-9. [Search and filters](#9-search-and-filters)
+9. [Search, filters and empty screens](#9-search-filters-and-empty-screens)
 10. [Rename and delete](#10-rename-and-delete)
 11. [Sharing: the People tab](#11-sharing-the-people-tab)
-12. [Tests and CI](#12-tests-and-ci)
-13. [Bugs worth talking about](#13-bugs-worth-talking-about)
+12. [Live updates](#12-live-updates)
+13. [The assistant chat](#13-the-assistant-chat)
+14. [Tests and CI](#14-tests-and-ci)
+15. [Bugs worth talking about](#15-bugs-worth-talking-about)
 
 ---
 
@@ -524,7 +526,49 @@ log out → AppLayout unmounts → abort() → the stream closes
 
 ---
 
-## 13. Tests and CI
+## 13. The assistant chat
+
+Files: `src/features/assistant/useAssistantChat.ts` (the hook), `src/features/assistant/AssistantChat.tsx` (the chat), `src/features/assistant/types.ts`.
+Contract: "Assistant chat" in `../checklist-api/docs/frontend-handoff.md`. Backend: an AI model on Amazon Bedrock with tools that call the lists and items services as the signed-in user.
+
+```
+type "add milk to Groceries", Enter
+  → the user bubble appears, "thinking" dots
+  → POST /assistant/chat { message, conversationId? }
+      server: model → tool → model → … → final text   (a few seconds)
+  → 200 { conversationId, reply, toolCalls }
+  → the reply bubble and a chip ("✓ Added items")
+meanwhile: the tools changed the database → item.created on the live stream → the list updates by itself
+```
+
+**One chat, kept in `AppLayout`.** The chat is the same in the home drawer and in the list page's Assistant tab. The hook is called in the layout, which stays mounted while you move between pages, so going from home to a list keeps the conversation. Kept inside the component, it would be lost every time the drawer closes or the page changes. A page reload starts a new chat: the server keeps the history in memory only.
+
+**The server keeps the history, the browser sends one message.** The browser sends only the new message and the `conversationId`. If the browser sent the whole history, a user could write fake tool results into it. The server forgets a conversation after 30 minutes idle or on a restart. It then answers with a new id, and the chat says "This is a new conversation".
+
+**No cache update from the reply.** The tools run through the same services as the REST API, so they send the same live events (D66). The chat does nothing with the lists cache. The live stream applies the change like anyone else's.
+
+**`useMutation` for the request, `useState` for the messages.** Sending is a mutation: it changes data, and it is not cached. The mutation gives `isPending`, `error`, `variables` (the last message, used for Try again) and `reset`. The messages are UI state, so they are in `useState`.
+
+**One request at a time.** While a reply is pending, Send is disabled. You can still type. Two turns of the same conversation at once would mix up the server's history.
+
+**New chat while a reply is on its way.** `reset()` clears the pending state at once, but the request still finishes and its `onSuccess` still runs. So every request carries a chat number, and a reply for an older chat is dropped.
+
+**Errors.** The card from the design, with Try again. Try again sends the same message again, without a second bubble. The server may have run some tools before failing, and they are not undone, so the text says "some changes may already be made". The design's "Nothing was changed" would not always be true. 429 (rate limit, coming in the backend) and 400 have their own words.
+
+**Small things.**
+- Enter sends, Shift+Enter is a new line, but not while an input method is still composing a word (`isComposing`, for Japanese or Hindi keyboards).
+- The box grows with the text (`field-sizing: content`) and is capped at 2,000 characters like the server.
+- The model writes Markdown. Only `**bold**` becomes `<strong>`, built as React elements, never `innerHTML`.
+- `role="log"` on the messages and `role="status"` on the thinking dots, so screen readers hear the replies.
+- Opening the drawer puts the cursor in the message box, not on the close button.
+
+**Starts.** First open: "What should we do?" with two requests. An empty list: "Need a hand filling it?". The server does not know which list is open, so the button keeps the design's text "Fill this with…", but the message names the list. The Today panel's "Ask the assistant" opens the drawer and sends.
+
+**Not built yet (D67):** streaming word by word (7b), cards in the chat, the confirm card for sharing and deleting, "Recent actions" and Undo, attach and voice.
+
+---
+
+## 14. Tests and CI
 
 **Tests** run the real `App` and fake only `fetch` (D31). They click and type like a user, so they cover routes, hooks and components together, and survive a rewrite of the inside. Small pure functions like `filterLists` have their own tests.
 
@@ -534,7 +578,7 @@ They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were check
 
 ---
 
-## 14. Bugs worth talking about
+## 15. Bugs worth talking about
 
 | Problem | Cause | Fix |
 | --- | --- | --- |
@@ -542,4 +586,5 @@ They cannot see CSS: jsdom has no layout. Hover, blur and focus rings were check
 | Glass style: no keyboard focus ring | The glass edge and the ring both use `box-shadow`, and only one rule wins | Combine both in one rule (D52) |
 | "You have been signed out" never showed | Two places redirected after log out, and the wrong one was first | One place decides each redirect (D25) |
 | After deleting a list, my own tab said "This list was deleted." | The event came after the delete's answer, but before React drew home. The hook read the page from the last render, which still said the list | Read `window.location`, which `navigate()` changes at once. Found in Chrome only, jsdom draws too fast to show it (D66) |
+| The assistant's replies showed `**Test**` with stars | The model answers in Markdown | Turn only `**bold**` into `<strong>`, as React elements. Found in Chrome with the real model (D67) |
 | Quick ticks disappeared when one failed | The undo restored a full copy of the list | Undo only the item that failed (D40) |

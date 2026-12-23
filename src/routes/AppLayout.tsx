@@ -5,6 +5,7 @@ import { Outlet, useLocation, useMatch } from "react-router"
 import { MobileMenu } from "@/components/MobileMenu"
 import { SideMenu } from "@/components/SideMenu"
 import { TopBar } from "@/components/TopBar"
+import { useAssistantChat } from "@/features/assistant/useAssistantChat"
 import { useLiveUpdates } from "@/features/live/useLiveUpdates"
 import { AssistantDrawer } from "@/features/panel/AssistantDrawer"
 import type { LayoutContext, PanelTab } from "@/features/panel/panel-tabs"
@@ -17,6 +18,7 @@ import { TodayPanel } from "@/features/today/TodayPanel"
 // it is a drawer, and on home from 1536px the Today panel is on the right.
 export function AppLayout() {
   useLiveUpdates() // here because the layout lives exactly as long as someone is signed in
+  const chat = useAssistantChat() // here so the drawer and the list tab share one chat, kept between pages
   const onHome = useMatch("/") !== null
   const onList = useMatch("/lists/:listId") !== null
   const { key: pageKey } = useLocation()
@@ -74,7 +76,12 @@ export function AppLayout() {
                 aria-label="Today"
                 className="w-100 flex-none overflow-y-auto border-l bg-muted/30 [scrollbar-width:thin] max-2xl:hidden"
               >
-                <TodayPanel />
+                <TodayPanel
+                  onAsk={(message) => {
+                    openAssistant()
+                    chat.send(message)
+                  }}
+                />
               </aside>
             )}
             {onList && tab && (
@@ -83,7 +90,7 @@ export function AppLayout() {
                 aria-label="List panel"
                 className="flex-none border-t [scrollbar-width:thin] xl:w-90 xl:overflow-y-auto xl:border-t-0 xl:border-l"
               >
-                <RightPanel tab={tab} onTabChange={setTab} />
+                <RightPanel tab={tab} onTabChange={setTab} chat={chat} />
               </aside>
             )}
           </div>
@@ -92,6 +99,7 @@ export function AppLayout() {
             onClose={closeAssistant}
             container={pageArea}
             returnFocusTo={assistantButtonRef}
+            chat={chat}
           />
         </div>
       </div>
