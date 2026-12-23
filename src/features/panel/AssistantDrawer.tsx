@@ -1,23 +1,31 @@
-import type { RefObject } from "react"
+import { useRef, type RefObject } from "react"
 import { Sparkles, X } from "lucide-react"
 import { Dialog } from "radix-ui"
 
-import { ComingSoon } from "@/features/panel/ComingSoon"
+import { AssistantChat } from "@/features/assistant/AssistantChat"
+import type { AssistantChatState } from "@/features/assistant/useAssistantChat"
 
 type AssistantDrawerProps = {
   open: boolean
   onClose: () => void
   container: HTMLElement | null // the area it covers, so the side menu stays visible
   returnFocusTo: RefObject<HTMLElement | null>
+  chat: AssistantChatState
 }
 
-// The assistant on home. Design: design/home-o3-assistant.dc.html. The chat waits on the backend (BACKLOG.md B15).
-export function AssistantDrawer({ open, onClose, container, returnFocusTo }: AssistantDrawerProps) {
+// The assistant on home and Shared with me. Design: design/home-o3-assistant.dc.html.
+export function AssistantDrawer({ open, onClose, container, returnFocusTo, chat }: AssistantDrawerProps) {
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal container={container}>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-primary-foreground/6 md:absolute" />
         <Dialog.Content
+          // Opened to type something, so start in the message box, not on the close button.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault()
+            inputRef.current?.focus()
+          }}
           // Opened from the phone menu, the clicked button is gone by now, so focus would be lost.
           onCloseAutoFocus={(event) => {
             event.preventDefault()
@@ -40,7 +48,7 @@ export function AssistantDrawer({ open, onClose, container, returnFocusTo }: Ass
               <X aria-hidden="true" className="size-4" />
             </Dialog.Close>
           </div>
-          <ComingSoon text="Make lists, tick items and share them in plain words." />
+          <AssistantChat chat={chat} inputRef={inputRef} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

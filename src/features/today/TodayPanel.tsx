@@ -1,8 +1,10 @@
+import { useState } from "react"
 import { Bell, Send, Sparkles } from "lucide-react"
 
 import { EmptyState } from "@/components/EmptyState"
 import { PersonAvatar } from "@/components/PersonAvatar"
 import { Button } from "@/components/ui/button"
+import { MAX_MESSAGE_LENGTH } from "@/features/assistant/useAssistantChat"
 import { useLists } from "@/features/lists/queries"
 import {
   SAMPLE_ACTIVITY,
@@ -13,8 +15,10 @@ import { comingSoon } from "@/lib/coming-soon"
 
 // Right of home on wide screens. Design: design/wide-3.dc.html
 // "Left to do" and "Shared lists" are real. The rest is sample data, and says so (BACKLOG.md B21).
-export function TodayPanel() {
+// onAsk: opens the assistant drawer and sends the message there.
+export function TodayPanel({ onAsk }: { onAsk: (message: string) => void }) {
   const { data: lists } = useLists()
+  const [question, setQuestion] = useState("")
   const leftToDo = lists?.reduce((sum, list) => sum + list.itemCount - list.doneCount, 0)
   // Shared both ways: lists I shared with others, and lists others shared with me. memberCount includes the owner.
   const sharedLists = lists?.filter((list) => list.memberCount > 1).length
@@ -87,7 +91,9 @@ export function TodayPanel() {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          comingSoon("The assistant")
+          if (!question.trim()) return
+          onAsk(question)
+          setQuestion("")
         }}
         className="mt-auto flex flex-col gap-2.5 rounded-2xl bg-tile-lavender p-3.5"
       >
@@ -99,6 +105,9 @@ export function TodayPanel() {
           <input
             id="ask-assistant"
             autoComplete="off"
+            maxLength={MAX_MESSAGE_LENGTH}
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
             placeholder="Add milk to Weekly groceries"
             className="h-11 min-w-0 flex-1 rounded-md bg-background px-3.5 outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           />

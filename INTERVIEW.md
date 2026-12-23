@@ -540,6 +540,50 @@ Router state only survives an in-app redirect to sign in. The Register link does
 
 </details>
 
+## Assistant chat
+
+<details>
+<summary><b>90. Why is the chat state in the layout and not in the chat component?</b></summary>
+
+The same chat shows in the home drawer and in the list page's Assistant tab. Those are different components on different pages, and the drawer unmounts when it closes. `AppLayout` stays mounted while you move between pages, so state there survives. It is the same reason the drawer's open state is there.
+
+</details>
+
+<details>
+<summary><b>91. Why does the browser send only the new message, and not the whole history?</b></summary>
+
+The history includes the model's tool calls and their results. If the browser sent it, a user could edit it, for example invent a tool result that says a list belongs to them. The server keeps the history and the browser keeps only the `conversationId`. The server also decides the user from the access token, never from the message.
+
+</details>
+
+<details>
+<summary><b>92. The assistant created a list. How does home show it, when the chat code never touches the cache?</b></summary>
+
+The assistant's tools call the same backend services as the REST API, and those send live events. `list.created` arrives on the stream, and `applyEvent` adds it to the cache like a change from another person. One path for every change, so nothing can get out of step.
+
+</details>
+
+<details>
+<summary><b>93. Why <code>useMutation</code> for a chat message?</b></summary>
+
+It is a request that changes data and should not be cached or refetched. The mutation gives the pending and error state, `variables` for Try again, and `reset` for New chat. The messages themselves are UI state in `useState`, because the server does not give them back.
+
+</details>
+
+<details>
+<summary><b>94. The user clicks New chat while a reply is still on its way. What happens?</b></summary>
+
+`reset()` clears the pending state at once, but the request is not cancelled and its `onSuccess` still runs. Each request carries a chat number from a ref, which goes up on every New chat. A reply for an older number is dropped, so it never shows up in the new chat.
+
+</details>
+
+<details>
+<summary><b>95. Why does the error card say "some changes may already be made"?</b></summary>
+
+One message can run several tools. If the model fails after the second tool, the first change is already in the database, and the server does not undo it. "Nothing was changed" would sometimes be false. Making it truly all-or-nothing would need a database transaction around the whole turn, including slow model calls, which is a bad idea.
+
+</details>
+
 ## Tests and CI
 
 <details>

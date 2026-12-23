@@ -228,7 +228,7 @@ function OpenList({ listId }: { listId: string }) {
   )
 }
 
-// A list with no items. Design: design/empty-list.dc.html (the assistant's offer to fill it waits, BACKLOG.md B15).
+// A list with no items. Design: design/empty-list.dc.html (the assistant's offer to fill it is in the Assistant tab).
 function EmptyList() {
   return (
     <div className="flex min-h-60 flex-col items-center justify-center gap-2.5 rounded-3xl border-2 border-dashed p-6 text-center">

@@ -99,7 +99,6 @@ describe("placeholders", () => {
   it.each([
     ["button", "Sort: newest first", "Sorting lists: coming soon."],
     ["button", "See all", "Activity: coming soon."],
-    ["button", "Send", "The assistant: coming soon."],
   ])("%s %s says it is coming soon", async (role, name, message) => {
     openApp("/")
     await userEvent.click(await screen.findByRole(role, { name }))

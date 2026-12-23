@@ -17,7 +17,7 @@ The app is built first with what the API has today. Each item here gets backend 
 | B10 | "Assigned to Rahul" on an item | Home, checklist rows | An assignee on Item | Line left out | 4 |
 | B12 | People groups: Family, Trip crew (no longer in the new design) | Old left menu, "People" | Groups of people | Not built | 5 |
 | B14 | Activity tab, bell with unread notifications (not only invites), "Mark all read" | Right panel, left menu, header | Notifications: list, unread count, mark read (not planned yet) | Placeholder | 6 |
-| B15 | Assistant: chat, confirm before sharing, recent actions, Undo, suggested prompts | Right panel, assistant page | Assistant endpoint (not planned yet) | Not built | 7 |
+| B15 | Assistant, the rest: replies word by word with step rows, cards in the chat, confirm before sharing or deleting, recent actions, Undo, request pills during a chat, "Talking about <list>" | Right panel, drawer, assistant page | Streaming (backend 7c), share and delete tools with a confirm step, the open list sent with the message, a log of actions | Text chat works (D67) | 7 |
 | B16 | Attach a file and voice input in the assistant | Assistant page composer | Upload and speech support | Not built | 7 |
 | B17 | "Session ends soon" toast with "Stay signed in" | Toasts | Session expiry sent to the client, and a way to extend it (7 days absolute today) | Not built, sign in again after 7 days | 6 |
 | B18 | Search finds items in every list | Header, "Find a list or item" | A search endpoint | Search finds lists by title only, in the browser (D53) | 4 |
@@ -36,6 +36,7 @@ The app is built first with what the API has today. Each item here gets backend 
 
 | # | Feature | Done |
 | --- | --- | --- |
+| B23 | Assistant text chat in the drawer and the list tab: create lists, add and tick items in plain words | 2026-12-23 (D67) |
 | B13 | Live updates: ticks, items, renames, members and invites without a refresh, a toast when someone ticks | 2026-12-22 (D66) |
 | B11 | "Shared with me" page, chips All, Mine, Shared | 2026-12-22 (D64) |
 | B22 | Inbox of invites: bell and Inbox count, Accept, Decline | 2026-12-22 (D62) |
