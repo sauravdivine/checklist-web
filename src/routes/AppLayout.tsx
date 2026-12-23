@@ -8,30 +8,42 @@ import { TopBar } from "@/components/TopBar"
 import { useAssistantChat } from "@/features/assistant/useAssistantChat"
 import { useLiveUpdates } from "@/features/live/useLiveUpdates"
 import { AssistantDrawer } from "@/features/panel/AssistantDrawer"
-import type { LayoutContext, PanelTab } from "@/features/panel/panel-tabs"
+import { HOME_TABS, type LayoutContext, type PanelTab } from "@/features/panel/panel-tabs"
 import { RightPanel } from "@/features/panel/RightPanel"
-import { TodayPanel } from "@/features/today/TodayPanel"
+import { useMediaQuery } from "@/hooks/useMediaQuery"
 
 // The frame around every signed-in page: side menu, top bar and assistant. <Outlet> is the page.
 // Design: design/home-o3*.dc.html. From 768px the frame fills the screen and only the page scrolls.
-// Next to an open list the assistant is a tab of the right panel. On every other page (home, Shared with me)
-// it is a drawer, and on home from 1536px the Today panel is on the right.
+// From 1280px a panel is always on the right (D68). Next to a list: Assistant, Activity and People, opening on
+// People. On every other page (home, Shared with me): Assistant and Activity, and it cannot be closed.
+// Below 1280px the list's panel sits under the list, and on the other pages the assistant is a drawer.
 export function AppLayout() {
   useLiveUpdates() // here because the layout lives exactly as long as someone is signed in
   const chat = useAssistantChat() // here so the drawer and the list tab share one chat, kept between pages
   const onHome = useMatch("/") !== null
   const onList = useMatch("/lists/:listId") !== null
-  const { key: pageKey } = useLocation()
+  const wide = useMediaQuery("(min-width: 1280px)") // Tailwind's xl
+  const { key: pageKey, pathname } = useLocation()
   // The page the drawer was opened on, so going to another page closes it.
   const [drawerPage, setDrawerPage] = useState<string | null>(null)
-  const [tab, setTab] = useState<PanelTab | null>("assistant") // null: the panel is closed
+  const [homeTab, setHomeTab] = useState<PanelTab>("assistant")
+  // Every list opens with People. A tab picked on a list holds until you go to another list.
+  // null: the panel is closed. Kept with the path it was picked on, like the drawer, so no effect has to reset it.
+  const [listTab, setListTab] = useState<{ path: string; tab: PanelTab | null } | null>(null)
+  const tab = listTab?.path === pathname ? listTab.tab : "people"
   const [pageArea, setPageArea] = useState<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const assistantButtonRef = useRef<HTMLButtonElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const chatInputRef = useRef<HTMLTextAreaElement>(null)
 
-  const drawerOpen = !onList && drawerPage === pageKey
-  const assistantOpen = onList ? tab === "assistant" : drawerOpen
+  const homePanel = !onList && wide // always there, so the assistant button only goes to it
+  const drawerOpen = !onList && !wide && drawerPage === pageKey
+  const assistantOpen = onList ? tab === "assistant" : homePanel ? homeTab === "assistant" : drawerOpen
+
+  function setTab(next: PanelTab | null) {
+    setListTab({ path: pathname, tab: next })
+  }
 
   function openPanel(next: PanelTab) {
     flushSync(() => setTab(next)) // the panel must exist before we can scroll to it
@@ -40,7 +52,9 @@ export function AppLayout() {
 
   function openAssistant() {
     if (onList) openPanel("assistant")
-    else setDrawerPage(pageKey)
+    else if (homePanel) flushSync(() => setHomeTab("assistant"))
+    else return setDrawerPage(pageKey) // the drawer puts the cursor in the box itself
+    chatInputRef.current?.focus()
   }
 
   function closeAssistant() {
@@ -64,24 +78,19 @@ export function AppLayout() {
               <div className="mx-auto flex w-full max-w-260 grow flex-col gap-4.5">
                 <TopBar
                   assistantOpen={assistantOpen}
-                  onToggleAssistant={assistantOpen ? closeAssistant : openAssistant}
+                  onToggleAssistant={assistantOpen && !homePanel ? closeAssistant : openAssistant}
                   assistantButtonRef={assistantButtonRef}
                   searchRef={searchRef}
                 />
                 <Outlet context={{ openPanel, openAssistant } satisfies LayoutContext} />
               </div>
             </main>
-            {onHome && (
+            {homePanel && (
               <aside
-                aria-label="Today"
-                className="w-100 flex-none overflow-y-auto border-l bg-muted/30 [scrollbar-width:thin] max-2xl:hidden"
+                aria-label="Assistant and activity"
+                className="w-90 flex-none overflow-y-auto border-l [scrollbar-width:thin]"
               >
-                <TodayPanel
-                  onAsk={(message) => {
-                    openAssistant()
-                    chat.send(message)
-                  }}
-                />
+                <RightPanel tabs={HOME_TABS} tab={homeTab} onTabChange={setHomeTab} chat={chat} chatInputRef={chatInputRef} />
               </aside>
             )}
             {onList && tab && (
@@ -90,7 +99,7 @@ export function AppLayout() {
                 aria-label="List panel"
                 className="flex-none border-t [scrollbar-width:thin] xl:w-90 xl:overflow-y-auto xl:border-t-0 xl:border-l"
               >
-                <RightPanel tab={tab} onTabChange={setTab} chat={chat} />
+                <RightPanel tab={tab} onTabChange={setTab} chat={chat} chatInputRef={chatInputRef} />
               </aside>
             )}
           </div>

@@ -12,7 +12,7 @@ Build the app to match them. They are the source of truth for layout, spacing, s
 | `home-o3-assistant-dark.dc.html`, `home-o3-list-dark.dc.html`, `wide-3-dark.dc.html` | Assistant drawer, list page and wide Today panel in dark | Same layouts as the light files, in Warm graphite. |
 | `home-o3-assistant.dc.html` | **Home with the assistant open** | The assistant is a 400 px drawer over the page. The side menu stays visible. |
 | `home-o3-list.dc.html` | **List page (light)** | Breadcrumb, coloured header with progress and Share, the items, and a right panel with tabs Assistant, Activity, People. |
-| `wide-3.dc.html` | **Home on a wide screen (light)** | Adds the Today panel on the right: three counts, recent activity, people, "Ask the assistant". Page content is at most 1040 px wide. Boards "Wide screen 1" and "2" on the canvas are not used. |
+| `wide-3.dc.html` | **Not used since 2026-12-23 (DECISIONS.md D68).** Home on a wide screen (light) | Adds the Today panel on the right: three counts, recent activity, people, "Ask the assistant". Page content is at most 1040 px wide. Boards "Wide screen 1" and "2" on the canvas are not used. |
 | `Colorful.dc.html` | First app design (light), **replaced** by the `home-o3` files on 2026-12-20 | Keep only for the content of the Activity and Share tabs, which the new files do not show. |
 | `colorful-login.dc.html` | Sign in (light) | Email or username plus password, Google button, forgot password, create account link. |
 | `colorful-states.dc.html` | Dialogs and toasts (light) | Three confirm dialogs (log out, delete list, remove person), four toasts (success, error, info, warning). |

@@ -32,6 +32,8 @@ function backend(lists: ListDetail[]) {
     const [method, path] = route.split(" ")
     if (path === "/auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (path === "/auth/me") return { status: 200, body: user }
+    // A list opens on the People tab, which asks for the list's invites
+    if (method === "GET" && path.endsWith("/invites")) return { status: 200, body: [] }
     if (method !== "GET" && server.failing) return errorReply(500, "Internal server error")
 
     const [, , listId, , itemId] = path.split("/")
@@ -104,7 +106,9 @@ const tick = async (title: string) =>
 const goHome = () => userEvent.click(screen.getAllByRole("link", { name: "All lists" })[0])
 const card = (name: RegExp) => screen.findByRole("link", { name })
 const isDone = (title: string) => screen.queryByRole("button", { name: `Mark as not done: ${title}` }) !== null
-const gets = (requests: { route: string }[]) => requests.filter((request) => request.route.startsWith("GET /lists"))
+// The lists and the open list. Not the open People tab's invites, which refresh with the list (same key prefix).
+const gets = (requests: { route: string }[]) =>
+  requests.filter((request) => request.route.startsWith("GET /lists") && !request.route.endsWith("/invites"))
 
 beforeEach(() => setAccessToken(null))
 

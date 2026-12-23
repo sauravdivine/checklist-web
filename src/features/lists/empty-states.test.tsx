@@ -73,9 +73,17 @@ describe("home with no lists", () => {
     expect(screen.getByText("Let's make your first list")).toBeTruthy()
     expect(screen.getAllByRole("button", { name: "New list" })).toHaveLength(1)
     expect(within(screen.getByRole("list", { name: "How it works" })).getAllByRole("listitem")).toHaveLength(3)
-    const today = screen.getByRole("complementary", { name: "Today" })
-    expect(within(today).getByText("No activity yet")).toBeTruthy()
-    expect(within(today).queryByText("Sample data")).toBeNull()
+  })
+
+  it("on a wide screen the Activity tab has no sample data on day one", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+    backend([])
+    openApp("/")
+    const panel = within(await screen.findByRole("complementary", { name: "Assistant and activity" }))
+    await userEvent.click(panel.getByRole("tab", { name: "Activity" }))
+
+    expect(await panel.findByText("No activity yet")).toBeTruthy()
+    expect(panel.queryByText("Sample data")).toBeNull()
   })
 
   it("a starter list is made with one click and opens", async () => {
@@ -142,8 +150,7 @@ describe("a list page", () => {
   it("People tab when only you are on it: says so, and Share goes to the email box", async () => {
     backend([makeList("Trip")])
     openApp("/lists/Trip")
-    await userEvent.click(await screen.findByRole("button", { name: "Share" }))
-    const panel = await screen.findByRole("tabpanel", { name: "People" })
+    const panel = await screen.findByRole("tabpanel", { name: "People" }) // a list opens on People
 
     expect(await within(panel).findByText("Only you are on this list")).toBeTruthy()
     await userEvent.click(within(panel).getByRole("button", { name: "Share" }))

@@ -40,21 +40,65 @@ describe("assistant on home", () => {
     await userEvent.click(screen.getByRole("button", { name: "Close assistant" }))
     expect(screen.queryByRole("dialog")).toBeNull()
   })
+
+  it("stays open when you click the page behind it", async () => {
+    openApp("/")
+    await userEvent.click((await assistantButton())[1])
+    await screen.findByRole("dialog", { name: "Assistant" })
+
+    await userEvent.click(screen.getByText("Hello Sam!"))
+    expect(screen.getByRole("dialog", { name: "Assistant" })).toBeTruthy()
+    await userEvent.keyboard("{Escape}") // Esc and the X still close it
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+})
+
+// From 1280px. jsdom has no matchMedia, so these tests say the screen is wide.
+describe("home on a wide screen", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+  })
+
+  it("always shows the assistant in a panel; the Assistant buttons only put the cursor in it", async () => {
+    openApp("/")
+    const panel = within(await screen.findByRole("complementary", { name: "Assistant and activity" }))
+    expect(panel.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+    expect(panel.queryByRole("tab", { name: "People" })).toBeNull()
+
+    await userEvent.click(panel.getByRole("tab", { name: "Activity" }))
+    expect(panel.getByText("Recent activity")).toBeTruthy()
+    expect(panel.getByText("Sample data")).toBeTruthy()
+
+    for (const button of await assistantButton()) {
+      await userEvent.click(button)
+      expect(screen.queryByRole("dialog")).toBeNull()
+      expect(panel.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+      expect(document.activeElement).toBe(panel.getByRole("textbox", { name: "Message the assistant" }))
+    }
+  })
+
+  it("a list has its own panel, opening on People", async () => {
+    openApp("/lists/trip")
+    await screen.findByRole("heading", { name: "Trip" })
+    expect(screen.queryByRole("complementary", { name: "Assistant and activity" })).toBeNull()
+    expect(screen.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+  })
 })
 
 describe("panel next to a list", () => {
-  it("starts on the assistant, and the top bar button closes and opens it", async () => {
+  it("starts on People, and the top bar button opens the assistant, then closes the panel", async () => {
     openApp("/lists/trip")
     await screen.findByRole("heading", { name: "Trip" })
-    expect(screen.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+    expect(screen.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
 
     const topBar = (await assistantButton())[1]
     await userEvent.click(topBar)
-    expect(screen.queryByRole("tablist")).toBeNull()
-    expect(topBar.getAttribute("aria-expanded")).toBe("false")
+    expect(screen.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message the assistant" }))
 
     await userEvent.click(topBar)
-    expect(screen.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+    expect(screen.queryByRole("tablist")).toBeNull()
+    expect(topBar.getAttribute("aria-expanded")).toBe("false")
   })
 
   it("Share opens the People tab, also when the panel is closed", async () => {
@@ -98,18 +142,11 @@ describe("phone menu", () => {
 describe("placeholders", () => {
   it.each([
     ["button", "Sort: newest first", "Sorting lists: coming soon."],
-    ["button", "See all", "Activity: coming soon."],
   ])("%s %s says it is coming soon", async (role, name, message) => {
     openApp("/")
     await userEvent.click(await screen.findByRole(role, { name }))
     expect(await screen.findByText(message)).toBeTruthy()
   })
-})
-
-it("counts what is left to do from the real lists", async () => {
-  openApp("/")
-  const today = within(await screen.findByRole("complementary", { name: "Today" }))
-  await waitFor(() => expect(today.getByText("Left to do").nextSibling?.textContent).toBe("3"))
 })
 
 it("switches the theme from the side menu, with the mouse and the arrow keys", async () => {

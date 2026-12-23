@@ -424,7 +424,7 @@ Replace the simple home page with the full layout from `design/Colorful.dc.html`
 - Claude: the card, avatar stack and progress bar components from the design, the tile colours, review.
 - Done when light and dark both match the Colorful boards.
 
-**Redesigned on 2026-12-20** (`design/home-o3*.dc.html`). Routes: `/` is the overview (three cards, then every list as a row), `/lists/:id` is one list. `AppLayout` holds the side menu, the top bar and the assistant: a drawer on home, a tab of the right panel next to a list. The tabs are now Assistant, Activity and People. From 1536 px home also shows the Today panel (`design/wide-3.dc.html`). Parts without a backend are placeholders: they call `comingSoon()` or use `src/features/today/sample-data.ts`.
+**Redesigned on 2026-12-20** (`design/home-o3*.dc.html`). Routes: `/` is the overview (three cards, then every list as a row), `/lists/:id` is one list. `AppLayout` holds the side menu, the top bar and the assistant: a drawer on home, a tab of the right panel next to a list. The tabs are now Assistant, Activity and People. ~~From 1536 px home also shows the Today panel (`design/wide-3.dc.html`).~~ Changed 2026-12-23 (D68): no Today panel; from 1280 px home has an always-visible panel with Assistant and Activity, and a list's panel opens on People. Parts without a backend are placeholders: they call `comingSoon()` or use `src/features/panel/sample-activity.ts`.
 
 ### Step 4. Lists and items from the API
 
@@ -486,6 +486,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Filters and Shared with me (`feat/list-filters`)
 - [x] Empty screens (`feat/empty-states`)
 - [x] Step 6a: Live updates (`feat/live-updates`)
+- [x] Home panel: assistant always on screen from 1280 px, Activity with sample rows, lists open on People, no Today panel (`feat/home-panel`)
 - [ ] Step 6b: Activity tab and notifications (no backend yet)
 - [ ] Step 7: Assistant chat
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
@@ -496,6 +497,7 @@ Who did what (fill in as each step ends):
 | Step | Owner wrote | Claude wrote | Interview questions to be ready for |
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
+| Home panel | The new layout: assistant always on screen, Activity on home, People first in a list, no Today panel, a drawer that stays open. | `useMediaQuery`, the home panel, the path-keyed list tab, the non-modal drawer, `ActivityPanel`, tests, notes. | How does the layout know the screen is wide? How does a list open on People without an effect? Why a non-modal drawer? |
 | 7a Assistant chat | Asked Claude to write it, including the hook. | `useAssistantChat`, `AssistantChat`, drawer and tab wiring, Today's "Ask the assistant", tests, notes. | Why is the chat state in the layout? Why does the browser send only the new message? How does home show the new list when the chat never touches the cache? What happens on New chat during a reply? |
 | 6a Live updates | Asked Claude to write the SSE hook and explain it. | `runLiveUpdates`, `useLiveUpdates`, `applyEvent`, the in-flight tick guard, toast, leaving a gone list, the fake stream for tests, tests, notes. | Why not `EventSource`? Why your own loop? Why open first, then refetch? How does a late event of your own tick not undo a newer click? |
 | Empty screens | Added the empty-state designs, asked Claude to build them. | `EmptyState`, empty home with starters, empty list, All done, not found, People alone, empty inbox, Today day one, tests, notes. | Why focus with a ref and not state? Why `autoFocus` only on an empty list? How does a page open the layout's drawer? |
