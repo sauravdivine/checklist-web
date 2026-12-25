@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react"
 import { Check, CircleAlert, RefreshCw, Send, Sparkles, SquarePen } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { ConfirmCard } from "@/features/assistant/ConfirmCard"
 import type { ChatMessage, Suggestion, ToolCall } from "@/features/assistant/types"
 import { MAX_MESSAGE_LENGTH, type AssistantChatState } from "@/features/assistant/useAssistantChat"
 import { ApiError } from "@/lib/api"
@@ -16,9 +17,9 @@ type AssistantChatProps = {
 // The chat, in the home drawer and in the list page's Assistant tab.
 // Designs: design/home-o3-assistant.dc.html (bubbles, action chip, composer), design/empty-states.dc.html
 // ("Assistant, first open"), design/empty-list.dc.html (the tab on an empty list) and the error card of
-// design/colorful-assistant-states.dc.html. Text only: no cards in the chat, no share or delete (PLAN.md step 7).
+// design/colorful-assistant-states.dc.html, with the confirm card for a share or delete the assistant proposed.
 export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatProps) {
-  const { messages, pending, error, send, retry, newChat } = chat
+  const { messages, pending, error, send, retry, newChat, actionStates } = chat
   const [text, setText] = useState("")
   const scrollRef = useRef<HTMLDivElement>(null)
   const started = messages.length > 0
@@ -27,7 +28,7 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
   useEffect(() => {
     const box = scrollRef.current
     if (box) box.scrollTop = box.scrollHeight
-  }, [messages.length, pending, error])
+  }, [messages.length, pending, error, actionStates])
 
   function submit(message: string) {
     if (pending || !message.trim()) return
@@ -60,7 +61,7 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
         {/* log: a screen reader reads each new reply as it is added */}
         <div role="log" aria-label="Conversation" className="flex flex-col gap-2.5 empty:hidden">
           {messages.map((message) => (
-            <Message key={message.id} message={message} />
+            <Message key={message.id} message={message} chat={chat} />
           ))}
         </div>
 
@@ -100,11 +101,12 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
   )
 }
 
-// Design: design/empty-states.dc.html, "Assistant, first open". The design's third request (share a list)
-// is left out: the assistant cannot share yet.
+// Design: design/empty-states.dc.html, "Assistant, first open". Without a list called that, the assistant says so;
+// without an email, it asks for one (it shares only with an email the user wrote).
 const FIRST_OPEN: Suggestion[] = [
   { label: "Make a packing list for Goa", message: "Make a packing list for Goa" },
   { label: "What is left on my lists?", message: "What is left on my lists?" },
+  { label: "Share Weekly groceries with Priya", message: "Share Weekly groceries with Priya" },
 ]
 
 function FirstOpen({ onPick }: { onPick: (message: string) => void }) {
@@ -116,7 +118,7 @@ function FirstOpen({ onPick }: { onPick: (message: string) => void }) {
         </span>
         <div>
           <div className="font-extrabold">What should we do?</div>
-          <div className="text-xs text-muted-foreground">I can make lists, add items and tick them.</div>
+          <div className="text-xs text-muted-foreground">I can make lists, add items and share them.</div>
         </div>
       </div>
       <Suggestions items={FIRST_OPEN} onPick={onPick} className="text-[13px]" />
@@ -173,7 +175,7 @@ function Suggestions({ items, onPick, className = "" }: { items: Suggestion[]; o
 
 const BUBBLE = "max-w-[88%] rounded-2xl px-3.5 py-2.5 whitespace-pre-wrap wrap-anywhere"
 
-function Message({ message }: { message: ChatMessage }) {
+function Message({ message, chat }: { message: ChatMessage; chat: AssistantChatState }) {
   if (message.role === "notice") {
     return <p className="px-4 py-1 text-center text-xs text-muted-foreground">{message.text}</p>
   }
@@ -194,6 +196,15 @@ function Message({ message }: { message: ChatMessage }) {
       {message.toolCalls.map((call, index) => (
         <ActionChip key={index} call={call} />
       ))}
+      {message.actions.map((action) => (
+        <ConfirmCard
+          key={action.id}
+          action={action}
+          state={chat.actionStates[action.id]}
+          onConfirm={() => chat.confirmAction(action)}
+          onCancel={() => chat.cancelAction(action)}
+        />
+      ))}
     </>
   )
 }
@@ -205,7 +216,8 @@ function withBold(text: string) {
   return text.split(/\*\*(.+?)\*\*/g).map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part))
 }
 
-// What a tool did, in a few words. Reading tools (list_lists, get_list) change nothing, so they get no chip.
+// What a tool did, in a few words. Reading tools (list_lists, get_list) change nothing, so they get no chip. Nor do
+// share_list, delete_list and delete_item: they only propose, and their card shows it.
 // The backend sends only the tool name, not the list or the items, so the words stay general.
 const ACTIONS: Record<string, { done: string; failed: string; what: string }> = {
   create_list: { done: "Created", failed: "Could not create", what: "a list" },
