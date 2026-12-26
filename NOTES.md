@@ -606,6 +606,8 @@ next message: the server adds a note for the model ("the user confirmed… and i
 
 **Focus.** The clicked button disappears. The result line has `tabIndex={-1}` and gets the focus, only in the card that was clicked, so a keyboard user is not dropped to the top of the page. It is `role="status"`, so a screen reader reads it.
 
+**Long emails (D71).** An email has no spaces, so the browser breaks it where it can: after a `-`, or anywhere (".co" then "m" alone). The card draws it as two `inline-block` pieces, the name and the `@domain`. An inline-block is one box on the line, so the line breaks between the pieces first, before the `@`. A piece wider than the card still wraps inside (`max-w-full`), so nothing spills out. Copying gives the plain email, because the text itself is unchanged.
+
 **Caches.** Deletes need no code: `list.deleted` and `item.deleted` arrive on the stream, and the list page already leaves a deleted list. A new invite sends the owner no event, so a share marks `["lists", listId, "invites"]` as old. Today the People tab fetches again when it opens anyway, but this keeps it right if the two are ever on screen together.
 
 ### Streaming the reply (D70)
