@@ -626,6 +626,27 @@ The same chat is drawn in the home drawer and in a list's Assistant tab. State i
 
 </details>
 
+<details>
+<summary><b>102. Why must the chat request never be retried automatically, and what in your code makes sure it is not?</b></summary>
+
+It is a POST that runs tools: sent twice, it creates two lists or two invites. `fetch-event-source` resends by itself in two cases, both turned off: when the tab becomes visible again (`openWhenHidden: true`) and after an error (`onerror` rethrows). The only resend is mine, after a 401 that came before the stream started, because the server checks the token before anything runs. A connection that drops later gets no Try again at all: the server finishes the turn anyway.
+
+</details>
+
+<details>
+<summary><b>103. Why replace the streamed text with <code>done.reply</code> at the end, instead of keeping what was streamed?</b></summary>
+
+The streamed pieces include in-between text from earlier steps ("Let me look that up."), and the server adds endings it does not stream ("(reply cut short)"). `done.reply` is the server's final answer, the same as the JSON route. Replacing keeps the chat right and equal for both routes.
+
+</details>
+
+<details>
+<summary><b>104. How do you stop a screen reader from reading a streaming reply word by word?</b></summary>
+
+The finished messages are in a `role="log"` live region, which announces every addition. The bubble that is still being written sits outside it, marked `aria-busy`. When `done` arrives, the final message is added to the log once, so it is read once.
+
+</details>
+
 ## Tests and CI
 
 <details>

@@ -608,7 +608,39 @@ next message: the server adds a note for the model ("the user confirmed… and i
 
 **Caches.** Deletes need no code: `list.deleted` and `item.deleted` arrive on the stream, and the list page already leaves a deleted list. A new invite sends the owner no event, so a share marks `["lists", listId, "invites"]` as old. Today the People tab fetches again when it opens anyway, but this keeps it right if the two are ever on screen together.
 
-**Not built yet:** streaming word by word (7b), list cards in the chat, "Recent actions" and Undo, attach and voice.
+### Streaming the reply (D70)
+
+Files: `src/features/assistant/stream-chat.ts` (the request), the `live` part of `useAssistantChat.ts`, `LiveBubble` in `AssistantChat.tsx`.
+
+```
+Enter → POST /assistant/chat/stream  (same body as before)
+  thinking dots, until the first event
+  event: tool_start {name: "list_lists"}      → "◌ Looking up your lists…"
+  event: tool_done  {name, ok: true}          → "✓ Looked up your lists"
+  event: text       {text: "Marked **eggs"}   → added to the bubble
+  event: done       {conversationId, reply, toolCalls, pendingActions}
+     → the bubble goes, the final message comes: reply text, chips, confirm cards
+  (or event: error {message} → "The assistant failed", Try again)
+```
+
+**Why stream.** A turn takes a few seconds: the model calls a tool, reads the result, calls the next one. With the JSON route you only see dots. The stream shows what is happening ("Looking up your lists…", "Adding items…"), so the wait feels shorter and you can see it working. With Kimi the text itself arrives almost at once at the end; the steps are the visible progress.
+
+**The rule: never send a POST twice.** Every resend runs the tools again: two lists, two invites. Three things in `stream-chat.ts` make sure it never happens:
+- `openWhenHidden: true`. By default the library closes the request when the tab is hidden and opens it again (a new POST) when the tab is visible.
+- `onerror` rethrows. By default the library retries after an error, again a new POST.
+- The one resend is after a 401 that came before the stream started. The server checked the token first, so nothing ran. After the shared refresh it sends once more, and a second 401 is an error.
+
+**When the connection drops after the start** (no `done` and no `error`), the server finishes the turn anyway and saves it. So the chat says "Connection lost. The assistant may have finished anyway" with no Try again, and keeps the same `conversationId`. The changes arrive through the live updates. An `error` event is different: the server stopped, so Try again is offered, with the same warning as a 500.
+
+**The bubble being written** is a separate piece of state, `live: { steps, text }`, not a message. On `done` it is thrown away and the final message is added, in the same render. The final text is `done.reply`, not the streamed pieces: those can include in-between text ("Let me look that up.") and miss endings the server adds ("(reply cut short)"). So the chat ends up exactly as the JSON route would have shown it, and the step lines make way for the usual chips.
+
+**Screen readers.** The finished messages are in a `role="log"`, which reads every new piece. The bubble being written is outside it, with `aria-busy`, so it is not read word by word; the final message enters the log once.
+
+**Aborting.** The chat lives in the layout, so closing the drawer does nothing: the reply keeps coming and is there when it opens again. New chat aborts the request (and the chat number still drops anything late), and so does leaving the layout (log out). The server finishes the turn even after an abort.
+
+**Small things.** `tool_done` names the tool, not the step, so it ticks off the oldest running step with that name. While streaming, the text can end inside a bold part ("Marked **eg"); the last open `**` is hidden until it closes, so stars never flash.
+
+**Not built yet:** list cards in the chat, "Recent actions" and Undo, attach and voice.
 
 ---
 

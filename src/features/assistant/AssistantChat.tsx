@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
-import { Check, CircleAlert, RefreshCw, Send, Sparkles, SquarePen } from "lucide-react"
+import { Check, CircleAlert, RefreshCw, Send, Sparkles, SquarePen, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ConfirmCard } from "@/features/assistant/ConfirmCard"
-import type { ChatMessage, Suggestion, ToolCall } from "@/features/assistant/types"
+import { AssistantFailed, ConnectionLost } from "@/features/assistant/stream-chat"
+import type { ChatMessage, LiveReply, Step, Suggestion, ToolCall } from "@/features/assistant/types"
 import { MAX_MESSAGE_LENGTH, type AssistantChatState } from "@/features/assistant/useAssistantChat"
 import { ApiError } from "@/lib/api"
 
@@ -19,7 +20,7 @@ type AssistantChatProps = {
 // ("Assistant, first open"), design/empty-list.dc.html (the tab on an empty list) and the error card of
 // design/colorful-assistant-states.dc.html, with the confirm card for a share or delete the assistant proposed.
 export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatProps) {
-  const { messages, pending, error, send, retry, newChat, actionStates } = chat
+  const { messages, live, pending, error, send, retry, newChat, actionStates } = chat
   const [text, setText] = useState("")
   const scrollRef = useRef<HTMLDivElement>(null)
   const started = messages.length > 0
@@ -28,7 +29,7 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
   useEffect(() => {
     const box = scrollRef.current
     if (box) box.scrollTop = box.scrollHeight
-  }, [messages.length, pending, error, actionStates])
+  }, [messages.length, pending, error, actionStates, live])
 
   function submit(message: string) {
     if (pending || !message.trim()) return
@@ -65,7 +66,9 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
           ))}
         </div>
 
-        {pending && <Thinking />}
+        {/* Outside the log: a screen reader would read every piece of text as it arrives. The finished reply
+            goes into the log once, on `done`. */}
+        {pending && (live ? <LiveBubble reply={live} /> : <Thinking />)}
         {error && !pending && <ErrorCard error={error} onRetry={retry} />}
       </div>
 
@@ -240,6 +243,60 @@ function ActionChip({ call }: { call: ToolCall }) {
   )
 }
 
+// Design: "Working on it" in design/colorful-assistant-states.dc.html. A tick for a finished step, an orange ring
+// for the running one. The design's empty circles for the steps still to come are left out: the server does not
+// say what comes next. On `done` the final message takes its place, with the usual chips.
+function LiveBubble({ reply }: { reply: LiveReply }) {
+  return (
+    <div aria-busy="true" className={`${BUBBLE} flex flex-col gap-2.5 self-start rounded-bl-[4px] bg-tile-lavender`}>
+      <span className="sr-only">The assistant is working</span>
+      {reply.steps.length > 0 && (
+        <ul className="flex flex-col gap-2.5">
+          {reply.steps.map((step, index) => (
+            <StepLine key={index} step={step} />
+          ))}
+        </ul>
+      )}
+      {reply.text && <div>{withBold(withoutOpenBold(reply.text))}</div>}
+    </div>
+  )
+}
+
+// Mid-stream the text can end inside a bold part ("Marked **eg"). Hide that last, still open ** until the closing
+// one arrives, so the stars never flash on screen.
+function withoutOpenBold(text: string) {
+  const open = text.lastIndexOf("**")
+  const pairs = text.split("**").length - 1
+  return pairs % 2 === 1 ? text.slice(0, open) + text.slice(open + 2) : text
+}
+
+// What each tool does, while it runs, when it is done, and when it failed.
+const STEPS: Record<string, [doing: string, done: string, failed: string]> = {
+  list_lists: ["Looking up your lists…", "Looked up your lists", "Could not look up your lists"],
+  get_list: ["Reading the list…", "Read the list", "Could not read the list"],
+  create_list: ["Creating the list…", "Created the list", "Could not create the list"],
+  add_items: ["Adding items…", "Added items", "Could not add the items"],
+  set_item_done: ["Updating an item…", "Updated an item", "Could not update the item"],
+  share_list: ["Getting the share ready…", "Share ready for your OK", "Could not get the share ready"],
+  delete_list: ["Getting the delete ready…", "Delete ready for your OK", "Could not get the delete ready"],
+  delete_item: ["Getting the delete ready…", "Delete ready for your OK", "Could not get the delete ready"],
+}
+const OTHER_STEP: [string, string, string] = ["Working…", "Done a step", "A step failed"]
+
+function StepLine({ step }: { step: Step }) {
+  const [doing, done, failed] = STEPS[step.name] ?? OTHER_STEP
+  return (
+    <li className={`flex items-center gap-2.5 text-[13px] ${step.status === "running" ? "text-muted-foreground" : ""}`}>
+      {step.status === "running" && (
+        <span aria-hidden="true" className="size-4 flex-none rounded-full border-2 border-primary border-t-transparent motion-safe:animate-spin" />
+      )}
+      {step.status === "done" && <Check aria-hidden="true" strokeWidth={3} className="size-4 flex-none" />}
+      {step.status === "failed" && <X aria-hidden="true" strokeWidth={3} className="size-4 flex-none text-destructive-text" />}
+      {step.status === "running" ? doing : step.status === "done" ? done : failed}
+    </li>
+  )
+}
+
 function Thinking() {
   return (
     <div role="status" className="flex items-center gap-1.5 self-start rounded-2xl rounded-bl-[4px] bg-tile-lavender px-4 py-3.5">
@@ -259,6 +316,12 @@ function Thinking() {
 // The server may have run some tools before it failed (they are not undone), so the text does not promise
 // that nothing changed, unlike the design.
 function errorText(error: Error) {
+  if (error instanceof ConnectionLost) {
+    return { title: "Connection lost", body: "The assistant may have finished anyway. Check your lists before you ask again." }
+  }
+  if (error instanceof AssistantFailed) {
+    return { title: "The assistant failed", body: "Try again. Some changes may already be made, so look at your lists first." }
+  }
   if (!(error instanceof ApiError)) {
     return { title: "The assistant did not respond", body: "Check your connection and try again. Some changes may already be made, so look at your lists first." }
   }
@@ -273,10 +336,13 @@ function ErrorCard({ error, onRetry }: { error: Error; onRetry: () => void }) {
     <div role="alert" className="flex max-w-[88%] flex-col gap-2.5 self-start rounded-2xl rounded-bl-[4px] bg-destructive-soft px-4 py-3.5">
       <div className="font-extrabold text-destructive-text">{title}</div>
       <div className="text-[13px]">{body}</div>
-      <Button size="sm" onClick={onRetry} className="self-start rounded-md bg-ink text-ink-foreground hover:bg-ink/90">
-        <RefreshCw aria-hidden="true" />
-        Try again
-      </Button>
+      {/* After a lost connection the server finished the turn: sending again would run the tools twice. */}
+      {!(error instanceof ConnectionLost) && (
+        <Button size="sm" onClick={onRetry} className="self-start rounded-md bg-ink text-ink-foreground hover:bg-ink/90">
+          <RefreshCw aria-hidden="true" />
+          Try again
+        </Button>
+      )}
     </div>
   )
 }

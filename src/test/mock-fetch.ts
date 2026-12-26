@@ -3,9 +3,9 @@ import { vi } from "vitest"
 type Reply = { status: number; body?: unknown }
 type Request = { route: string; token: string | null; body: unknown; credentials?: string }
 
-// Replaces fetch. `reply` gets each request, for example route "POST /auth/login", and returns the answer.
-// Returns the list of requests that were made.
-export function mockFetch(reply: (request: Request) => Reply | Promise<Reply>) {
+// Replaces fetch. `reply` gets each request, for example route "POST /auth/login", and returns the answer: a status
+// and a JSON body, or a ready Response (a stream, see sseReply). Returns the list of requests that were made.
+export function mockFetch(reply: (request: Request) => Reply | Response | Promise<Reply | Response>) {
   const requests: Request[] = []
 
   live = null // each test starts without a stream
@@ -21,11 +21,33 @@ export function mockFetch(reply: (request: Request) => Reply | Promise<Reply>) {
       credentials: init.credentials,
     }
     requests.push(request)
-    const { status, body } = await reply(request)
+    const answer = await reply(request)
+    if (answer instanceof Response) return answer
+    const { status, body } = answer
     return new Response(body === undefined ? null : JSON.stringify(body), { status })
   })
 
   return requests
+}
+
+// A Server-Sent Events answer that sends `events` and then ends. Without `end`, it stays open after them, until
+// the test calls the returned `cut()` (the connection drops) or the request is aborted.
+export function sseReply(events: { event: string; data: unknown }[], { end = true } = {}) {
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  const body = new ReadableStream<Uint8Array>({
+    start(open) {
+      controller = open
+      for (const { event, data } of events) {
+        open.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`))
+      }
+      if (end) open.close()
+    },
+  })
+  const response = new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } })
+  return Object.assign(response, {
+    send: (event: string, data: unknown) => controller.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)),
+    cut: () => controller.close(),
+  })
 }
 
 export function errorReply(status: number, message: string | string[]): Reply {
