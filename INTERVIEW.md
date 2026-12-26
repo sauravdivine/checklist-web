@@ -675,6 +675,13 @@ The finished messages are in a `role="log"` live region, which announces every a
 
 </details>
 
+<details>
+<summary><b>110. The assistant answers 429. Why does the message go back into the box, and why is there no Try again?</b></summary>
+
+A 429 comes before the stream starts, so the server did not take the message and nothing ran. Showing it as sent would be wrong, so its bubble goes and the text returns to the box: the user presses Enter when the wait is over. Retrying by itself would only hit the limit again, so the card shows the wait from `Retry-After` and counts down instead. The ticking number is hidden from screen readers, because the card is an alert and would be read out every second.
+
+</details>
+
 ## Tests and CI
 
 <details>

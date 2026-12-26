@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { api, ApiError } from "@/lib/api"
-import { ConnectionLost, streamChat } from "@/features/assistant/stream-chat"
+import { ConnectionLost, RateLimited, streamChat } from "@/features/assistant/stream-chat"
 import type { ActionState, ChatMessage, ConfirmResult, LiveReply, PendingAction, Step } from "@/features/assistant/types"
 
 export const MAX_MESSAGE_LENGTH = 2000 // the backend refuses longer messages
@@ -11,7 +11,7 @@ export const MAX_MESSAGE_LENGTH = 2000 // the backend refuses longer messages
 // ChatMessage without its id. `T extends unknown` makes Omit work on each member of the union separately.
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never
 
-type Ask = { message: string; conversationId: string | null; chat: number }
+type Ask = { message: string; conversationId: string | null; chat: number; bubble: number } // bubble: the id of its message
 type Decision = { action: PendingAction; doing: "confirm" | "cancel" }
 
 // The backend's answer for an action that was used already, is older than 10 minutes, or was lost in a restart.
@@ -42,6 +42,7 @@ export function useAssistantChat() {
   function append(message: WithoutId<ChatMessage>) {
     const id = nextId.current++ // outside the updater: React may call an updater twice
     setMessages((all) => [...all, { ...message, id } as ChatMessage])
+    return id
   }
 
   const ask = useMutation({
@@ -63,6 +64,12 @@ export function useAssistantChat() {
         },
         controller.signal,
       )
+    },
+    onError: (error, sent) => {
+      // Too many messages: the server did not take this one, so its bubble goes. The box gets the text back (send).
+      if (error instanceof RateLimited && sent.chat === chat.current) {
+        setMessages((all) => all.filter((message) => message.id !== sent.bubble))
+      }
     },
     onSettled: (_reply, _error, sent) => {
       if (sent.chat === chat.current) setLive(null) // in the same render as the final message or the error
@@ -137,17 +144,27 @@ export function useAssistantChat() {
   }
 
   // One request at a time: the server would mix up two turns of the same conversation.
-  function send(text: string) {
+  // Resolves with the message when the server said "too fast" (429): it was not sent, so the box gets it back.
+  // Otherwise with null; other errors show in the error card.
+  async function send(text: string): Promise<string | null> {
     const message = text.trim()
-    if (!message || ask.isPending) return
-    append({ role: "user", text: message })
-    ask.mutate({ message, conversationId, chat: chat.current })
+    if (!message || ask.isPending) return null
+    const sentIn = chat.current
+    const bubble = append({ role: "user", text: message })
+    try {
+      await ask.mutateAsync({ message, conversationId, chat: sentIn, bubble })
+    } catch (error) {
+      if (error instanceof RateLimited && sentIn === chat.current) return message
+    }
+    return null
   }
 
   // Sends the failed message again. It is still on screen, so it is not added a second time.
   // Never after a lost connection: the server finished that turn, and the tools would run twice.
+  // Nor after "too fast": that message was taken back into the box, so there is nothing on screen to resend.
   function retry() {
-    if (ask.variables && !ask.isPending && !(ask.error instanceof ConnectionLost)) ask.mutate(ask.variables)
+    const blocked = ask.error instanceof ConnectionLost || ask.error instanceof RateLimited
+    if (ask.variables && !ask.isPending && !blocked) ask.mutate(ask.variables)
   }
 
   function newChat() {
