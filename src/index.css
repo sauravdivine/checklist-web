@@ -342,6 +342,15 @@
 .glass [role="dialog"].bg-background {
   background-color: var(--glass-overlay);
 }
+/* The list's add box at the bottom: the items scroll under it, so it needs the frosted look, not the see-through one. */
+.glass .add-bar {
+  background-color: var(--glass-overlay);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.glass .add-bar::before {
+  display: none;
+}
 
 /* Coloured pieces: list cards and letters, tiles, avatars, orange and ink buttons, badges.
    They keep their colour, become partly see-through, and get the grain, a soft sheen and a light edge. */

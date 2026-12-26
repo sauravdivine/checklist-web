@@ -345,6 +345,13 @@ Under the list you had to scroll past every item to reach the chat. The flyout s
 
 </details>
 
+<details>
+<summary><b>107. The add box is <code>sticky bottom-0</code>, but on a phone it did not stick. Why, and what fixed it?</b></summary>
+
+A sticky box sticks inside its nearest scroll container. The white panel had `overflow: hidden`, and that makes an element a scroll container even if it never scrolls. On a phone the page scrolls, not the panel, so the box stuck to the panel, which never moved. `overflow: clip` cuts the content at the round corners the same way but is not a scroll container, so the box sticks to the screen. A second catch: from 1280px `<main>` scrolls and has padding, and Chrome stops a sticky box at that padding, so a negative `bottom` pulls it onto the edge.
+
+</details>
+
 ## Search
 
 <details>

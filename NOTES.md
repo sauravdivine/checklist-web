@@ -226,6 +226,11 @@ File: `src/routes/AppLayout.tsx`
 - **The icon menu is CSS.** `SideMenu` gets `rail` only at the side of the page (the phone menu uses it without). With `rail`, `max-lg:` classes hide the labels with `sr-only`, so each link keeps its name, and a Radix tooltip with `lg:hidden` shows it on hover and focus. The logo hides its word, the account row shows only the avatar (it becomes the menu button), and Light and Dark stack as two icons. `lg` is set to 992px in `index.css` (`--breakpoint-lg: 62rem`).
 - **One JavaScript check.** The account menu opens to the right in the rail, or it would run off the page. Radix takes the side as a prop, so `useMediaQuery` decides it.
 
+**The add box stays in view (D73).** On a long list the add box sticks to the bottom (`sticky bottom-0`) and the items scroll under it.
+- `sticky` sticks inside the nearest scroll box. Below 1280px that is the page area (or the whole page on a phone); from 1280px it is `<main>`, which has padding, and Chrome stops the sticky box at that padding. `xl:-bottom-6` pulls it down onto the edge.
+- The white panel was `overflow-hidden`, which also makes it a scroll box. On a phone the page scrolls, not the panel, so the add box stuck to a box that never moved. `overflow-clip` cuts the corners the same way without being a scroll box.
+- The bar has the page colour and a short fade above it; in frosted glass the page colour is see-through, so the bar gets the frosted overlay instead.
+
 The first design showed every list as a card above the open list. That did not scale to many lists, so each list got its own page (D42).
 
 **Placeholders** (bell, filters, sort, Inbox) say "coming soon". Invented data is only in `sample-activity.ts`, and the Activity tab on home is marked "Sample data" (D46).

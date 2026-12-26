@@ -223,7 +223,12 @@ function OpenList({ listId }: { listId: string }) {
           Add more items
         </button>
       )}
-      <AddItemForm listId={listId} inputRef={addRef} autoFocus={empty} />
+      {/* Stays at the bottom of the screen while a long list scrolls under it (D73). The negative margin takes the
+          place of the page's bottom padding, so a short list looks the same as before. From 1280px <main> itself
+          scrolls, and a sticky box stops at the scroller's padding, so -bottom pulls it down onto the edge. */}
+      <div className="add-bar sticky bottom-0 z-10 xl:-bottom-6 2xl:-bottom-7 -mb-5 bg-background pt-3 pb-5 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-background md:-mb-6 md:pb-6 2xl:-mb-7 2xl:pb-7">
+        <AddItemForm listId={listId} inputRef={addRef} autoFocus={empty} />
+      </div>
     </div>
   )
 }

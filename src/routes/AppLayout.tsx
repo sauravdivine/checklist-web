@@ -69,9 +69,11 @@ export function AppLayout() {
 
   const menu = { onHome, assistantActive: drawerOpen, onOpenAssistant: openAssistant }
 
+  // overflow-clip, not overflow-hidden: both cut the content at the round corners, but "hidden" makes the panel a
+  // scroll box, and on a phone (where the whole page scrolls) that kept the list's add box from sticking (D73).
   return (
     <div className="app-stage flex min-h-screen bg-stage p-4 text-sm/normal text-foreground md:h-screen md:p-8">
-      <div className="flex w-full flex-col app-panel overflow-hidden rounded-panel bg-background shadow-panel md:flex-row">
+      <div className="flex w-full flex-col app-panel overflow-clip rounded-panel bg-background shadow-panel md:flex-row">
         <MobileMenu {...menu} />
         <div className="w-60 flex-none overflow-y-auto border-r max-lg:w-19 max-md:hidden [scrollbar-width:none]">
           <SideMenu {...menu} rail />
