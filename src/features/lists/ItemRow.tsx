@@ -1,4 +1,4 @@
-import type { RefObject } from "react"
+import { useEffect, useEffectEvent, useRef, type RefObject } from "react"
 import { Check, Pencil, Trash2 } from "lucide-react"
 
 import { DeleteDialog } from "@/features/lists/DeleteDialog"
@@ -19,6 +19,8 @@ type ItemRowProps = {
   onRename: (title: string) => Promise<unknown>
   onDelete: () => Promise<unknown>
   focusAfterDelete: RefObject<HTMLElement | null>
+  justAdded?: boolean // added from this page: scroll it into view when it first shows (D73)
+  onRevealed?: () => void
 }
 
 export function ItemRow({
@@ -29,10 +31,27 @@ export function ItemRow({
   onRename,
   onDelete,
   focusAfterDelete,
+  justAdded = false,
+  onRevealed,
 }: ItemRowProps) {
+  // The add box sticks to the bottom of the screen, so you may add an item while the end of a long list is out of
+  // view. The new row arrives with the refetch, after the add itself, so the row scrolls itself in when it shows up.
+  // scroll-mb keeps it above the add box; "nearest" does nothing if it is already in view.
+  // onRevealed is an effect event: the page passes a new function on every render, so the effect depends only on
+  // justAdded and runs when that turns on. (React in development may still run it twice on mount: same row, no harm.)
+  const rowRef = useRef<HTMLLIElement>(null)
+  const revealed = useEffectEvent(() => onRevealed?.())
+  useEffect(() => {
+    if (!justAdded) return
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    rowRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" })
+    revealed()
+  }, [justAdded])
+
   return (
     <li
-      className={`group flex items-center gap-3.5 rounded-xl px-4 py-2.75 ${item.done ? DONE_COLOURS[colourIndex % DONE_COLOURS.length] : "bg-muted"}`}
+      ref={rowRef}
+      className={`group flex scroll-mb-28 items-center gap-3.5 rounded-xl px-4 py-2.75 ${item.done ? DONE_COLOURS[colourIndex % DONE_COLOURS.length] : "bg-muted"}`}
     >
       <button
         type="button"

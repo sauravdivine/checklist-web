@@ -490,6 +490,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Empty screens (`feat/empty-states`)
 - [x] Step 6a: Live updates (`feat/live-updates`)
 - [x] Home panel: assistant always on screen from 1280 px, Activity with sample rows, lists open on People, no Today panel (`feat/home-panel`)
+- [x] Smaller screens: list panel slides in below 1280px, icon-only side menu below 992px, the add box sticks to the bottom (`feat/narrow-layout`)
 - [ ] Step 6b: Activity tab and notifications (no backend yet)
 - [ ] Step 7: Assistant chat
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
@@ -503,6 +504,7 @@ Who did what (fill in as each step ends):
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
 | Home panel | The new layout: assistant always on screen, Activity on home, People first in a list, no Today panel, a drawer that stays open. | `useMediaQuery`, the home panel, the path-keyed list tab, the non-modal drawer, `ActivityPanel`, tests, notes. | How does the layout know the screen is wide? How does a list open on People without an effect? Why a non-modal drawer? |
+| Smaller screens | Asked for the flyout, the icon menu below 992px and a sticky add box. Asked Claude to write it. | `Flyout`, `ListFlyout`, the rail in `SideMenu`, `Logo`, `AccountMenu` and `ThemeSwitch`, the 992px breakpoint, the sticky add bar, tests, notes. | How does an icon-only link keep its name? Why a non-modal flyout, and where does the focus go on close? Why did `sticky` not work on a phone? |
 | 7b Streaming | Chose to keep the reply running when the drawer closes, chips at the end, no Try again after a lost connection. Asked Claude to write it. | `streamChat`, the live bubble and step lines, the stream fake for tests, tests, notes. | Why must the request never be retried? Why replace the streamed text with `done.reply`? How is a streaming reply kept from being read word by word? |
 | 7a+ Confirm cards | Agreed the plan and the open points, asked Claude to write it. | The action state and the confirm mutation in `useAssistantChat`, `ConfirmCard`, `CopyLinkField`, tests, notes. | Why does the assistant only propose? Why build the card from `pendingActions` and not the reply? Why is the card's state in the hook, and why the callbacks on `useMutation`? |
 | 7a Assistant chat | Asked Claude to write it, including the hook. | `useAssistantChat`, `AssistantChat`, drawer and tab wiring, Today's "Ask the assistant", tests, notes. | Why is the chat state in the layout? Why does the browser send only the new message? How does home show the new list when the chat never touches the cache? What happens on New chat during a reply? |

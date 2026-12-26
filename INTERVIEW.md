@@ -331,6 +331,34 @@ CSS is right from the first paint and needs no resize listener. `display: none` 
 
 </details>
 
+<details>
+<summary><b>105. Below 992px the side menu shows icons only. How does each icon keep its name for a screen reader, and why is it CSS and not a width check in JavaScript?</b></summary>
+
+The label is still in the page, inside a span that gets `sr-only` below 992px (`max-lg:sr-only`). It is hidden from the eye but still read, so the link's name stays "Shared with me". A tooltip shows the name on hover and keyboard focus, and it has `lg:hidden`, so it never shows when the label is visible. CSS decides on the first paint with no flash, and nothing re-renders on a resize. The one JavaScript check is the account menu's side, because Radix takes `side` as a prop, not a class.
+
+</details>
+
+<details>
+<summary><b>106. A list's panel used to sit under the list on smaller screens. Why a non-modal flyout, and how does the focus come back when it closes?</b></summary>
+
+Under the list you had to scroll past every item to reach the chat. The flyout slides in over the page, and it is not modal, so you can still tick items while the assistant works. It is a Radix dialog with `modal={false}`, and `onInteractOutside` is cancelled so a click on the list does not close it. The button that opened it (Share or Assistant) is remembered in a ref. On close, `onCloseAutoFocus` puts the focus back there, or on the top bar's Assistant button if that one is gone.
+
+</details>
+
+<details>
+<summary><b>107. The add box is <code>sticky bottom-0</code>, but on a phone it did not stick. Why, and what fixed it?</b></summary>
+
+A sticky box sticks inside its nearest scroll container. The white panel had `overflow: hidden`, and that makes an element a scroll container even if it never scrolls. On a phone the page scrolls, not the panel, so the box stuck to the panel, which never moved. `overflow: clip` cuts the content at the round corners the same way but is not a scroll container, so the box sticks to the screen. A second catch: from 1280px `<main>` scrolls and has padding, and Chrome stops a sticky box at that padding, so a negative `bottom` pulls it onto the edge.
+
+</details>
+
+<details>
+<summary><b>108. After adding an item, why does the row scroll itself into view, and not the form after the request?</b></summary>
+
+When the add request succeeds, the new row is not on the page yet: it comes with the refetch a moment later. So the form only reports the new id, the page keeps it in state, and the row scrolls itself in an effect when it first renders with that id, then clears it. `scroll-margin-bottom` keeps it above the sticky add box, and `block: "nearest"` does nothing if the row is already visible.
+
+</details>
+
 ## Search
 
 <details>

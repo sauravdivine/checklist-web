@@ -79,6 +79,12 @@ async function openDrawer(path = "/") {
 
 const box = () => screen.getByRole("textbox", { name: "Message the assistant" })
 
+// On a list page the top bar's Assistant button opens the list's panel on its Assistant tab.
+async function openListAssistant() {
+  await screen.findByRole("heading", { name: "Trip" })
+  await userEvent.click((await screen.findAllByRole("button", { name: "Assistant" }))[1])
+}
+
 beforeEach(() => {
   setAccessToken(null)
   Element.prototype.scrollIntoView = vi.fn()
@@ -185,7 +191,7 @@ describe("assistant chat", () => {
 
     await userEvent.click(drawer.getByRole("button", { name: "Close assistant" }))
     await userEvent.click(screen.getAllByRole("link", { name: /Trip/ })[0])
-    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" })) // a list opens on People
+    await openListAssistant() // below 1280px a list's panel starts closed
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
     expect(panel.getByText("open trip")).toBeTruthy()
     expect(panel.getByText("Here is your list.")).toBeTruthy()
@@ -195,7 +201,7 @@ describe("assistant chat", () => {
     const sent = backend([reply("Added 8 items.", "c1", [{ name: "add_items", ok: true }])])
     window.history.replaceState(null, "", "/lists/trip")
     render(<App />)
-    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
+    await openListAssistant()
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
 
     expect(await panel.findByText("Need a hand filling it?")).toBeTruthy()
@@ -316,7 +322,7 @@ describe("confirm cards", () => {
     })
     window.history.replaceState(null, "", "/lists/trip")
     render(<App />)
-    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
+    await openListAssistant()
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
     await userEvent.type(box(), "share Trip with priya@example.com{Enter}")
     await panel.findByText("Shall I share it?")
@@ -393,7 +399,7 @@ describe("confirm cards", () => {
 
     await userEvent.click(drawer.getByRole("button", { name: "Close assistant" }))
     await userEvent.click(screen.getAllByRole("link", { name: /Trip/ })[0])
-    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
+    await openListAssistant()
     const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
     expect(panel.getByText("Deleted eggs.")).toBeTruthy()
     expect(panel.queryByRole("button", { name: "Delete" })).toBeNull()

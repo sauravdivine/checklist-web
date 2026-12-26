@@ -77,33 +77,63 @@ describe("home on a wide screen", () => {
     }
   })
 
-  it("a list has its own panel, opening on People", async () => {
+  it("a list has its own panel on the right, opening on People", async () => {
     openApp("/lists/trip")
     await screen.findByRole("heading", { name: "Trip" })
     expect(screen.queryByRole("complementary", { name: "Assistant and activity" })).toBeNull()
-    expect(screen.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+    const panel = within(screen.getByRole("complementary", { name: "List panel" }))
+    expect(panel.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+    expect(screen.queryByRole("dialog")).toBeNull() // on the right, not sliding in
   })
 })
 
-describe("panel next to a list", () => {
-  it("starts on People, and the top bar button opens the assistant, then closes the panel", async () => {
+// Below 1280px (jsdom has no matchMedia, so these tests get the narrow layout): the panel slides in over the list.
+describe("panel next to a list, below 1280px", () => {
+  const openList = async () => {
     openApp("/lists/trip")
     await screen.findByRole("heading", { name: "Trip" })
-    expect(screen.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+  }
+
+  it("starts closed; the top bar button opens it on the assistant, then closes it", async () => {
+    await openList()
+    expect(screen.queryByRole("dialog")).toBeNull() // the list has the room
+    expect(screen.queryByRole("tablist")).toBeNull()
 
     const topBar = (await assistantButton())[1]
     await userEvent.click(topBar)
-    expect(screen.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message the assistant" }))
+    const panel = within(screen.getByRole("dialog", { name: "List panel" }))
+    expect(panel.getByRole("tab", { name: "Assistant", selected: true })).toBeTruthy()
+    expect(document.activeElement).toBe(panel.getByRole("textbox", { name: "Message the assistant" }))
 
-    await userEvent.click(topBar)
-    expect(screen.queryByRole("tablist")).toBeNull()
+    await userEvent.click(topBar) // not modal: the button behind still works, and closes it
+    expect(screen.queryByRole("dialog")).toBeNull()
     expect(topBar.getAttribute("aria-expanded")).toBe("false")
   })
 
-  it("Share opens the People tab, also when the panel is closed", async () => {
-    openApp("/lists/trip")
-    await screen.findByRole("heading", { name: "Trip" })
+  it("Share opens it on People; Esc closes it and the focus goes back to Share", async () => {
+    await openList()
+    const share = screen.getByRole("button", { name: "Share" })
+    await userEvent.click(share)
+    const panel = within(screen.getByRole("dialog", { name: "List panel" }))
+    expect(panel.getByRole("tab", { name: "People", selected: true })).toBeTruthy()
+
+    await userEvent.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(share)
+  })
+
+  it("stays open while you use the list, until its X", async () => {
+    await openList()
+    await userEvent.click(screen.getByRole("button", { name: "Share" }))
+    await userEvent.click(screen.getByRole("heading", { name: "Trip" }))
+    expect(screen.getByRole("dialog", { name: "List panel" })).toBeTruthy()
+
+    await userEvent.click(screen.getByRole("button", { name: "Close panel" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("Share switches to People when the panel is already open on the assistant", async () => {
+    await openList()
     await userEvent.click((await assistantButton())[1])
     await userEvent.click(screen.getByRole("button", { name: "Share" }))
 
