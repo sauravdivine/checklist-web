@@ -150,7 +150,8 @@ describe("a list page", () => {
   it("People tab when only you are on it: says so, and Share goes to the email box", async () => {
     backend([makeList("Trip")])
     openApp("/lists/Trip")
-    const panel = await screen.findByRole("tabpanel", { name: "People" }) // a list opens on People
+    await userEvent.click(await screen.findByRole("button", { name: "Share" })) // the list header's Share
+    const panel = await screen.findByRole("tabpanel", { name: "People" })
 
     expect(await within(panel).findByText("Only you are on this list")).toBeTruthy()
     await userEvent.click(within(panel).getByRole("button", { name: "Share" }))

@@ -20,6 +20,7 @@ type RightPanelProps = {
 
 // The panel on the right. Next to a list: Assistant, Activity, People (design/home-o3-list.dc.html).
 // On home and Shared with me, from 1280px: Assistant and Activity, in the same look (D68).
+// Below 1280px a list's panel slides in from the right (ListFlyout, D72).
 // Activity next to a list waits on the backend (BACKLOG.md B14), so there it only says what it will do.
 export function RightPanel({ tabs = PANEL_TABS, tab, onTabChange, chat, chatInputRef }: RightPanelProps) {
   const listId = useMatch("/lists/:listId")?.params.listId
@@ -43,7 +44,7 @@ export function RightPanel({ tabs = PANEL_TABS, tab, onTabChange, chat, chatInpu
         <TabsContent
           key={value}
           value={value}
-          className={`flex flex-col items-start gap-3 px-5.5 pt-5 pb-6 ${value === "assistant" ? "min-h-100 xl:min-h-0" : ""}`}
+          className={`flex flex-col items-start gap-3 px-5.5 pt-5 pb-6 ${value === "assistant" ? "min-h-0" : ""}`}
         >
           {value === "assistant" ? (
             listId ? (

@@ -209,14 +209,22 @@ File: `src/routes/AppLayout.tsx`
 
 - **Home** (`/`) and Shared with me: three newest lists as cards, then all lists as rows. From 1280 px a panel on the right that is always there, with Assistant and Activity (D68).
 - **List** (`/lists/:id`): one list, with the Assistant, Activity and People tabs beside it. It opens on People, so sharing is one click away.
-- **Below 1280 px:** the list's panel sits under the list. On home the assistant is a drawer that stays open until its X or Esc.
-- **Phone:** one column, and the menu opens as a drawer.
+- **Below 1280 px:** the panel slides in from the right, over the page (D72). On a list it starts closed; Assistant or Share opens it. On home it is the assistant drawer. Both stay open until their X or Esc.
+- **Below 992 px:** the side menu shows icons only.
+- **Phone** (below 768 px): one column, and the menu opens as a drawer.
 
 **The panel that is always there (D68).** The Today panel (`design/wide-3.dc.html`) was mostly sample data. The assistant was a drawer that closed when you clicked the page behind it, which looked broken. Now:
 - `useMediaQuery("(min-width: 1280px)")` decides between panel and drawer. The panel is rendered only when wide, not just hidden with CSS, so the chat is never on the page twice. The hook uses `useSyncExternalStore`: the browser owns the value, React only reads it, and a resize re-renders.
 - On wide home the Assistant buttons cannot close the panel. They switch to the Assistant tab and put the cursor in the box.
 - The drawer is a non-modal Radix dialog with no overlay, and `onInteractOutside` is cancelled, so a click on the page does not close it.
 - Every list opens on People. The picked tab is stored with the path it was picked on, like the drawer is stored with the page key. On another list the path no longer matches, so it is People again, with no effect to reset it.
+
+**Smaller screens (D72).** The list's panel used to sit under the list, so on a laptop you scrolled past every item to reach the chat.
+- **One shell, two panels.** `Flyout` (`src/features/panel/Flyout.tsx`) is the Radix dialog setup the home drawer already had: not modal, no overlay, a click on the page does not close it. `AssistantDrawer` and `ListFlyout` both use it. `ListFlyout` holds the same `RightPanel` as the wide screen, so the tabs are the same code.
+- **Closed by default.** The tab of a list is `listTab.tab` if it was picked on this path, else `"people"` when wide and `null` (closed) when narrow. Still no effect: a new list means a new path, so it starts closed again.
+- **Focus.** Opened with Assistant, the cursor goes in the message box (`initialFocus`). Opened with Share, Radix focuses the first control, the People tab. The button that opened it is kept in a ref (`opener`), and the focus goes back there on close.
+- **The icon menu is CSS.** `SideMenu` gets `rail` only at the side of the page (the phone menu uses it without). With `rail`, `max-lg:` classes hide the labels with `sr-only`, so each link keeps its name, and a Radix tooltip with `lg:hidden` shows it on hover and focus. The logo hides its word, the account row shows only the avatar (it becomes the menu button), and Light and Dark stack as two icons. `lg` is set to 992px in `index.css` (`--breakpoint-lg: 62rem`).
+- **One JavaScript check.** The account menu opens to the right in the rail, or it would run off the page. Radix takes the side as a prop, so `useMediaQuery` decides it.
 
 The first design showed every list as a card above the open list. That did not scale to many lists, so each list got its own page (D42).
 
