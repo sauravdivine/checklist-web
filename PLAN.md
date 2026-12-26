@@ -491,6 +491,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [x] Step 6a: Live updates (`feat/live-updates`)
 - [x] Home panel: assistant always on screen from 1280 px, Activity with sample rows, lists open on People, no Today panel (`feat/home-panel`)
 - [x] Smaller screens: list panel slides in below 1280px, icon-only side menu below 992px, the add box sticks to the bottom (`feat/narrow-layout`)
+- [x] Add bar: background only while pinned, as a soft gradient (`fix/add-bar-look`)
 - [ ] Step 6b: Activity tab and notifications (no backend yet)
 - [ ] Step 7: Assistant chat
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
