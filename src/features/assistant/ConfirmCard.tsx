@@ -53,7 +53,7 @@ export function ConfirmCard({ action, state, onConfirm, onCancel }: ConfirmCardP
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <div className="font-bold wrap-anywhere">{subject(action)}</div>
+          <div className="font-bold wrap-anywhere">{action.type === "share_list" ? <Email email={action.email} /> : subject(action)}</div>
           <div className="text-xs">{detail(action)}</div>
         </div>
       </div>
@@ -100,11 +100,15 @@ function Result({ action, state }: { action: PendingAction; state: Exclude<Actio
   if (state.status === "expired") return <Line failed>This request has expired. Ask again if you still want it.</Line>
   if (state.status === "failed") return <Line failed>Could not do it: {state.reason}</Line>
   if (action.type !== "share_list") return <Line done>Deleted {subject(action)}.</Line>
-  if (!state.link) return <Line done>Invite sent. {action.email} sees the list after accepting it.</Line>
+  if (!state.link) return (
+      <Line done>
+        Invite sent. <Email email={action.email} /> sees the list after accepting it.
+      </Line>
+    )
   return (
     <>
       <Line done>
-        Invite made. {action.email} has no account yet: send them this link. It works once, for 7 days. You can only see
+        Invite made. <Email email={action.email} /> has no account yet: send them this link. It works once, for 7 days. You can only see
         it now.
       </Line>
       <CopyLinkField email={action.email} link={state.link} />
@@ -119,5 +123,20 @@ function Line({ done, failed, children }: { done?: boolean; failed?: boolean; ch
       {(done || failed) && <Icon aria-hidden="true" strokeWidth={done ? 3 : 2} className="mt-0.5 size-3.5 flex-none" />}
       <span>{children}</span>
     </p>
+  )
+}
+
+// An email has no spaces, so the browser breaks it where it can: after a "-", or anywhere at all ("example.co" and
+// then "m" alone). Two inline-block pieces, the name and the "@domain", each stay on one line when they fit, so the
+// break comes before the "@". A piece wider than the line still wraps inside, so nothing spills out of the card.
+// The text is unchanged: selecting and copying it gives the plain email.
+function Email({ email }: { email: string }) {
+  const at = email.lastIndexOf("@")
+  if (at <= 0) return email
+  return (
+    <>
+      <span className="inline-block max-w-full">{email.slice(0, at)}</span>
+      <span className="inline-block max-w-full">{email.slice(at)}</span>
+    </>
   )
 }
