@@ -337,6 +337,7 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 **Done since:** live updates over SSE, one stream per user (backend 4a, built in the frontend 2026-12-22, step 6a).
 **Done since:** the assistant, JSON reply (backend 7b, 2026-12-23, built in the frontend the same day, step 7a). The model is Kimi K3.1 on Bedrock (Claude could not be enabled on the AWS Free plan); the frontend does not depend on the model.
 **Done since:** share and delete through the assistant, with a confirm step (`pendingActions`, backend 7b+, built in the frontend 2026-12-25, step 7a+).
+**Done since:** the streamed reply (`POST /assistant/chat/stream`, backend 7c, built in the frontend 2026-12-26, step 7b).
 **Not built yet:** no backend plan yet for notifications/Activity. Also not supported: forgot password, username login (login is by email), "keep me signed in".
 
 | Frontend step | Backend support |
@@ -346,7 +347,7 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 | 4 Lists and items | Ready (contract below) |
 | 5 Share | Ready (invites, built in 5a to 5c) |
 | 6 Live updates, notifications | Live updates ready (`GET /events`), notifications not planned yet |
-| 7 Assistant | 7a and 7a+ ready (`POST /assistant/chat`, confirm and cancel routes, backend 7b). 7b needs backend 7c (streaming) |
+| 7 Assistant | Ready: 7a and 7a+ (`POST /assistant/chat`, confirm and cancel routes, backend 7b), 7b (`POST /assistant/chat/stream`, backend 7c) |
 
 **Auth routes.** Register, login, refresh and logout need `credentials: "include"`.
 
@@ -493,7 +494,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [ ] Step 7: Assistant chat
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
   - [x] 7a+: confirm cards for share and delete (`feat/assistant-confirm`)
-  - [ ] 7b: streaming
+  - [x] 7b: streaming (`feat/assistant-streaming`)
 
 Who did what (fill in as each step ends):
 
@@ -501,6 +502,7 @@ Who did what (fill in as each step ends):
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
 | Home panel | The new layout: assistant always on screen, Activity on home, People first in a list, no Today panel, a drawer that stays open. | `useMediaQuery`, the home panel, the path-keyed list tab, the non-modal drawer, `ActivityPanel`, tests, notes. | How does the layout know the screen is wide? How does a list open on People without an effect? Why a non-modal drawer? |
+| 7b Streaming | Chose to keep the reply running when the drawer closes, chips at the end, no Try again after a lost connection. Asked Claude to write it. | `streamChat`, the live bubble and step lines, the stream fake for tests, tests, notes. | Why must the request never be retried? Why replace the streamed text with `done.reply`? How is a streaming reply kept from being read word by word? |
 | 7a+ Confirm cards | Agreed the plan and the open points, asked Claude to write it. | The action state and the confirm mutation in `useAssistantChat`, `ConfirmCard`, `CopyLinkField`, tests, notes. | Why does the assistant only propose? Why build the card from `pendingActions` and not the reply? Why is the card's state in the hook, and why the callbacks on `useMutation`? |
 | 7a Assistant chat | Asked Claude to write it, including the hook. | `useAssistantChat`, `AssistantChat`, drawer and tab wiring, Today's "Ask the assistant", tests, notes. | Why is the chat state in the layout? Why does the browser send only the new message? How does home show the new list when the chat never touches the cache? What happens on New chat during a reply? |
 | 6a Live updates | Asked Claude to write the SSE hook and explain it. | `runLiveUpdates`, `useLiveUpdates`, `applyEvent`, the in-flight tick guard, toast, leaving a gone list, the fake stream for tests, tests, notes. | Why not `EventSource`? Why your own loop? Why open first, then refetch? How does a late event of your own tick not undo a newer click? |

@@ -30,6 +30,11 @@ export type ActionState =
   | { status: "expired" }
   | { status: "failed"; reason: string }
 
+// The reply while it streams in: a line per tool the assistant runs, and the text so far. Thrown away on `done`,
+// when the final message (text, chips, cards) replaces it.
+export type Step = { name: string; status: "running" | "done" | "failed" }
+export type LiveReply = { steps: Step[]; text: string }
+
 // What the chat shows. A "notice" is a line from the app itself, not from either side.
 export type ChatMessage =
   | { id: number; role: "user"; text: string }

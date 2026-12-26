@@ -4,21 +4,29 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
 import { setAccessToken } from "@/lib/api"
-import { errorReply, mockFetch } from "@/test/mock-fetch"
+import { errorReply, mockFetch, sseReply } from "@/test/mock-fetch"
 
-// The assistant chat through the real App. Only fetch is fake: POST /assistant/chat answers with `answer`.
+// The assistant chat through the real App. Only fetch is fake: POST /assistant/chat/stream answers with the next
+// of `answers`, usually a stream made by reply().
 
 const me = { id: "1", email: "sam@example.com", name: "Sam" }
 const dates = { createdAt: "2026-12-23T00:00:00Z", updatedAt: "2026-12-23T00:00:00Z" }
 const list = { id: "trip", title: "Trip", ownerId: me.id, ...dates }
 
-type Answer = { status: number; body?: unknown }
+type Answer = { status: number; body?: unknown } | Response
 type Sent = { message: string; conversationId?: string }
 
-const reply = (text: string, conversationId = "c1", toolCalls: unknown[] = [], pendingActions: unknown[] = []): Answer => ({
-  status: 200,
-  body: { conversationId, reply: text, toolCalls, pendingActions },
-})
+// A whole streamed turn, as the server sends it: tool_start and tool_done for each tool, the text, then done.
+function reply(text: string, conversationId = "c1", toolCalls: { name: string; ok: boolean }[] = [], pendingActions: unknown[] = []) {
+  return sseReply([
+    ...toolCalls.flatMap((call) => [
+      { event: "tool_start", data: { name: call.name } },
+      { event: "tool_done", data: call },
+    ]),
+    { event: "text", data: { text } },
+    { event: "done", data: { conversationId, reply: text, toolCalls, pendingActions } },
+  ])
+}
 
 // Proposals as the server sends them in `pendingActions`.
 const expiresAt = "2026-12-25T10:10:00.000Z"
@@ -45,7 +53,7 @@ function backend(answers: (Answer | Later)[], items: unknown[] = [], actions: Re
     if (route === "GET /auth/me") return { status: 200, body: me }
     if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: items.length, doneCount: 0, memberCount: 1 }] }
     if (route.endsWith("/invites")) return { status: 200, body: invites }
-    if (route === "POST /assistant/chat") {
+    if (route === "POST /assistant/chat/stream") {
       sent.push(body as Sent)
       const next = answers.shift()
       if (!next) throw new Error("No answer left")
@@ -196,6 +204,103 @@ describe("assistant chat", () => {
     expect(sent[0]).toEqual({ message: "Fill the list “Trip” with a packing list for 2 days" })
   })
 
+})
+
+describe("streamed reply", () => {
+  const done = (text: string, conversationId = "c1", toolCalls: unknown[] = []) =>
+    ({ conversationId, reply: text, toolCalls, pendingActions: [] })
+
+  it("shows the steps and the text as they come, then the final reply in their place", async () => {
+    const stream = sseReply([], { end: false })
+    backend([stream])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "make a list Test with milk{Enter}")
+    expect(await drawer.findByText("The assistant is thinking")).toBeTruthy() // nothing came in yet
+
+    stream.send("tool_start", { name: "list_lists" })
+    expect(await drawer.findByText("Looking up your lists…")).toBeTruthy()
+    expect(drawer.queryByText("The assistant is thinking")).toBeNull()
+    stream.send("tool_done", { name: "list_lists", ok: true })
+    stream.send("tool_start", { name: "create_list" })
+    expect(await drawer.findByText("Looked up your lists")).toBeTruthy()
+    expect(drawer.getByText("Creating the list…")).toBeTruthy()
+    stream.send("tool_done", { name: "create_list", ok: false })
+    stream.send("text", { text: "Let me **che" })
+    expect(await drawer.findByText("Let me che")).toBeTruthy() // an open ** is not shown as stars
+    stream.send("text", { text: "ck.** " })
+    expect(await drawer.findByText("Could not create the list")).toBeTruthy()
+    expect((await drawer.findByText("check.")).tagName).toBe("STRONG")
+    // The bubble being written is not in the log, so a screen reader does not read every piece.
+    expect(within(drawer.getByRole("log")).queryByText("check.")).toBeNull()
+
+    stream.send("done", done("I could not create Test. (reply cut short)", "c1", [{ name: "create_list", ok: false }]))
+    stream.cut()
+    const log = within(drawer.getByRole("log"))
+    expect(await log.findByText("I could not create Test. (reply cut short)")).toBeTruthy() // done.reply wins
+    expect(drawer.queryByText("check.")).toBeNull()
+    expect(drawer.queryByText("Looked up your lists")).toBeNull() // the steps make way for the chips
+    expect(drawer.getByText("Could not create")).toBeTruthy()
+  })
+
+  it("an error event shows the card with Try again", async () => {
+    const sent = backend([sseReply([{ event: "error", data: { message: "Model failed" } }]), reply("Added milk.")])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "add milk{Enter}")
+
+    const alert = await drawer.findByRole("alert")
+    expect(alert.textContent).toContain("The assistant failed")
+    await userEvent.click(within(alert).getByRole("button", { name: "Try again" }))
+    expect(await drawer.findByText("Added milk.")).toBeTruthy()
+    expect(sent).toHaveLength(2)
+  })
+
+  it("a dropped connection is never sent again, and the conversation goes on", async () => {
+    const stream = sseReply([], { end: false })
+    const sent = backend([reply("Hi.", "c1"), stream, reply("Yes, Test is there.", "c1")])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "hello{Enter}")
+    await drawer.findByText("Hi.")
+
+    await userEvent.type(box(), "make a list Test{Enter}")
+    stream.send("tool_start", { name: "create_list" })
+    await drawer.findByText("Creating the list…")
+    stream.cut() // no done, no error
+
+    const alert = await drawer.findByRole("alert")
+    expect(alert.textContent).toContain("Connection lost")
+    expect(within(alert).queryByRole("button")).toBeNull() // no Try again: the tools would run twice
+    expect(sent).toHaveLength(2)
+
+    await userEvent.type(box(), "is it there?{Enter}")
+    expect(await drawer.findByText("Yes, Test is there.")).toBeTruthy()
+    expect(sent[2]).toEqual({ message: "is it there?", conversationId: "c1" })
+  })
+
+  it("after a 401 before the stream, refreshes once and sends once more", async () => {
+    const sent = backend([errorReply(401, "Invalid or expired access token"), reply("Hi.")])
+    const drawer = await openDrawer()
+    const before = routes().length
+    await userEvent.type(box(), "hello{Enter}")
+
+    expect(await drawer.findByText("Hi.")).toBeTruthy()
+    expect(routes().slice(before)).toEqual(["POST /assistant/chat/stream", "POST /auth/refresh", "POST /assistant/chat/stream"])
+    expect(sent).toEqual([{ message: "hello" }, { message: "hello" }])
+  })
+
+  it("New chat during a stream drops what is still coming", async () => {
+    const stream = sseReply([], { end: false })
+    backend([stream, reply("Fresh start.", "c9")])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "slow one{Enter}")
+    stream.send("text", { text: "Working on" })
+    await drawer.findByText("Working on")
+
+    await userEvent.click(drawer.getByRole("button", { name: "New chat" }))
+    expect(drawer.queryByText("Working on")).toBeNull()
+    expect(drawer.getByText("What should we do?")).toBeTruthy()
+    await userEvent.type(box(), "start{Enter}")
+    expect(await drawer.findByText("Fresh start.")).toBeTruthy()
+  })
 })
 
 describe("confirm cards", () => {
