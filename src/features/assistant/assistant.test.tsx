@@ -328,7 +328,11 @@ describe("confirm cards", () => {
     await panel.findByText("Shall I share it?")
 
     const share = card(panel, "Share Trip?")
-    expect(share.getByText("priya@example.com")).toBeTruthy()
+    // The email reads as one, but is drawn as two pieces, so a long one breaks before the "@" (jsdom draws no lines,
+    // so only the pieces are checked here; the wrapping itself was checked in Chrome)
+    const name = share.getByText("priya").parentElement!
+    expect(name.textContent).toBe("priya@example.com")
+    expect([...name.children].map((piece) => piece.textContent)).toEqual(["priya", "@example.com"])
     expect(panel.queryByText(/^(Created|Added|Updated)$/)).toBeNull() // a proposal gets a card, not a chip
     expect(routes().filter((route) => route.startsWith("POST /assistant/actions"))).toEqual([]) // nothing done yet
 

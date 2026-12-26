@@ -496,6 +496,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
   - [x] 7a+: confirm cards for share and delete (`feat/assistant-confirm`)
   - [x] 7b: streaming (`feat/assistant-streaming`)
+  - [x] Polish: long emails on the confirm card, stream bubble checked in dark and on a phone (`fix/assistant-polish`)
 
 Who did what (fill in as each step ends):
 
