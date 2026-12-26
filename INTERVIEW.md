@@ -352,6 +352,13 @@ A sticky box sticks inside its nearest scroll container. The white panel had `ov
 
 </details>
 
+<details>
+<summary><b>108. After adding an item, why does the row scroll itself into view, and not the form after the request?</b></summary>
+
+When the add request succeeds, the new row is not on the page yet: it comes with the refetch a moment later. So the form only reports the new id, the page keeps it in state, and the row scrolls itself in an effect when it first renders with that id, then clears it. `scroll-margin-bottom` keeps it above the sticky add box, and `block: "nearest"` does nothing if the row is already visible.
+
+</details>
+
 ## Search
 
 <details>

@@ -1,7 +1,7 @@
 import { StrictMode } from "react"
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import App from "@/App"
 import type { Item, ListDetail } from "@/features/lists/types"
@@ -177,14 +177,25 @@ describe("creating", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Groceries")
   })
 
-  it("adds an item, empties the field and updates the card", async () => {
+  it("adds an item, scrolls to it, empties the field and updates the card", async () => {
+    const scrolled: { row: Element; block?: ScrollLogicalPosition }[] = []
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element, options?: boolean | ScrollIntoViewOptions) {
+      scrolled.push({ row: this, block: typeof options === "object" ? options.block : undefined })
+    })
     backend([makeList("Groceries")])
     openApp("/lists/Groceries")
     const field = await screen.findByLabelText<HTMLInputElement>("Add an item")
     await userEvent.type(field, "Milk{Enter}")
 
-    expect(await screen.findByRole("button", { name: "Mark as done: Milk" })).toBeTruthy()
+    const tick = await screen.findByRole("button", { name: "Mark as done: Milk" })
     await waitFor(() => expect(field.value).toBe(""))
+    // The add box sticks to the bottom, so the new row is scrolled into view (jsdom draws nothing: a fake).
+    // React in development may run a new effect twice; both go to the same row, which changes nothing on screen.
+    await waitFor(() => expect(scrolled.length).toBeGreaterThan(0))
+    expect(scrolled.every(({ row, block }) => row === tick.closest("li") && block === "nearest")).toBe(true)
+    const count = scrolled.length
+    await userEvent.type(field, "Eggs") // the page draws again: no new scroll
+    expect(scrolled).toHaveLength(count)
     await goHome()
     expect(await card(/Groceries0 of 1 done/)).toBeTruthy()
   })

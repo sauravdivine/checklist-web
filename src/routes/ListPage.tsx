@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, Check, ListChecks, Pencil, Trash2, UserPlus } from "lucide-react"
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
@@ -65,6 +65,7 @@ function OpenList({ listId }: { listId: string }) {
   const navigate = useNavigate()
   const titleRef = useRef<HTMLHeadingElement>(null)
   const addRef = useRef<HTMLInputElement>(null)
+  const [justAdded, setJustAdded] = useState<string | null>(null) // the id of the item added here, until it is shown
   const location = useLocation()
 
   // "Share one of your lists" on the Shared with me page opens the list with its People tab.
@@ -205,6 +206,8 @@ function OpenList({ listId }: { listId: string }) {
             onRename={(title) => renameItem.mutateAsync({ itemId: item.id, title })}
             onDelete={() => deleteItem.mutateAsync(item.id)}
             focusAfterDelete={titleRef}
+            justAdded={item.id === justAdded}
+            onRevealed={() => setJustAdded(null)}
             onToggle={() =>
               // Not mutate(..., { onError }): that only runs for the latest click, so quick clicks lose errors.
               toggleItem
@@ -227,7 +230,7 @@ function OpenList({ listId }: { listId: string }) {
           place of the page's bottom padding, so a short list looks the same as before. From 1280px <main> itself
           scrolls, and a sticky box stops at the scroller's padding, so -bottom pulls it down onto the edge. */}
       <div className="add-bar sticky bottom-0 z-10 xl:-bottom-6 2xl:-bottom-7 -mb-5 bg-background pt-3 pb-5 before:pointer-events-none before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-linear-to-t before:from-background md:-mb-6 md:pb-6 2xl:-mb-7 2xl:pb-7">
-        <AddItemForm listId={listId} inputRef={addRef} autoFocus={empty} />
+        <AddItemForm listId={listId} inputRef={addRef} autoFocus={empty} onAdded={(item) => setJustAdded(item.id)} />
       </div>
     </div>
   )

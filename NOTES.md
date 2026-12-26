@@ -230,6 +230,7 @@ File: `src/routes/AppLayout.tsx`
 - `sticky` sticks inside the nearest scroll box. Below 1280px that is the page area (or the whole page on a phone); from 1280px it is `<main>`, which has padding, and Chrome stops the sticky box at that padding. `xl:-bottom-6` pulls it down onto the edge.
 - The white panel was `overflow-hidden`, which also makes it a scroll box. On a phone the page scrolls, not the panel, so the add box stuck to a box that never moved. `overflow-clip` cuts the corners the same way without being a scroll box.
 - The bar has the page colour and a short fade above it; in frosted glass the page colour is see-through, so the bar gets the frosted overlay instead.
+- **Scrolling to a new item.** With the box always in view you can add an item while the end of the list is off screen. The form passes the new item to the page (`onAdded`), the page keeps its id in `justAdded`, and the row scrolls itself into view when it first shows. It shows later than the add, because it arrives with the refetch, so the row does it, not the form. `scroll-mb-28` keeps it above the add box, `block: "nearest"` does nothing if it is already in view, and with reduced motion it jumps instead of sliding. `onRevealed` is an effect event, so the effect depends only on `justAdded`.
 
 The first design showed every list as a card above the open list. That did not scale to many lists, so each list got its own page (D42).
 
