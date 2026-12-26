@@ -15,19 +15,36 @@ const list = { id: "trip", title: "Trip", ownerId: me.id, ...dates }
 type Answer = { status: number; body?: unknown }
 type Sent = { message: string; conversationId?: string }
 
-const reply = (text: string, conversationId = "c1", toolCalls: unknown[] = []): Answer => ({
+const reply = (text: string, conversationId = "c1", toolCalls: unknown[] = [], pendingActions: unknown[] = []): Answer => ({
   status: 200,
-  body: { conversationId, reply: text, toolCalls },
+  body: { conversationId, reply: text, toolCalls, pendingActions },
 })
 
+// Proposals as the server sends them in `pendingActions`.
+const expiresAt = "2026-12-25T10:10:00.000Z"
+const shareTrip = { id: "a1", type: "share_list", summary: "Share \"Trip\" with priya@example.com", listId: list.id, listTitle: "Trip", email: "priya@example.com", expiresAt }
+const deleteEggs = { id: "a2", type: "delete_item", summary: "Delete \"eggs\" from \"Trip\"", listId: list.id, listTitle: "Trip", itemId: "i1", itemTitle: "eggs", expiresAt }
+
+type Later = () => Promise<Answer>
+let requests: { route: string }[] = []
+let invites: unknown[] = [] // the pending invites of Trip
+const routes = () => requests.map((request) => request.route) // every request but the stream, in order
+
 // Each chat request takes the next answer. A function answer lets a test hold the reply back.
-function backend(answers: (Answer | (() => Promise<Answer>))[], items: unknown[] = []) {
+// `actions` answers POST /assistant/actions/:id/confirm and /cancel, by route.
+function backend(answers: (Answer | Later)[], items: unknown[] = [], actions: Record<string, Answer | Later> = {}) {
   const sent: Sent[] = []
-  mockFetch(({ route, body }) => {
+  invites = []
+  requests = mockFetch(({ route, body }) => {
+    if (route.startsWith("POST /assistant/actions/")) {
+      const answer = actions[route]
+      if (!answer) throw new Error(`No answer for ${route}`)
+      return typeof answer === "function" ? answer() : answer
+    }
     if (route === "POST /auth/refresh") return { status: 200, body: { accessToken: "good" } }
     if (route === "GET /auth/me") return { status: 200, body: me }
     if (route === "GET /lists") return { status: 200, body: [{ ...list, itemCount: items.length, doneCount: 0, memberCount: 1 }] }
-    if (route.endsWith("/invites")) return { status: 200, body: [] }
+    if (route.endsWith("/invites")) return { status: 200, body: invites }
     if (route === "POST /assistant/chat") {
       sent.push(body as Sent)
       const next = answers.shift()
@@ -180,3 +197,100 @@ describe("assistant chat", () => {
   })
 
 })
+
+describe("confirm cards", () => {
+  const ok = (link: string | null = null): Answer => ({ status: 200, body: { message: "Done", link } })
+  const card = (drawer: ReturnType<typeof within>, name: string) => within(drawer.getByRole("region", { name }))
+
+  it("shows a share from the server's fields, does nothing until Confirm, and People shows the invite", async () => {
+    backend([reply("Shall I share it?", "c1", [{ name: "share_list", ok: true }], [shareTrip])], [], {
+      "POST /assistant/actions/a1/confirm": () => {
+        invites = [{ id: "v1", email: "priya@example.com", kind: "account", expiresAt, createdAt: expiresAt }]
+        return Promise.resolve(ok())
+      },
+    })
+    window.history.replaceState(null, "", "/lists/trip")
+    render(<App />)
+    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
+    const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
+    await userEvent.type(box(), "share Trip with priya@example.com{Enter}")
+    await panel.findByText("Shall I share it?")
+
+    const share = card(panel, "Share Trip?")
+    expect(share.getByText("priya@example.com")).toBeTruthy()
+    expect(panel.queryByText(/^(Created|Added|Updated)$/)).toBeNull() // a proposal gets a card, not a chip
+    expect(routes().filter((route) => route.startsWith("POST /assistant/actions"))).toEqual([]) // nothing done yet
+
+    await userEvent.click(share.getByRole("button", { name: "Confirm share" }))
+    const result = await share.findByRole("status")
+    expect(result.textContent).toContain("Invite sent. priya@example.com sees the list after accepting it.")
+    expect(document.activeElement).toBe(result) // the button is gone, the focus is on what happened
+    expect(share.queryByRole("button")).toBeNull()
+
+    await userEvent.click(screen.getByRole("tab", { name: "People" }))
+    const people = within(await screen.findByRole("tabpanel", { name: "People" }))
+    expect(await people.findByText("priya@example.com")).toBeTruthy()
+    expect(people.getByText("Pending")).toBeTruthy()
+  })
+
+  it("shows a one-time link when the email has no account yet", async () => {
+    backend([reply("Shall I share it?", "c1", [], [shareTrip])], [], {
+      "POST /assistant/actions/a1/confirm": ok("http://localhost:5173/invite/abc"),
+    })
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "share Trip with priya@example.com{Enter}")
+    await userEvent.click(await drawer.findByRole("button", { name: "Confirm share" }))
+
+    const link = await drawer.findByRole("textbox", { name: "Invite link for priya@example.com" })
+    expect((link as HTMLInputElement).value).toBe("http://localhost:5173/invite/abc")
+    expect(drawer.getByRole("button", { name: "Copy" })).toBeTruthy()
+  })
+
+  it("Cancel changes nothing, and a quick double click sends one request", async () => {
+    backend([reply("Delete eggs?", "c1", [], [deleteEggs])], [], { "POST /assistant/actions/a2/cancel": { status: 204 } })
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "delete eggs{Enter}")
+
+    const remove = await waitForCard(drawer, "Delete eggs?")
+    expect(remove.getByText("From Trip. This cannot be undone.")).toBeTruthy()
+    await userEvent.dblClick(remove.getByRole("button", { name: "Cancel" }))
+    expect((await remove.findByRole("status")).textContent).toBe("Cancelled. Nothing was changed.")
+    expect(routes().filter((route) => route.startsWith("POST /assistant/actions"))).toEqual(["POST /assistant/actions/a2/cancel"])
+  })
+
+  it("says when an action has expired, and shows other errors from the server", async () => {
+    const second = { ...shareTrip, id: "a3", email: "rahul@example.com" }
+    backend([reply("Two shares.", "c1", [], [shareTrip, second])], [], {
+      "POST /assistant/actions/a1/confirm": errorReply(404, "Action not found or expired"),
+      "POST /assistant/actions/a3/confirm": errorReply(409, "Already a member"),
+    })
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "share Trip with priya@example.com and rahul@example.com{Enter}")
+    await drawer.findByText("Two shares.")
+
+    const [first, other] = drawer.getAllByRole("region", { name: "Share Trip?" }).map((region) => within(region))
+    await userEvent.click(first.getByRole("button", { name: "Confirm share" }))
+    await userEvent.click(other.getByRole("button", { name: "Confirm share" }))
+    expect((await first.findByRole("status")).textContent).toBe("This request has expired. Ask again if you still want it.")
+    expect((await other.findByRole("status")).textContent).toBe("Could not do it: Already a member")
+  })
+
+  it("keeps a card's result when the chat moves from the drawer to a list's Assistant tab", async () => {
+    backend([reply("Delete eggs?", "c1", [], [deleteEggs])], [], { "POST /assistant/actions/a2/confirm": ok() })
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "delete eggs{Enter}")
+    await userEvent.click(await drawer.findByRole("button", { name: "Delete" }))
+    await drawer.findByText("Deleted eggs.")
+
+    await userEvent.click(drawer.getByRole("button", { name: "Close assistant" }))
+    await userEvent.click(screen.getAllByRole("link", { name: /Trip/ })[0])
+    await userEvent.click(await screen.findByRole("tab", { name: "Assistant" }))
+    const panel = within(await screen.findByRole("tabpanel", { name: "Assistant" }))
+    expect(panel.getByText("Deleted eggs.")).toBeTruthy()
+    expect(panel.queryByRole("button", { name: "Delete" })).toBeNull()
+  })
+})
+
+async function waitForCard(drawer: ReturnType<typeof within>, name: string) {
+  return within(await drawer.findByRole("region", { name }))
+}

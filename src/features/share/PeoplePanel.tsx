@@ -1,16 +1,16 @@
 import { useRef, useState, type ReactNode } from "react"
-import { Copy, LogOut, UserPlus, Users, UserX, X } from "lucide-react"
+import { LogOut, UserPlus, Users, UserX, X } from "lucide-react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
 
 import { EmptyState } from "@/components/EmptyState"
 import { PersonAvatar } from "@/components/PersonAvatar"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { useAuth } from "@/features/auth/auth-context"
 import { DeleteDialog } from "@/features/lists/DeleteDialog"
 import { useList } from "@/features/lists/queries"
 import type { Member } from "@/features/lists/types"
+import { CopyLinkField } from "@/features/share/CopyLinkField"
 import { InviteForm, type NewLink } from "@/features/share/InviteForm"
 import { useCancelInvite, useInvites, useLeaveList, useRemoveMember } from "@/features/share/queries"
 import { firstName } from "@/lib/first-name"
@@ -174,17 +174,6 @@ function RemoveButton({ member, onRemove }: { member: Member; onRemove: () => Pr
 
 // The backend keeps only a hash of the link, so this is the only time it can be shown.
 function OneTimeLink({ email, link, onClose }: NewLink & { onClose: () => void }) {
-  const [copied, setCopied] = useState(false)
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
-    } catch {
-      toast.error("Could not copy. Select the link and copy it yourself.")
-    }
-  }
-
   return (
     <section aria-label="Invite link" className="flex flex-col gap-2.5 rounded-xl bg-tile-yellow p-3.5">
       <div className="flex items-start gap-2">
@@ -198,19 +187,7 @@ function OneTimeLink({ email, link, onClose }: NewLink & { onClose: () => void }
           <X aria-hidden="true" className="size-4" />
         </button>
       </div>
-      <div className="flex items-center gap-2">
-        <Input
-          readOnly
-          aria-label={`Invite link for ${email}`}
-          value={link}
-          onFocus={(event) => event.target.select()}
-          className="h-10 bg-background dark:bg-background"
-        />
-        <Button variant="outline" size="sm" onClick={() => void copy()} className="h-10">
-          <Copy aria-hidden="true" />
-          {copied ? "Copied" : "Copy"}
-        </Button>
-      </div>
+      <CopyLinkField email={email} link={link} />
     </section>
   )
 }

@@ -336,6 +336,7 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 **Done since:** sharing with invites (backend 3, built in the frontend 2026-12-22, steps 5a to 5c).
 **Done since:** live updates over SSE, one stream per user (backend 4a, built in the frontend 2026-12-22, step 6a).
 **Done since:** the assistant, JSON reply (backend 7b, 2026-12-23, built in the frontend the same day, step 7a). The model is Kimi K3.1 on Bedrock (Claude could not be enabled on the AWS Free plan); the frontend does not depend on the model.
+**Done since:** share and delete through the assistant, with a confirm step (`pendingActions`, backend 7b+, built in the frontend 2026-12-25, step 7a+).
 **Not built yet:** no backend plan yet for notifications/Activity. Also not supported: forgot password, username login (login is by email), "keep me signed in".
 
 | Frontend step | Backend support |
@@ -345,7 +346,7 @@ Full contract and auth rules: `../checklist-api/docs/frontend-handoff.md`. If it
 | 4 Lists and items | Ready (contract below) |
 | 5 Share | Ready (invites, built in 5a to 5c) |
 | 6 Live updates, notifications | Live updates ready (`GET /events`), notifications not planned yet |
-| 7 Assistant | 7a ready (`POST /assistant/chat`, backend 7b). 7b needs backend 7c (streaming) |
+| 7 Assistant | 7a and 7a+ ready (`POST /assistant/chat`, confirm and cancel routes, backend 7b). 7b needs backend 7c (streaming) |
 
 **Auth routes.** Register, login, refresh and logout need `credentials: "include"`.
 
@@ -450,14 +451,15 @@ The People tab (called Share in the first design): pick a person or type an emai
 
 ### Step 7. Assistant chat (text only first)
 
-Backend: checklist-api step 7 (`POST /assistant/chat`, an AI model on Amazon Bedrock with tools for lists and items). The numbers differ between the repos: frontend 7a needs backend 7b, frontend 7b needs backend 7c. The chat starts as text only: no app components in the chat, no saved history, no share or delete yet (those need a confirm card, which comes with the components).
+Backend: checklist-api step 7 (`POST /assistant/chat`, an AI model on Amazon Bedrock with tools for lists and items). The numbers differ between the repos: frontend 7a needs backend 7b, frontend 7b needs backend 7c. The chat starts as text only: no app components in the chat, no saved history. Share and delete come in 7a+, with a confirm card.
 
 - **7a. Text chat, JSON reply.** The chat in the home drawer and in the list panel's Assistant tab (they share one `AssistantChat` component): message list, composer (Enter sends, Shift+Enter new line, 2,000 characters), a "thinking" row while waiting, errors with Retry, "New chat" to start over. Keeps `conversationId` from the reply in state; a page reload starts a new chat. Changes the assistant makes show up through the live updates we already have, so the list pages need no extra code.
   - Owner: the `useAssistantChat` hook (send, append, pending and error state, `conversationId`).
   - Claude: `AssistantChat` and its parts from `design/colorful-assistant*.dc.html`, the API call, tests with a fake backend, review.
   - Done when "make a list called Test with milk and eggs" in the drawer creates the list and it appears on home, and "mark eggs as done" ticks it.
+- **7a+. Confirm before share and delete.** The reply's `pendingActions` become confirm cards under it, built from the server's fields only; Confirm or Cancel calls `/assistant/actions/:id/confirm` or `/cancel`. Design: the share card of `colorful-assistant-states.dc.html`; the delete card and the states after a click follow it (D69).
 - **7b. Streaming.** Read the SSE reply with `fetch-event-source` (POST): text appears word by word, tool chips such as "Adding 2 items…".
-- **Later:** app components in the chat (a tickable checklist, list card), the confirm card for share and delete, saved history.
+- **Later:** app components in the chat (a tickable checklist, list card), saved history.
 
 ## Rules
 
@@ -490,6 +492,7 @@ Study notes per feature are in [NOTES.md](NOTES.md), interview questions with an
 - [ ] Step 6b: Activity tab and notifications (no backend yet)
 - [ ] Step 7: Assistant chat
   - [x] 7a: text chat, JSON reply (`feat/assistant-chat`)
+  - [x] 7a+: confirm cards for share and delete (`feat/assistant-confirm`)
   - [ ] 7b: streaming
 
 Who did what (fill in as each step ends):
@@ -498,6 +501,7 @@ Who did what (fill in as each step ends):
 | --- | --- | --- | --- |
 | 3 and 4 | The query hooks (`queries.ts`), the optimistic tick, `useTheme`, the theme script in `index.html`. Guided by Claude with lessons and reviews. | Home layout, list and item screens, dialogs, loading and error states, tests. | Why does invalidating `["lists"]` also refresh the open list? Why undo one item and not restore a full copy? Why refresh only after the last tick? Why is the theme script in `index.html`? Why change the class in the click handler and not in an effect? |
 | Home panel | The new layout: assistant always on screen, Activity on home, People first in a list, no Today panel, a drawer that stays open. | `useMediaQuery`, the home panel, the path-keyed list tab, the non-modal drawer, `ActivityPanel`, tests, notes. | How does the layout know the screen is wide? How does a list open on People without an effect? Why a non-modal drawer? |
+| 7a+ Confirm cards | Agreed the plan and the open points, asked Claude to write it. | The action state and the confirm mutation in `useAssistantChat`, `ConfirmCard`, `CopyLinkField`, tests, notes. | Why does the assistant only propose? Why build the card from `pendingActions` and not the reply? Why is the card's state in the hook, and why the callbacks on `useMutation`? |
 | 7a Assistant chat | Asked Claude to write it, including the hook. | `useAssistantChat`, `AssistantChat`, drawer and tab wiring, Today's "Ask the assistant", tests, notes. | Why is the chat state in the layout? Why does the browser send only the new message? How does home show the new list when the chat never touches the cache? What happens on New chat during a reply? |
 | 6a Live updates | Asked Claude to write the SSE hook and explain it. | `runLiveUpdates`, `useLiveUpdates`, `applyEvent`, the in-flight tick guard, toast, leaving a gone list, the fake stream for tests, tests, notes. | Why not `EventSource`? Why your own loop? Why open first, then refetch? How does a late event of your own tick not undo a newer click? |
 | Empty screens | Added the empty-state designs, asked Claude to build them. | `EmptyState`, empty home with starters, empty list, All done, not found, People alone, empty inbox, Today day one, tests, notes. | Why focus with a ref and not state? Why `autoFocus` only on an empty list? How does a page open the layout's drawer? |
