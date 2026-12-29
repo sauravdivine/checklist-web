@@ -342,14 +342,11 @@
 .glass [role="dialog"].bg-background {
   background-color: var(--glass-overlay);
 }
-/* The list's add box at the bottom: the items scroll under it, so it needs the frosted look, not the see-through one. */
-.glass .add-bar {
-  background-color: var(--glass-overlay);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
+/* The list's add box while it is pinned over the items. Here the page colour and the text box are see-through, so
+   the items would show through the box: the fade is the solid panel colour behind the box, then clear above it.
+   No blur: a blurred box would show its edge. */
 .glass .add-bar::before {
-  display: none;
+  background-image: linear-gradient(to top, var(--glass-panel-solid) 62%, transparent);
 }
 
 /* Coloured pieces: list cards and letters, tiles, avatars, orange and ink buttons, badges.

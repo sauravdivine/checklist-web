@@ -359,6 +359,13 @@ When the add request succeeds, the new row is not on the page yet: it comes with
 
 </details>
 
+<details>
+<summary><b>109. How does the add bar know it is pinned, so it shows a background only then?</b></summary>
+
+CSS cannot tell in every browser (the `scroll-state` container query is Chrome only). So a 1px marker sits right after the bar, and an `IntersectionObserver` watches it. When the bar is pinned, the end of the list is further down, so the marker is out of view: the bar gets `data-stuck`, and a gradient on `::before` fades in with opacity. The observer accounts for every scroll box around the marker, so the same code works when the page, the page area or `<main>` is the one scrolling.
+
+</details>
+
 ## Search
 
 <details>
