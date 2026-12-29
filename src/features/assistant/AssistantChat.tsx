@@ -3,7 +3,7 @@ import { Check, CircleAlert, RefreshCw, Send, Sparkles, SquarePen, X } from "luc
 
 import { Button } from "@/components/ui/button"
 import { ConfirmCard } from "@/features/assistant/ConfirmCard"
-import { AssistantFailed, ConnectionLost } from "@/features/assistant/stream-chat"
+import { AssistantFailed, ConnectionLost, RateLimited } from "@/features/assistant/stream-chat"
 import type { ChatMessage, LiveReply, Step, Suggestion, ToolCall } from "@/features/assistant/types"
 import { MAX_MESSAGE_LENGTH, type AssistantChatState } from "@/features/assistant/useAssistantChat"
 import { ApiError } from "@/lib/api"
@@ -33,8 +33,11 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
 
   function submit(message: string) {
     if (pending || !message.trim()) return
-    send(message)
     setText("")
+    // "Too fast": the message comes back into the box, unless something new was typed in the meantime.
+    void send(message).then((back) => {
+      if (back !== null) setText((current) => (current.trim() ? current : back))
+    })
   }
 
   return (
@@ -69,7 +72,12 @@ export function AssistantChat({ chat, emptyListTitle, inputRef }: AssistantChatP
         {/* Outside the log: a screen reader would read every piece of text as it arrives. The finished reply
             goes into the log once, on `done`. */}
         {pending && (live ? <LiveBubble reply={live} /> : <Thinking />)}
-        {error && !pending && <ErrorCard error={error} onRetry={retry} />}
+        {error && !pending &&
+          (error instanceof RateLimited ? (
+            <RateLimitCard key={error.retryAt} retryAt={error.retryAt} />
+          ) : (
+            <ErrorCard error={error} onRetry={retry} />
+          ))}
       </div>
 
       <form
@@ -325,7 +333,6 @@ function errorText(error: Error) {
   if (!(error instanceof ApiError)) {
     return { title: "The assistant did not respond", body: "Check your connection and try again. Some changes may already be made, so look at your lists first." }
   }
-  if (error.status === 429) return { title: "Too many messages", body: "Wait a minute, then try again." }
   if (error.status === 400) return { title: "That message was not accepted", body: error.message }
   return { title: "The assistant is unavailable", body: "Try again in a moment. Some changes may already be made, so look at your lists first." }
 }
@@ -345,4 +352,35 @@ function ErrorCard({ error, onRetry }: { error: Error; onRetry: () => void }) {
       )}
     </div>
   )
+}
+
+// 429 (backend 7d): more than 20 messages in a minute. The message is back in the box and nothing is resent by
+// itself, so there is no Try again: press Enter when the count is done. Sending earlier only gets a new wait.
+// Not in the design: the error card's look, with a countdown, and it goes away at 0.
+// Screen readers hear the sentence once, with the starting number; the ticking number is hidden from them, or
+// the alert would be read again every second.
+function RateLimitCard({ retryAt }: { retryAt: number }) {
+  const left = () => Math.max(0, Math.ceil((retryAt - Date.now()) / 1000))
+  const [seconds, setSeconds] = useState(left)
+  const [first] = useState(left)
+
+  useEffect(() => {
+    const timer = setInterval(() => setSeconds(left()), 1000)
+    return () => clearInterval(timer)
+  }) // a new timer after each tick: simple, and it reads the clock, so a slow tick does not drift
+
+  if (seconds === 0) return null
+  return (
+    <div role="alert" className="flex max-w-[88%] flex-col gap-2.5 self-start rounded-2xl rounded-bl-[4px] bg-destructive-soft px-4 py-3.5">
+      <div className="font-extrabold text-destructive-text">Too many messages</div>
+      <div className="text-[13px]">
+        <span className="sr-only">You're sending messages too fast. Try again in {plural(first)}.</span>
+        <span aria-hidden="true">You're sending messages too fast. Try again in {plural(seconds)}.</span>
+      </div>
+    </div>
+  )
+}
+
+function plural(seconds: number) {
+  return seconds === 1 ? "1 second" : `${seconds} seconds`
 }

@@ -656,6 +656,11 @@ Enter → POST /assistant/chat/stream  (same body as before)
 
 **Small things.** `tool_done` names the tool, not the step, so it ticks off the oldest running step with that name. While streaming, the text can end inside a bold part ("Marked **eg"); the last open `**` is hidden until it closes, so stars never flash.
 
+**Too many messages (D75).** The backend allows 20 chat messages a minute and answers a 429 before the stream starts, with `Retry-After` in seconds. Nothing ran, and the message was not taken.
+- `streamChat` throws `RateLimited` (an `ApiError` with `retryAt`), read from the header, or a full minute if it is missing.
+- The hook's `onError` removes that message's bubble (each send remembers its bubble id). `send` returns a promise that resolves with the message on a 429, and the chat puts it back in the box, unless something new was typed meanwhile. A promise and not an effect: the text box's state lives in the chat, the answer arrives in the hook.
+- The card counts down from `retryAt` (it reads the clock each second, so a late tick does not drift) and disappears at 0. No Try again, nothing resent by itself. The card is `role="alert"`, which reads every change, so the ticking number is `aria-hidden` and a copy with the starting number is `sr-only`.
+
 **Not built yet:** list cards in the chat, "Recent actions" and Undo, attach and voice.
 
 ---

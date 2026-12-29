@@ -19,6 +19,17 @@ export class ConnectionLost extends Error {}
 
 class Expired401 extends Error {} // a 401 before the stream started: nothing ran
 
+// 429: more than 20 chat messages in a minute (backend 7d). Comes before the stream starts, so nothing ran and the
+// message was not taken. `retryAt` is when sending works again, from the Retry-After header (in seconds).
+export class RateLimited extends ApiError {
+  readonly retryAt: number
+
+  constructor(message: string, seconds: number) {
+    super(429, message)
+    this.retryAt = Date.now() + seconds * 1000
+  }
+}
+
 // POST /assistant/chat/stream (checklist-api docs/frontend-handoff.md, "Assistant chat, streamed").
 // Resolves with the `done` body, the same as the JSON route's reply.
 //
@@ -50,6 +61,7 @@ async function openStream(body: object, handlers: StreamHandlers, signal: AbortS
       if (response.ok && response.headers.get("content-type")?.startsWith("text/event-stream")) return
       // 400, 401, 429 come as normal JSON, before anything ran.
       if (response.status === 401 && !retried && getAccessToken() !== null) throw new Expired401()
+      if (response.status === 429) throw new RateLimited(await errorMessage(response), retryAfter(response))
       throw new ApiError(response.status, await errorMessage(response))
     },
     onmessage({ event, data }) {
@@ -74,6 +86,12 @@ async function openStream(body: object, handlers: StreamHandlers, signal: AbortS
   // The library resolves without an error when `signal` aborts (New chat, log out). Nobody reads this any more.
   if (!reply) throw new DOMException("Aborted", "AbortError")
   return reply as ChatReply
+}
+
+// Retry-After is a number of seconds here. A missing or odd value waits the full minute of the limit.
+function retryAfter(response: Response) {
+  const seconds = Number(response.headers.get("retry-after"))
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60
 }
 
 // Nest sends { statusCode, message, error }, where message is a string or a string[].

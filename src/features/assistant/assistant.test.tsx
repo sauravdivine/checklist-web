@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -210,6 +210,66 @@ describe("assistant chat", () => {
     expect(sent[0]).toEqual({ message: "Fill the list “Trip” with a packing list for 2 days" })
   })
 
+})
+
+describe("too many messages (429)", () => {
+  // Before the stream starts, as normal JSON, with Retry-After in seconds.
+  const tooFast = (seconds: string | null) =>
+    new Response(JSON.stringify({ statusCode: 429, message: "Too many requests", error: "Too Many Requests" }), {
+      status: 429,
+      headers: { "Content-Type": "application/json", ...(seconds === null ? {} : { "Retry-After": seconds }) },
+    })
+
+  it("says how long to wait, gives the message back, and sends nothing by itself", async () => {
+    const sent = backend([tooFast("12"), reply("Added milk.")])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "add milk{Enter}")
+
+    const alert = await drawer.findByRole("alert")
+    expect(alert.textContent).toContain("Too many messages")
+    expect(within(alert).getByText(/Try again in 12 seconds/, { selector: ".sr-only" })).toBeTruthy()
+    expect(within(alert).queryByRole("button")).toBeNull() // no Try again: the message is back in the box
+    expect((box() as HTMLTextAreaElement).value).toBe("add milk")
+    expect(within(drawer.getByRole("log")).queryByText("add milk")).toBeNull() // not sent, so no bubble
+
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(sent).toHaveLength(1) // nothing resent by itself
+
+    await userEvent.type(box(), "{Enter}") // the user sends it again
+    expect(await drawer.findByText("Added milk.")).toBeTruthy()
+    expect(sent).toHaveLength(2)
+    expect(drawer.queryByRole("alert")).toBeNull()
+  })
+
+  it("counts down and goes away when the wait is over", async () => {
+    backend([tooFast("1")])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "add milk{Enter}")
+    expect(await drawer.findByText("Too many messages")).toBeTruthy()
+
+    await waitFor(() => expect(drawer.queryByText("Too many messages")).toBeNull(), { timeout: 2500 })
+  })
+
+  it("waits the full minute when Retry-After is missing", async () => {
+    backend([tooFast(null)])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "add milk{Enter}")
+
+    const alert = await drawer.findByRole("alert")
+    expect(within(alert).getByText(/Try again in 60 seconds/, { selector: ".sr-only" })).toBeTruthy()
+  })
+
+  it("keeps what you typed in the meantime", async () => {
+    const wait = later()
+    backend([wait.wait])
+    const drawer = await openDrawer()
+    await userEvent.type(box(), "add milk{Enter}")
+    await userEvent.type(box(), "add eggs") // typed while the first one is on its way
+    wait.answer(tooFast("5"))
+
+    expect(await drawer.findByText("Too many messages")).toBeTruthy()
+    expect((box() as HTMLTextAreaElement).value).toBe("add eggs")
+  })
 })
 
 describe("streamed reply", () => {
